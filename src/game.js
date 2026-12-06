@@ -63,8 +63,12 @@
   const rareCrystalCount = document.getElementById('rare-crystal-count');
   const usedCrystalCountRow = document.getElementById('used-crystal-count-row');
   const usedCrystalCount = document.getElementById('used-crystal-count');
+  const usedCrystalCountLabel = document.getElementById('used-crystal-count-label');
   const attunedCrystalCountRow = document.getElementById('attuned-crystal-count-row');
   const attunedCrystalCount = document.getElementById('attuned-crystal-count');
+  const levelFourPuzzleDetails = document.getElementById('level-four-puzzle-details');
+  const levelFourRequirementStatus = document.getElementById('level-four-requirement-status');
+  const resetLevelFourPuzzleButton = document.getElementById('reset-level-four-puzzle-button');
   const inventoryTypeCounts = {
     pink: document.getElementById('inventory-pink-count'),
     blue: document.getElementById('inventory-blue-count'),
@@ -180,6 +184,17 @@
     { x: 284, y: 421, width: 112, height: 164, color: levelFourPalette.red, symbol: 'ᚱ' },
     { x: 1156, y: 420, width: 112, height: 164, color: levelFourPalette.cyan, symbol: 'ᚲ' },
     { x: 720, y: 206, width: 132, height: 188, color: levelFourPalette.gold, symbol: '✧' },
+  ];
+  const levelFourMasterCrystal = { x: 720, y: 478 };
+  const levelFourPantographNodes = [
+    { id: 'vault-west', name: 'West Gate', x: 380, y: 486, radius: 90, colors: levelFourPalette.violet },
+    { id: 'vault-northwest', name: 'Mirror', x: 510, y: 356, radius: 90, colors: levelFourPalette.cyan, crystalType: 'pink' },
+    { id: 'vault-north', name: 'Crown', x: 720, y: 300, radius: 90, colors: levelFourPalette.white },
+    { id: 'vault-northeast', name: 'Prism', x: 930, y: 356, radius: 90, colors: levelFourPalette.gold, crystalType: 'blue' },
+    { id: 'vault-east', name: 'East Gate', x: 1060, y: 486, radius: 90, colors: levelFourPalette.red },
+    { id: 'vault-southeast', name: 'Root', x: 930, y: 616, radius: 90, colors: levelFourPalette.cyan, crystalType: 'purple' },
+    { id: 'vault-south', name: 'Heart', x: 720, y: 682, radius: 90, colors: levelFourPalette.gold },
+    { id: 'vault-southwest', name: 'Echo', x: 510, y: 616, radius: 90, colors: levelFourPalette.violet, crystalType: 'gold' },
   ];
   const pantographNodes = [
     { id: 'sapphire-node', name: 'Sapphire', x: 560, y: 780, radius: 110, colors: palette.blue },
@@ -324,8 +339,11 @@
   const levelThreeDiscoveredCrystals = new Set();
   const levelThreeCollectedCrystals = new Set();
   const usedLevelThreeCrystals = new Set();
+  const usedLevelFourCrystals = new Set();
   const levelThreePuzzleCrystalUsage = new Map();
+  const levelFourPuzzleCrystalUsage = new Map();
   const activatedLevelThreeNodes = new Set();
+  const activatedLevelFourNodes = new Set();
   const discoveredLevelThreeSecrets = new Set();
   const activatedNodes = new Set();
   const activatedLevelTwoNodes = new Set();
@@ -347,6 +365,7 @@
   let levelThreePuzzleComplete = false;
   let levelThreeComplete = false;
   let levelFourUnlocked = false;
+  let levelFourPuzzleComplete = false;
   let levelThreeScore = 0;
   let activeLevel = 1;
   let savedLevelOnePosition = null;
@@ -560,19 +579,22 @@
   function getActivePantographNodes() {
     if (activeLevel === 1) return pantographNodes;
     if (activeLevel === 2) return levelTwoPantographNodes;
-    return activeLevel === 3 ? levelThreePantographNodes : [];
+    if (activeLevel === 3) return levelThreePantographNodes;
+    return activeLevel === 4 ? levelFourPantographNodes : [];
   }
 
   function getActiveNodeSet() {
     if (activeLevel === 1) return activatedNodes;
     if (activeLevel === 2) return activatedLevelTwoNodes;
-    return activeLevel === 3 ? activatedLevelThreeNodes : new Set();
+    if (activeLevel === 3) return activatedLevelThreeNodes;
+    return activeLevel === 4 ? activatedLevelFourNodes : new Set();
   }
 
   function isActivePantographComplete() {
     if (activeLevel === 1) return puzzleComplete;
     if (activeLevel === 2) return levelTwoPuzzleComplete;
-    return activeLevel === 3 && levelThreePuzzleComplete;
+    if (activeLevel === 3) return levelThreePuzzleComplete;
+    return activeLevel === 4 && levelFourPuzzleComplete;
   }
 
   function getActiveCrystalClusters() {
@@ -606,7 +628,7 @@
   function getLevelThreeInventoryCounts() {
     const counts = { pink: 0, blue: 0, purple: 0, green: 0, gold: 0 };
     levelThreeCollectedCrystals.forEach((id) => {
-      if (usedLevelThreeCrystals.has(id)) return;
+      if (usedLevelThreeCrystals.has(id) || usedLevelFourCrystals.has(id)) return;
       const cluster = getLevelThreeCrystalById(id);
       if (cluster) counts[cluster.type] += 1;
     });
@@ -615,11 +637,94 @@
 
   function getAvailableLevelThreeCrystal(type) {
     for (const id of levelThreeCollectedCrystals) {
-      if (usedLevelThreeCrystals.has(id)) continue;
+      if (usedLevelThreeCrystals.has(id) || usedLevelFourCrystals.has(id)) continue;
       const cluster = getLevelThreeCrystalById(id);
       if (cluster && cluster.type === type) return cluster;
     }
     return null;
+  }
+
+  function getLevelFourCrystalLabel(type) {
+    return levelThreeCollectionTypes.find((crystalType) => crystalType.id === type).label;
+  }
+
+  function getLevelFourMissingCrystalTypes() {
+    const available = getLevelThreeInventoryCounts();
+    return levelThreeCollectionTypes
+      .filter((crystalType) => {
+        const remaining = levelFourPantographNodes.filter(
+          (node) => node.crystalType === crystalType.id && !activatedLevelFourNodes.has(node.id),
+        ).length;
+        return remaining > available[crystalType.id];
+      })
+      .map((crystalType) => crystalType.label);
+  }
+
+  function getLevelFourCrystalStatusText() {
+    const status = levelThreeCollectionTypes
+      .filter((crystalType) => levelFourPantographNodes.some((node) => node.crystalType === crystalType.id))
+      .map((crystalType) => {
+        const required = levelFourPantographNodes.filter((node) => node.crystalType === crystalType.id).length;
+        const used = Array.from(levelFourPuzzleCrystalUsage.values()).filter((id) => {
+          const cluster = getLevelThreeCrystalById(id);
+          return cluster && cluster.type === crystalType.id;
+        }).length;
+        return `${crystalType.label.toUpperCase()} ${used}/${required}`;
+      });
+    const missing = getLevelFourMissingCrystalTypes();
+    return missing.length
+      ? `${status.join(' · ')} · MISSING ${missing.join(', ').toUpperCase()} — RETURN TO LEVEL 3 TO COLLECT`
+      : `${status.join(' · ')} · ALL REQUIRED CRYSTALS READY`;
+  }
+
+  function getLevelFourProgressMessage() {
+    if (levelFourPuzzleComplete) return 'Master crystal awakened. All eight nodes and both patterns are aligned.';
+    const nextNode = levelFourPantographNodes[activatedLevelFourNodes.size];
+    if (!nextNode) return 'The master pattern is ready to awaken.';
+    if (nextNode.crystalType && !getAvailableLevelThreeCrystal(nextNode.crystalType)) {
+      return `The ${getLevelFourCrystalLabel(nextNode.crystalType)} crystal is missing for ${nextNode.name}. Return to Level 3 to collect it.`;
+    }
+    const section = activatedLevelFourNodes.size < 4 ? 'Crown Arc' : 'Root Arc';
+    return `${section}: activate ${nextNode.name} next. Follow the numbered sequence and press E at each node.`;
+  }
+
+  function getLevelFourNodeMessage(node) {
+    const nextNode = levelFourPantographNodes[activatedLevelFourNodes.size];
+    if (!nextNode || nextNode.id !== node.id) {
+      return `Sequence mismatch. Activate ${nextNode ? nextNode.name : 'the master crystal'} next.`;
+    }
+    if (node.crystalType && !getAvailableLevelThreeCrystal(node.crystalType)) {
+      return `Missing ${getLevelFourCrystalLabel(node.crystalType)} crystal. Return to Level 3 to collect it.`;
+    }
+    return `Press E to activate ${node.name}${node.crystalType ? ` with a ${getLevelFourCrystalLabel(node.crystalType)} crystal` : ''}.`;
+  }
+
+  function getLevelFourPrompt(node) {
+    const nextNode = levelFourPantographNodes[activatedLevelFourNodes.size];
+    if (nextNode && nextNode.id !== node.id) return `NEXT: ${nextNode.name.toUpperCase()}`;
+    if (node.crystalType && !getAvailableLevelThreeCrystal(node.crystalType)) {
+      return `NEED ${getLevelFourCrystalLabel(node.crystalType).toUpperCase()} CRYSTAL`;
+    }
+    return `E - ACTIVATE ${node.name.toUpperCase()}`;
+  }
+
+  function getNearbyNodeMessage(node) {
+    if (getActiveNodeSet().has(node.id)) {
+      if (isActivePantographComplete()) {
+        if (activeLevel === 3) return 'Pantograph complete. Reach the final exit gate and press E.';
+        if (activeLevel === 2) return 'Pantograph connected. Use a matching color switch to open a barrier.';
+        if (activeLevel === 4) return getLevelFourProgressMessage();
+        return 'Pantograph connected. Explore the cave or restart the level.';
+      }
+      return activeLevel === 4
+        ? getLevelFourProgressMessage()
+        : 'Node active. Activate the next crystal in order.';
+    }
+    if (activeLevel === 3) {
+      return `Press E to offer a ${node.crystalType} crystal at the ${node.name} node.`;
+    }
+    if (activeLevel === 4) return getLevelFourNodeMessage(node);
+    return `Press E - Activate Crystal: ${node.name}.`;
   }
 
   function hasLevelThreePuzzleRequirements() {
@@ -838,6 +943,34 @@
       && levelThreePuzzleComplete
       && discoveredLevelThreeSecrets.size === levelThreeSecretEntrances.length;
     levelFourUnlocked = levelThreeComplete;
+    const savedLevelFourUsage = new Map(
+      Array.isArray(progress.levelFourPuzzleCrystalUsage)
+        ? progress.levelFourPuzzleCrystalUsage.filter(
+          (entry) => Array.isArray(entry) && entry.length === 2,
+        )
+        : [],
+    );
+    if (levelFourUnlocked && Array.isArray(progress.levelFourNodes)) {
+      for (let index = 0; index < levelFourPantographNodes.length; index += 1) {
+        const node = levelFourPantographNodes[index];
+        if (!progress.levelFourNodes.includes(node.id)) break;
+        if (node.crystalType) {
+          const crystalId = savedLevelFourUsage.get(node.id);
+          const crystal = getLevelThreeCrystalById(crystalId);
+          if (
+            !crystal
+            || crystal.type !== node.crystalType
+            || !levelThreeCollectedCrystals.has(crystal.id)
+            || usedLevelThreeCrystals.has(crystal.id)
+            || usedLevelFourCrystals.has(crystal.id)
+          ) break;
+          usedLevelFourCrystals.add(crystal.id);
+          levelFourPuzzleCrystalUsage.set(node.id, crystal.id);
+        }
+        activatedLevelFourNodes.add(node.id);
+      }
+    }
+    levelFourPuzzleComplete = activatedLevelFourNodes.size === levelFourPantographNodes.length;
     const restoredScore = getLevelThreeScoreFromCollections();
     levelThreeScore = Number.isSafeInteger(progress.levelThreeScore)
       && progress.levelThreeScore === restoredScore
@@ -859,11 +992,14 @@
       levelThreePuzzleCrystalUsage: Array.from(levelThreePuzzleCrystalUsage),
       levelThreeScore,
       levelThreeSecrets: Array.from(discoveredLevelThreeSecrets),
+      levelFourNodes: Array.from(activatedLevelFourNodes),
+      levelFourPuzzleCrystalUsage: Array.from(levelFourPuzzleCrystalUsage),
       openedBarriers: Array.from(openedLevelTwoBarriers),
       levelTwoComplete,
       levelThreeUnlocked,
       levelThreeComplete,
       levelFourUnlocked,
+      levelFourPuzzleComplete,
     };
     try {
       window.localStorage.setItem(progressStorageKey, JSON.stringify(progress));
@@ -2008,6 +2144,85 @@
     }
   }
 
+  function drawLevelFourPantographConnections(time) {
+    const nodes = levelFourPantographNodes;
+    nodes.forEach((node, index) => {
+      const next = nodes[(index + 1) % nodes.length];
+      context.save();
+      context.globalAlpha = 0.09;
+      context.strokeStyle = node.colors.main;
+      context.lineWidth = 1;
+      context.setLineDash([4, 12]);
+      context.beginPath();
+      context.moveTo(node.x, node.y);
+      context.lineTo(next.x, next.y);
+      context.stroke();
+      context.restore();
+    });
+
+    for (let index = 0; index < activatedLevelFourNodes.size; index += 1) {
+      const start = index === 0 ? levelFourMasterCrystal : nodes[index - 1];
+      drawEnergyLink(start, nodes[index], time, index, nodes[index].colors);
+    }
+
+    if (activatedLevelFourNodes.size >= 4) {
+      drawEnergyLink(nodes[0], nodes[2], time, 8, levelFourPalette.cyan);
+      drawEnergyLink(nodes[1], nodes[3], time, 9, levelFourPalette.gold);
+    }
+
+    if (levelFourPuzzleComplete) {
+      nodes.forEach((node, index) => {
+        drawEnergyLink(node, nodes[(index + 1) % nodes.length], time, index + 10, node.colors);
+      });
+      for (let index = 0; index < nodes.length / 2; index += 1) {
+        drawEnergyLink(nodes[index], nodes[index + nodes.length / 2], time, index + 20, levelFourPalette.white);
+      }
+    }
+  }
+
+  function drawLevelFourMasterCrystal(time) {
+    const center = levelFourMasterCrystal;
+    const pulse = (Math.sin(time * 2.2) + 1) * 0.5;
+    const awakened = levelFourPuzzleComplete;
+    const colors = awakened ? levelFourPalette.white : levelFourPalette.violet;
+    const glow = context.createRadialGradient(center.x, center.y, 4, center.x, center.y, awakened ? 184 : 142);
+    glow.addColorStop(0, awakened
+      ? `rgba(218, 247, 255, ${0.38 + pulse * 0.18})`
+      : `rgba(179, 132, 255, ${0.19 + pulse * 0.08})`);
+    glow.addColorStop(1, 'rgba(9, 14, 25, 0)');
+    context.save();
+    context.globalCompositeOperation = 'lighter';
+    context.fillStyle = glow;
+    context.fillRect(center.x - 190, center.y - 190, 380, 380);
+    context.strokeStyle = awakened ? levelFourPalette.white.light : levelFourPalette.violet.main;
+    context.globalAlpha = awakened ? 0.72 : 0.36 + pulse * 0.14;
+    context.shadowColor = colors.shadow;
+    context.shadowBlur = awakened ? 28 : 15;
+    context.lineWidth = 1.5;
+    context.beginPath();
+    context.arc(center.x, center.y, 74 + pulse * (awakened ? 9 : 4), 0, Math.PI * 2);
+    context.stroke();
+    context.setLineDash([5, 11]);
+    context.beginPath();
+    context.arc(center.x, center.y, 91, time * 0.18, time * 0.18 + Math.PI * 1.7);
+    context.stroke();
+    context.setLineDash([]);
+    context.restore();
+
+    drawCrystal(center.x, center.y + 69, 108 + (awakened ? pulse * 8 : 0), colors, 0, time, 94);
+    drawCrystal(center.x - 33, center.y + 72, 59, levelFourPalette.cyan, -0.16, time, 95);
+    drawCrystal(center.x + 34, center.y + 72, 62, levelFourPalette.gold, 0.14, time, 96);
+    context.save();
+    context.globalAlpha = 0.9;
+    context.fillStyle = awakened ? '#effcff' : '#eadfff';
+    context.shadowColor = colors.shadow;
+    context.shadowBlur = awakened ? 18 : 8;
+    context.font = '9px Consolas, monospace';
+    context.textAlign = 'center';
+    context.fillText(awakened ? 'MASTER CRYSTAL · AWAKENED' : 'MASTER CRYSTAL · DORMANT', center.x, center.y + 113);
+    context.restore();
+  }
+
   function drawLevelThreeExitGate(time) {
     const gate = levelThreeExitGate;
     const open = levelThreePuzzleComplete;
@@ -3104,18 +3319,7 @@
     } else if (elapsed >= messageUntil && nearbyLevelThreeObstacle) {
       interactionMessage = getLevelThreeObstacleHint(nearbyLevelThreeObstacle);
     } else if (elapsed >= messageUntil && nearbyNode) {
-      const activeNodesSet = getActiveNodeSet();
-      interactionMessage = activeNodesSet.has(nearbyNode.id)
-        ? isActivePantographComplete()
-          ? activeLevel === 3
-            ? 'Pantograph complete. Reach the final exit gate and press E.'
-            : activeLevel === 2
-              ? 'Pantograph connected. Use a matching color switch to open a barrier.'
-              : 'Pantograph connected. Explore the cave or restart the level.'
-          : `Node active. Activate the next crystal in order.`
-        : activeLevel === 3
-          ? `Press E to offer a ${nearbyNode.crystalType} crystal at the ${nearbyNode.name} node.`
-          : `Press E - Activate Crystal: ${nearbyNode.name}.`;
+      interactionMessage = getNearbyNodeMessage(nearbyNode);
     } else if (elapsed >= messageUntil && nearbyCrystal) {
       interactionMessage = activeLevel === 3
         ? `Press E to collect the ${nearbyCrystal.rare ? 'rare ' : ''}${nearbyCrystal.name} crystal.`
@@ -3127,7 +3331,7 @@
           ? getLevelTwoProgressMessage()
           : activeLevel === 3
             ? getLevelThreeProgressMessage()
-            : 'Explore the Crystal Master terraces. Your score and crystal inventory carry forward.';
+            : getLevelFourProgressMessage();
     }
 
     interactionEffects = interactionEffects.filter((effect) => elapsed - effect.start < (effect.rare ? 1.7 : 1.15));
@@ -3172,7 +3376,11 @@
       ? `${inventoryCounts.pink}:${inventoryCounts.blue}:${inventoryCounts.purple}:${inventoryCounts.green}:${inventoryCounts.gold}:${rareCount}:${usedLevelThreeCrystals.size}:${levelThreeScore}:${levelThreeDiscoveredCrystals.size}:${activatedLevelThreeNodes.size}`
       : '';
     const mechanism = activeLevel === 4
-      ? 'CRYSTAL MASTER · EXPLORATION'
+      ? levelFourPuzzleComplete
+        ? 'MASTER CRYSTAL · AWAKENED'
+        : activatedLevelFourNodes.size < 4
+          ? `CROWN ARC · ${activatedLevelFourNodes.size} / 4`
+          : `ROOT ARC · ${activatedLevelFourNodes.size} / ${levelFourPantographNodes.length}`
       : activeLevel === 3
       ? levelThreeComplete
         ? 'LEVEL 3 · COMPLETE'
@@ -3189,7 +3397,7 @@
             ? 'PANTOGRAPH · RESONATING'
             : 'PANTOGRAPH · DORMANT';
     const hint = activeLevel === 4
-      ? 'Explore the Crystal Master terraces. Your Level 3 score and crystal inventory carry forward.'
+      ? getLevelFourProgressMessage()
       : activeLevel === 3
       ? getLevelThreeProgressMessage()
       : activeLevel === 2
@@ -3204,7 +3412,9 @@
           ? 'All three nodes are connected. The exit gate is open.'
           : `Sequence: ${nodeOrder}.`;
     let topbarStatus = activeLevel === 4
-      ? 'CRYSTAL MASTER'
+      ? levelFourPuzzleComplete
+        ? 'MASTER CRYSTAL AWAKENED'
+        : `MASTER NODES ${activeNodesSet.size}/${activeNodes.length}`
       : activeLevel === 3
       ? levelFourUnlocked ? 'LEVEL 4 UNLOCKED' : `HIDDEN AREAS ${foundSecretCount}/${levelThreeSecretEntrances.length}`
       : `NODES ${activeNodesSet.size}/${activeNodes.length} · CRYSTALS ${activeDiscoveries.size}/${crystalTotal}`;
@@ -3216,7 +3426,7 @@
       topbarStatus = 'FINAL GATE READY';
     } else if (activeLevel === 3 && nearbyLevelThreeExitGate) {
       topbarStatus = levelThreePuzzleComplete ? 'FINAL GATE OPEN' : 'FINAL GATE SEALED';
-    } else if (activeLevel !== 3 && nodesComplete) {
+    } else if ((activeLevel === 1 || activeLevel === 2) && nodesComplete) {
       topbarStatus = 'PANTOGRAPH ONLINE';
     } else if (nearbyBarrierSwitch) {
       topbarStatus = 'BARRIER SWITCH NEARBY';
@@ -3231,9 +3441,11 @@
     } else if (nearbyCrystal) {
       topbarStatus = 'CRYSTAL NEARBY';
     }
-    nodeCountRow.hidden = activeLevel === 4;
-    nodeCountLabel.textContent = activeLevel === 3 ? 'PANTOGRAPH NODES' : 'NODES';
-    nodeStatusList.hidden = activeLevel !== 2 && activeLevel !== 3;
+    nodeCountRow.hidden = false;
+    nodeCountLabel.textContent = activeLevel === 3
+      ? 'PANTOGRAPH NODES'
+      : activeLevel === 4 ? 'MASTER NODES' : 'NODES';
+    nodeStatusList.hidden = activeLevel !== 2 && activeLevel !== 3 && activeLevel !== 4;
     barrierCountRow.hidden = activeLevel !== 2;
     barrierStatusList.hidden = activeLevel !== 2;
     secretCountRow.hidden = activeLevel !== 3;
@@ -3248,12 +3460,20 @@
     collectionScoreRow.hidden = !hasCollectionInventory;
     rareCrystalCountRow.hidden = !hasCollectionInventory;
     usedCrystalCountRow.hidden = !hasCollectionInventory;
-    usedCrystalCount.textContent = `${usedLevelThreeCrystals.size} / ${levelThreePantographNodes.length}`;
     attunedCrystalCount.textContent = `${levelThreeDiscoveredCrystals.size} / ${crystalTotal}`;
+    levelFourPuzzleDetails.hidden = activeLevel !== 4 || !gameActive;
+    resetLevelFourPuzzleButton.hidden = activeLevel !== 4 || !gameActive;
+    usedCrystalCountLabel.textContent = activeLevel === 4
+      ? 'LEVEL 4 CRYSTALS OFFERED'
+      : 'USED IN PANTOGRAPH';
+    usedCrystalCount.textContent = activeLevel === 4
+      ? `${usedLevelFourCrystals.size} / ${levelFourPantographNodes.filter((node) => node.crystalType).length}`
+      : `${usedLevelThreeCrystals.size} / ${levelThreePantographNodes.length}`;
+    levelFourRequirementStatus.textContent = getLevelFourCrystalStatusText();
     levelTwoControlHint.hidden = activeLevel === 1;
     levelTwoControlHint.textContent = activeLevel === 3
       ? 'WASD / ARROWS MOVE · E COLLECT / ATTUNE'
-      : activeLevel === 4 ? 'WASD / ARROWS MOVE · EXPLORE' : 'WASD / ARROWS MOVE · E INTERACT';
+      : activeLevel === 4 ? 'WASD / ARROWS MOVE · E ATTUNE NODES' : 'WASD / ARROWS MOVE · E INTERACT';
     enterLevelTwoButton.hidden = activeLevel !== 1 || !levelTwoUnlocked;
     enterLevelThreeButton.hidden = activeLevel !== 2 || !levelThreeUnlocked;
     enterLevelFourButton.hidden = activeLevel !== 3 || !levelFourUnlocked;
@@ -3261,7 +3481,9 @@
     returnLevelOneButton.textContent = activeLevel === 4
       ? 'RETURN TO LEVEL 3'
       : activeLevel === 3 ? 'RETURN TO LEVEL 2' : 'RETURN TO LEVEL 1';
-    const nodeStatusText = activeLevel === 3
+    const nodeStatusText = activeLevel === 4
+      ? `${activeNodes.map((node) => `${node.id}:${activeNodesSet.has(node.id) ? '1' : '0'}`).join('|')}:${inventoryStatus}`
+      : activeLevel === 3
       ? `${activeNodes.map((node) => `${node.id}:${activeNodesSet.has(node.id) ? '1' : '0'}`).join('|')}:${hasLevelThreePuzzleRequirements()}`
       : activeLevel === 2
         ? activeNodes.map((node) => `${node.id}:${activeNodesSet.has(node.id) ? '1' : '0'}`).join('|')
@@ -3269,22 +3491,34 @@
     if (levelChanged || nodeStatusText !== lastNodeStatusText) {
       nodeStatusList.setAttribute(
         'aria-label',
-        activeLevel === 3 ? 'Level 3 ordered pantograph node statuses' : 'Level 2 pantograph node statuses',
+        activeLevel === 4
+          ? 'Level 4 advanced pantograph node statuses'
+          : activeLevel === 3 ? 'Level 3 ordered pantograph node statuses' : 'Level 2 pantograph node statuses',
       );
-      nodeStatusList.replaceChildren(...(activeLevel === 2 || activeLevel === 3
+      nodeStatusList.replaceChildren(...(activeLevel === 2 || activeLevel === 3 || activeLevel === 4
         ? activeNodes.map((node, index) => {
           const item = document.createElement('span');
           const isActive = activeNodesSet.has(node.id);
           const isReady = activeLevel === 3
-            && !isActive
-            && index === activeNodesSet.size
-            && hasLevelThreePuzzleRequirements();
+            ? !isActive && index === activeNodesSet.size && hasLevelThreePuzzleRequirements()
+            : activeLevel === 4
+              ? !isActive
+                && index === activeNodesSet.size
+                && (!node.crystalType || Boolean(getAvailableLevelThreeCrystal(node.crystalType)))
+              : false;
           const typeLabel = activeLevel === 3
             ? ` · ${levelThreeCollectionTypes.find((type) => type.id === node.crystalType).label}`
-            : '';
+            : activeLevel === 4 && node.crystalType
+              ? ` · ${getLevelFourCrystalLabel(node.crystalType)}`
+              : '';
+          const missingType = activeLevel === 4
+            && !isActive
+            && index === activeNodesSet.size
+            && node.crystalType
+            && !getAvailableLevelThreeCrystal(node.crystalType);
           item.className = `node-status-item${isActive ? ' is-active' : ''}`;
           item.style.setProperty('--node-color', node.colors.main);
-          item.textContent = `${String(index + 1).padStart(2, '0')} ${node.name}${typeLabel} · ${isActive ? 'ACTIVE' : isReady ? 'READY' : activeLevel === 3 ? 'WAITING' : 'DORMANT'}`;
+          item.textContent = `${String(index + 1).padStart(2, '0')} ${node.name}${typeLabel} · ${isActive ? 'ACTIVE' : missingType ? `NEEDS ${getLevelFourCrystalLabel(node.crystalType).toUpperCase()}` : isReady ? 'READY' : activeLevel === 3 ? 'WAITING' : activeLevel === 4 ? 'LOCKED' : 'DORMANT'}`;
           return item;
         })
         : []));
@@ -3358,9 +3592,9 @@
           name: 'CRYSTAL MASTER',
           eyebrow: ' THE CRYSTAL MASTER VAULT',
           title: ['Crystal', 'master ', 'awaits.'],
-          copy: 'Explore the ancient crystal terraces and geode halls. Your score and crystal inventory carry forward from the Hidden Geode.',
+          copy: 'Complete the Crown Arc and Root Arc in order. Offer pink, blue, purple, and gold crystals at marked nodes to awaken the Master Crystal.',
           chapter: 'THE MASTER VAULT',
-          aria: 'An advanced underground crystal vault with ancient doors, multicolored geodes, and elevated cave paths',
+          aria: 'An advanced underground crystal vault with an eight-node pantograph, a master crystal, ancient doors, and elevated cave paths',
         },
       }[activeLevel];
       footerLevelName.textContent = levelDetails.name;
@@ -3528,7 +3762,9 @@
                 ? 'NODE ACTIVE'
                 : activeLevel === 3
                   ? `E - OFFER ${nearbyNode.crystalType.toUpperCase()}`
-                  : activeLevel === 2 ? 'E - ACTIVATE CRYSTAL' : 'E  ACTIVATE NODE'
+                  : activeLevel === 4
+                    ? getLevelFourPrompt(nearbyNode)
+                    : activeLevel === 2 ? 'E - ACTIVATE CRYSTAL' : 'E  ACTIVATE NODE'
               : activeLevel === 3
                 ? `E - COLLECT ${nearbyCrystal.rare ? 'RARE ' : ''}${nearbyCrystal.name.toUpperCase()}`
                 : 'E  ATTUNE TO CRYSTAL';
@@ -3539,7 +3775,7 @@
         ? levelThreePuzzleComplete ? '#aef7ff' : '#9d84be'
         : nearbySecretEntrance
           ? nearbySecretEntrance.colors.main
-          : activeLevel === 3 && nearbyNode
+          : (activeLevel === 3 || activeLevel === 4) && nearbyNode
             ? nearbyNode.colors.main
             : activeLevel === 3 && nearbyCrystal
               ? nearbyCrystal.colors.main
@@ -3772,6 +4008,95 @@
     updateHud(Math.hypot(player.vx, player.vy) > 24);
   }
 
+  function interactWithLevelFourNode(node) {
+    if (levelFourPuzzleComplete) {
+      interactionMessage = 'Master crystal awakened. The Crystal Master pattern is complete.';
+    } else if (activatedLevelFourNodes.has(node.id)) {
+      interactionMessage = `${node.name} is already resonating. ${getLevelFourProgressMessage()}`;
+    } else {
+      const expectedNode = levelFourPantographNodes[activatedLevelFourNodes.size];
+      if (!expectedNode || node.id !== expectedNode.id) {
+        interactionMessage = `Out of sequence. Activate ${expectedNode ? expectedNode.name : 'the master crystal'} next.`;
+        interactionEffects.push({
+          x: node.x,
+          y: node.y,
+          start: elapsed,
+          color: '#ff718d',
+        });
+        playErrorSound();
+      } else {
+        const crystal = node.crystalType ? getAvailableLevelThreeCrystal(node.crystalType) : null;
+        if (node.crystalType && !crystal) {
+          interactionMessage = `The ${getLevelFourCrystalLabel(node.crystalType)} crystal is missing. Return to Level 3 to collect it.`;
+          interactionEffects.push({
+            x: node.x,
+            y: node.y,
+            start: elapsed,
+            color: '#ff718d',
+          });
+          playErrorSound();
+        } else {
+          if (crystal) {
+            usedLevelFourCrystals.add(crystal.id);
+            levelFourPuzzleCrystalUsage.set(node.id, crystal.id);
+          }
+          activatedLevelFourNodes.add(node.id);
+          interactionEffects.push({
+            x: node.x,
+            y: node.y,
+            start: elapsed,
+            color: node.colors.light,
+          });
+          if (activatedLevelFourNodes.size === levelFourPantographNodes.length) {
+            levelFourPuzzleComplete = true;
+            interactionEffects.push({
+              x: levelFourMasterCrystal.x,
+              y: levelFourMasterCrystal.y,
+              start: elapsed,
+              color: levelFourPalette.white.light,
+              rare: true,
+            });
+            interactionMessage = 'Both patterns converge! The Master Crystal awakens.';
+            playCentralCrystalSound();
+          } else if (activatedLevelFourNodes.size === 4) {
+            interactionMessage = 'Crown Arc aligned. The Root Arc is unlocked; continue the sequence.';
+            playActivationSound();
+            playEnergyFlowSound();
+          } else {
+            interactionMessage = `${node.name} resonating. ${activatedLevelFourNodes.size} of ${levelFourPantographNodes.length} nodes aligned.`;
+            playActivationSound();
+            playEnergyFlowSound();
+          }
+        }
+      }
+    }
+
+    messageUntil = elapsed + 4;
+    announcement.textContent = interactionMessage;
+    saveProgress();
+    updateHud(Math.hypot(player.vx, player.vy) > 24);
+  }
+
+  function resetLevelFourPuzzle() {
+    if (activeLevel !== 4 || !gameActive) return;
+    if (!activatedLevelFourNodes.size) {
+      interactionMessage = 'The Master Pantograph is already clear.';
+      messageUntil = elapsed + 3;
+      updateHud(false);
+      return;
+    }
+    activatedLevelFourNodes.clear();
+    usedLevelFourCrystals.clear();
+    levelFourPuzzleCrystalUsage.clear();
+    levelFourPuzzleComplete = false;
+    interactionMessage = 'Pantograph reset. Offered crystals have been returned to your inventory.';
+    messageUntil = elapsed + 4;
+    announcement.textContent = interactionMessage;
+    playActivationSound();
+    saveProgress();
+    updateHud(false);
+  }
+
   function interactWithLevelThreeExitGate() {
     if (levelThreeComplete) {
       interactionMessage = 'Level 3 is complete. Level 4 is unlocked; continue exploring the Hidden Geode.';
@@ -3881,6 +4206,10 @@
     }
     if (activeLevel === 3 && nearbyNode) {
       interactWithLevelThreeNode(nearbyNode);
+      return;
+    }
+    if (activeLevel === 4 && nearbyNode) {
+      interactWithLevelFourNode(nearbyNode);
       return;
     }
     if (nearbyNode) {
@@ -4256,7 +4585,7 @@
     nearbyLevelThreeExitGate = false;
     nearbyLevelTwoExitGate = false;
     interactionEffects = [];
-    interactionMessage = 'Explore the Crystal Master terraces. Your score and crystal inventory carry forward.';
+    interactionMessage = getLevelFourProgressMessage();
     messageUntil = 0;
     gameActive = true;
     victoryVisible = false;
@@ -4277,7 +4606,7 @@
     lastTopbarStatus = '';
     saveProgress();
     updateHud(false);
-    announcement.textContent = 'Level 4: Crystal Master. Explore the ancient doors, elevated terraces, and rare geode formations.';
+    announcement.textContent = `Level 4: Crystal Master. ${getLevelFourProgressMessage()}`;
     playCrystalMasterArrivalSound();
     returnLevelOneButton.focus();
   }
@@ -4378,14 +4707,14 @@
       nearbyLevelThreeObstacle = null;
       nearbyLevelThreeExitGate = false;
       nearbyLevelTwoExitGate = false;
-      interactionMessage = 'Level 4 restarted. Your Level 3 score, inventory, and unlock are saved.';
+      interactionMessage = `Level 4 restarted. Your puzzle progress and Level 3 score and inventory are saved. ${getLevelFourProgressMessage()}`;
       messageUntil = elapsed + 4;
       lastPlayerStatus = '';
       lastInteractionMessage = '';
       lastTopbarStatus = '';
       saveProgress();
       updateHud(false);
-      announcement.textContent = 'Level 4 restarted. Your score, crystal inventory, and Level 4 unlock are preserved.';
+      announcement.textContent = 'Level 4 restarted. Your puzzle progress, score, crystal inventory, and Level 4 unlock are preserved.';
       returnLevelOneButton.focus();
       return;
     }
@@ -4559,6 +4888,10 @@
         drawLevelThreePantographConnections(elapsed);
         drawLevelThreeExitGate(elapsed);
         drawPantographNodes(elapsed, levelThreePantographNodes, activatedLevelThreeNodes);
+      } else if (activeLevel === 4) {
+        drawLevelFourMasterCrystal(elapsed);
+        drawLevelFourPantographConnections(elapsed);
+        drawPantographNodes(elapsed, levelFourPantographNodes, activatedLevelFourNodes);
       }
       drawInteractionEffects(elapsed);
       drawExplorer(elapsed);
@@ -4618,6 +4951,7 @@
   startLevelTwoButton.addEventListener('click', startLevelTwo);
   startLevelThreeButton.addEventListener('click', startLevelThree);
   startLevelFourButton.addEventListener('click', startLevelFour);
+  resetLevelFourPuzzleButton.addEventListener('click', resetLevelFourPuzzle);
   returnFromLevelTwoButton.addEventListener('click', returnToLevelOne);
   enterLevelTwoButton.addEventListener('click', openLevelTwoIntro);
   enterLevelThreeButton.addEventListener('click', openLevelThreeIntro);

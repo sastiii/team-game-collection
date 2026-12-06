@@ -101,8 +101,14 @@
           </div>
           <p class="collection-score" id="collection-score-row" hidden>SCORE <span id="collection-score">0</span></p>
           <p class="rare-crystal-count" id="rare-crystal-count-row" hidden>RARE FINDS <span id="rare-crystal-count">0</span></p>
-          <p class="used-crystal-count" id="used-crystal-count-row" hidden>USED IN PANTOGRAPH <span id="used-crystal-count">0 / 5</span></p>
+          <p class="used-crystal-count" id="used-crystal-count-row" hidden><span id="used-crystal-count-label">USED IN PANTOGRAPH</span><span id="used-crystal-count">0 / 5</span></p>
           <p class="interaction-message" id="interaction-message">Find a glowing crystal to begin.</p>
+          <div class="level-four-puzzle-details" id="level-four-puzzle-details" hidden>
+            <p class="level-four-guide-label">SEQUENCE · CROWN ARC, THEN ROOT ARC</p>
+            <p class="level-four-sequence">WEST → MIRROR → CROWN → PRISM<br>EAST → ROOT → HEART → ECHO</p>
+            <p class="level-four-requirements" id="level-four-requirement-status"></p>
+          </div>
+          <button class="panel-action" id="reset-level-four-puzzle-button" type="button" hidden>RESET MASTER PANTOGRAPH · RETURN OFFERED CRYSTALS</button>
           <button class="panel-action" id="enter-level-two-button" type="button" hidden>ENTER LEVEL 2</button>
           <button class="panel-action" id="enter-level-three-button" type="button" hidden>ENTER LEVEL 3</button>
           <button class="panel-action" id="enter-level-four-button" type="button" hidden>ENTER LEVEL 4</button>
@@ -222,12 +228,12 @@
           <p class="eyebrow"><span class="eyebrow-line"></span> THE CRYSTAL MASTER VAULT <span class="eyebrow-line"></span></p>
           <h2 id="level-four-intro-title">LEVEL 4 <span class="level-four-dash">–</span><br><span>CRYSTAL MASTER</span></h2>
           <p class="level-four-copy">
-            Cross the ancient terraces and luminous geode halls. Explore the
-            master vault at your own pace; your explorer, score, and crystal
-            inventory carry forward from the Hidden Geode.
+            Attune the eight-node pantograph in the Crown Arc, then the Root
+            Arc. Four nodes consume carried pink, blue, purple, and gold
+            crystals; return to the Hidden Geode to collect any that are missing.
           </p>
           <p class="level-four-objective">
-            OBJECTIVE <span>Explore the Crystal Master vault and discover its ancient structures.</span>
+            OBJECTIVE <span>Complete both patterns to awaken the central Master Crystal.</span>
           </p>
           <div class="level-four-actions">
             <button class="start-button" id="start-level-four-button" type="button">
@@ -238,7 +244,7 @@
               <span aria-hidden="true">←</span> RETURN TO LEVEL 3
             </button>
           </div>
-          <p class="button-caption">WASD / ARROWS TO EXPLORE · SCORE AND CRYSTAL INVENTORY CARRY FORWARD</p>
+          <p class="button-caption">WASD / ARROWS MOVE · E ATTUNE NODES · CRYSTALS CARRY FORWARD</p>
         </div>
       </section>
 
