@@ -10,6 +10,9 @@
   const restartButton = document.getElementById('restart-button');
   const statusLabel = document.getElementById('status-label');
   const playerStatus = document.getElementById('player-status');
+  const mechanismStatus = document.getElementById('mechanism-status');
+  const nodeCount = document.getElementById('node-count');
+  const mechanismHint = document.getElementById('mechanism-hint');
   const crystalCount = document.getElementById('crystal-count');
   const interactionMessageLabel = document.getElementById('interaction-message');
   const announcement = document.getElementById('screen-announcement');
@@ -28,6 +31,11 @@
     { id: 'amber-center', name: 'Amber', x: 868, y: 804, scale: 0.46, colors: palette.orange, seed: 5 },
     { id: 'blue-center', name: 'Sapphire', x: 583, y: 791, scale: 0.39, colors: palette.blue, seed: 6 },
   ];
+  const pantographNodes = [
+    { id: 'sapphire-node', name: 'Sapphire', x: 560, y: 780, radius: 110, colors: palette.blue },
+    { id: 'amethyst-node', name: 'Amethyst', x: 720, y: 620, radius: 52, colors: palette.purple },
+    { id: 'jade-node', name: 'Jade', x: 880, y: 780, radius: 110, colors: palette.green },
+  ];
   const movementCodes = new Set([
     'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown',
     'KeyA', 'KeyD', 'KeyW', 'KeyS',
@@ -35,16 +43,21 @@
   const player = { x: 720, y: 680, vx: 0, vy: 0, facing: 1 };
   const pressedKeys = new Set();
   const discoveredCrystals = new Set();
+  const activatedNodes = new Set();
   let particles = [];
   let rocks = [];
   let interactionEffects = [];
   let nearbyCrystal = null;
+  let nearbyNode = null;
   let gameActive = false;
-  let interactionMessage = 'Find a glowing crystal to begin.';
+  let interactionMessage = 'Approach a marked node or a glowing crystal.';
   let messageUntil = 0;
   let lastPlayerStatus = '';
   let lastInteractionMessage = '';
   let lastCrystalCount = '';
+  let lastNodeCount = '';
+  let lastMechanismStatus = '';
+  let lastMechanismHint = '';
   let lastTopbarStatus = '';
   let lastFrame = 0;
   let elapsed = 0;
@@ -360,6 +373,130 @@
     context.globalAlpha = 1;
   }
 
+  function drawPantographConnections(time) {
+    const links = [[0, 1], [1, 2], [2, 0]];
+    context.save();
+    context.lineCap = 'round';
+    context.lineJoin = 'round';
+
+    links.forEach(([startIndex, endIndex]) => {
+      const start = pantographNodes[startIndex];
+      const end = pantographNodes[endIndex];
+      context.globalAlpha = 0.2;
+      context.strokeStyle = '#9b91d8';
+      context.lineWidth = 1;
+      context.setLineDash([4, 10]);
+      context.beginPath();
+      context.moveTo(start.x, start.y);
+      context.lineTo(end.x, end.y);
+      context.stroke();
+      context.setLineDash([]);
+
+      if (!activatedNodes.has(start.id) || !activatedNodes.has(end.id)) return;
+
+      const energy = context.createLinearGradient(start.x, start.y, end.x, end.y);
+      energy.addColorStop(0, '#58ddff');
+      energy.addColorStop(0.52, '#a9a7ff');
+      energy.addColorStop(1, '#c58aff');
+      context.globalCompositeOperation = 'lighter';
+      context.globalAlpha = 0.38;
+      context.strokeStyle = energy;
+      context.shadowColor = '#91baff';
+      context.shadowBlur = 19;
+      context.lineWidth = 9;
+      context.beginPath();
+      context.moveTo(start.x, start.y);
+      context.lineTo(end.x, end.y);
+      context.stroke();
+
+      context.globalAlpha = 0.95;
+      context.shadowBlur = 8;
+      context.lineWidth = 2;
+      context.setLineDash([10, 14]);
+      context.lineDashOffset = -time * 48;
+      context.beginPath();
+      context.moveTo(start.x, start.y);
+      context.lineTo(end.x, end.y);
+      context.stroke();
+      context.setLineDash([]);
+
+      const flow = (time * 0.32 + startIndex * 0.27) % 1;
+      const flowX = start.x + (end.x - start.x) * flow;
+      const flowY = start.y + (end.y - start.y) * flow;
+      context.globalAlpha = 1;
+      context.fillStyle = flow < 0.5 ? '#d9fbff' : '#f0d8ff';
+      context.shadowBlur = 16;
+      context.beginPath();
+      context.arc(flowX, flowY, 3.2, 0, Math.PI * 2);
+      context.fill();
+      context.globalCompositeOperation = 'source-over';
+      context.shadowBlur = 0;
+    });
+
+    context.restore();
+  }
+
+  function drawPantographNodes(time) {
+    pantographNodes.forEach((node, index) => {
+      const active = activatedNodes.has(node.id);
+      const pulse = (Math.sin(time * 2.4 + index * 1.7) + 1) * 0.5;
+      drawCrystal(node.x, node.y + 54, 54, node.colors, index === 1 ? 0 : (index - 1) * 0.08, time, index + 13);
+
+      context.save();
+      context.globalCompositeOperation = 'lighter';
+      context.globalAlpha = active ? 0.7 + pulse * 0.28 : 0.38 + pulse * 0.22;
+      context.strokeStyle = active ? node.colors.light : node.colors.main;
+      context.shadowColor = node.colors.shadow;
+      context.shadowBlur = active ? 20 : 10;
+      context.lineWidth = active ? 2 : 1.2;
+      context.beginPath();
+      context.arc(node.x, node.y, 21 + pulse * (active ? 5 : 2), 0, Math.PI * 2);
+      context.stroke();
+
+      context.globalAlpha = active ? 0.76 : 0.42;
+      context.setLineDash([3, 6]);
+      context.beginPath();
+      context.arc(node.x, node.y, 29, time * 0.12, time * 0.12 + Math.PI * 1.55);
+      context.stroke();
+      context.setLineDash([]);
+
+      polygon(
+        [[node.x, node.y - 10], [node.x + 8, node.y], [node.x, node.y + 10], [node.x - 8, node.y]],
+        active ? node.colors.light : node.colors.dark,
+        node.colors.light,
+        1,
+      );
+      context.fillStyle = active ? '#f5ffff' : '#e5dcff';
+      context.font = '9px Consolas, monospace';
+      context.textAlign = 'center';
+      context.textBaseline = 'middle';
+      context.fillText(String(index + 1).padStart(2, '0'), node.x, node.y);
+      context.textBaseline = 'alphabetic';
+      context.fillStyle = active ? '#eaffff' : 'rgba(230, 225, 250, 0.76)';
+      context.font = '9px Consolas, monospace';
+      context.fillText(node.name.toUpperCase(), node.x, node.y - 39);
+
+      if (active) {
+        context.fillStyle = node.colors.light;
+        context.shadowBlur = 11;
+        for (let particle = 0; particle < 5; particle += 1) {
+          const angle = time * 1.4 + particle * (Math.PI * 2 / 5);
+          const radius = 34 + Math.sin(time * 2 + particle) * 3;
+          context.beginPath();
+          context.arc(
+            node.x + Math.cos(angle) * radius,
+            node.y + Math.sin(angle) * radius,
+            1.8,
+            0,
+            Math.PI * 2,
+          );
+          context.fill();
+        }
+      }
+      context.restore();
+    });
+  }
+
   function updateGame(delta) {
     const horizontal = Number(pressedKeys.has('ArrowRight') || pressedKeys.has('KeyD'))
       - Number(pressedKeys.has('ArrowLeft') || pressedKeys.has('KeyA'));
@@ -397,10 +534,26 @@
       }
     });
 
-    if (nearbyCrystal && elapsed >= messageUntil) {
+    nearbyNode = null;
+    let nearestNodeDistance = Infinity;
+    pantographNodes.forEach((node) => {
+      const distance = Math.hypot(player.x - node.x, player.y - node.y);
+      if (distance <= node.radius && distance < nearestNodeDistance) {
+        nearestNodeDistance = distance;
+        nearbyNode = node;
+      }
+    });
+
+    if (elapsed >= messageUntil && nearbyNode) {
+      interactionMessage = activatedNodes.has(nearbyNode.id)
+        ? activatedNodes.size === pantographNodes.length
+          ? 'Pantograph connected. Explore the chamber.'
+          : 'Node active. Awaken the remaining marked crystals.'
+        : `Press E to activate the ${nearbyNode.name} node.`;
+    } else if (elapsed >= messageUntil && nearbyCrystal) {
       interactionMessage = `Press E to attune to the ${nearbyCrystal.name} crystal.`;
-    } else if (!nearbyCrystal && elapsed >= messageUntil) {
-      interactionMessage = 'Find a glowing crystal to begin.';
+    } else if (!nearbyNode && !nearbyCrystal && elapsed >= messageUntil) {
+      interactionMessage = 'Approach a marked node or a glowing crystal.';
     }
 
     interactionEffects = interactionEffects.filter((effect) => elapsed - effect.start < 1.15);
@@ -410,12 +563,38 @@
   function updateHud(isMoving) {
     const status = `EXPLORER · ${isMoving ? 'WALKING' : 'IDLE'}`;
     const count = `${discoveredCrystals.size} / ${crystalClusters.length}`;
-    const topbarStatus = nearbyCrystal
-      ? 'CRYSTAL NEARBY'
-      : `CHAMBER 01 · CRYSTALS ${discoveredCrystals.size}/${crystalClusters.length}`;
+    const nodes = `${activatedNodes.size} / ${pantographNodes.length}`;
+    const mechanism = activatedNodes.size === pantographNodes.length
+      ? 'PANTOGRAPH · CONNECTED'
+      : activatedNodes.size
+        ? 'PANTOGRAPH · RESONATING'
+        : 'PANTOGRAPH · DORMANT';
+    const hint = activatedNodes.size === pantographNodes.length
+      ? 'All three nodes are connected. The mechanism is stable.'
+      : `Activate all three marked nodes with E. ${activatedNodes.size} of ${pantographNodes.length} active.`;
+    let topbarStatus = `NODES ${activatedNodes.size}/${pantographNodes.length} · CRYSTALS ${discoveredCrystals.size}/${crystalClusters.length}`;
+    if (activatedNodes.size === pantographNodes.length) {
+      topbarStatus = 'PANTOGRAPH ONLINE';
+    } else if (nearbyNode) {
+      topbarStatus = 'NODE NEARBY';
+    } else if (nearbyCrystal) {
+      topbarStatus = 'CRYSTAL NEARBY';
+    }
     if (status !== lastPlayerStatus) {
       playerStatus.textContent = status;
       lastPlayerStatus = status;
+    }
+    if (mechanism !== lastMechanismStatus) {
+      mechanismStatus.textContent = mechanism;
+      lastMechanismStatus = mechanism;
+    }
+    if (nodes !== lastNodeCount) {
+      nodeCount.textContent = nodes;
+      lastNodeCount = nodes;
+    }
+    if (hint !== lastMechanismHint) {
+      mechanismHint.textContent = hint;
+      lastMechanismHint = hint;
     }
     if (count !== lastCrystalCount) {
       crystalCount.textContent = count;
@@ -514,7 +693,7 @@
 
     context.restore();
 
-    if (nearbyCrystal) {
+    if (nearbyNode || nearbyCrystal) {
       context.fillStyle = 'rgba(7, 13, 20, 0.88)';
       context.fillRect(player.x - 83, player.y - 128, 166, 25);
       context.strokeStyle = 'rgba(164, 243, 208, 0.6)';
@@ -523,7 +702,13 @@
       context.fillStyle = '#c6ffe7';
       context.font = '10px Consolas, monospace';
       context.textAlign = 'center';
-      context.fillText('E  ATTUNE TO CRYSTAL', player.x, player.y - 112);
+      context.fillText(
+        nearbyNode
+          ? activatedNodes.has(nearbyNode.id) ? 'NODE ACTIVE' : 'E  ACTIVATE NODE'
+          : 'E  ATTUNE TO CRYSTAL',
+        player.x,
+        player.y - 112,
+      );
       context.textAlign = 'start';
     }
   }
@@ -558,7 +743,31 @@
   }
 
   function interactWithCrystal() {
-    if (!gameActive || !nearbyCrystal) return;
+    if (!gameActive) return;
+    if (nearbyNode) {
+      const isNewActivation = !activatedNodes.has(nearbyNode.id);
+      activatedNodes.add(nearbyNode.id);
+      interactionEffects.push({
+        x: nearbyNode.x,
+        y: nearbyNode.y,
+        start: elapsed,
+        color: nearbyNode.colors.light,
+      });
+      if (isNewActivation && activatedNodes.size === pantographNodes.length) {
+        interactionMessage = 'Pantograph connected! All three crystal nodes are resonating.';
+      } else if (isNewActivation) {
+        interactionMessage = `${nearbyNode.name} node activated. ${activatedNodes.size} of ${pantographNodes.length} nodes connected.`;
+      } else if (activatedNodes.size === pantographNodes.length) {
+        interactionMessage = 'The pantograph is already connected. Explore the chamber.';
+      } else {
+        interactionMessage = `${nearbyNode.name} node is already active. Find another marked node.`;
+      }
+      messageUntil = elapsed + 3.5;
+      announcement.textContent = interactionMessage;
+      updateHud(Math.hypot(player.vx, player.vy) > 24);
+      return;
+    }
+    if (!nearbyCrystal) return;
     const isNewDiscovery = !discoveredCrystals.has(nearbyCrystal.id);
     discoveredCrystals.add(nearbyCrystal.id);
     interactionEffects.push({
@@ -583,16 +792,21 @@
     player.facing = 1;
     pressedKeys.clear();
     discoveredCrystals.clear();
+    activatedNodes.clear();
     interactionEffects = [];
     nearbyCrystal = null;
-    interactionMessage = 'Find a glowing crystal to begin.';
+    nearbyNode = null;
+    interactionMessage = 'Approach a marked node or a glowing crystal.';
     messageUntil = 0;
     lastPlayerStatus = '';
     lastInteractionMessage = '';
     lastCrystalCount = '';
+    lastNodeCount = '';
+    lastMechanismStatus = '';
+    lastMechanismHint = '';
     lastTopbarStatus = '';
     updateHud(false);
-    announcement.textContent = 'Expedition restarted. Explore the cave and attune to its crystals.';
+    announcement.textContent = 'Expedition restarted. Activate the three pantograph nodes and explore the crystals.';
   }
 
   function render(timestamp) {
@@ -612,6 +826,8 @@
     drawBackground(elapsed);
     if (gameActive) {
       updateGame(delta);
+      drawPantographConnections(elapsed);
+      drawPantographNodes(elapsed);
       drawInteractionEffects(elapsed);
       drawExplorer(elapsed);
     }
@@ -624,6 +840,7 @@
     gameActive = showArrival;
     pressedKeys.clear();
     nearbyCrystal = null;
+    nearbyNode = null;
     lastTopbarStatus = '';
     if (showArrival) {
       updateHud(false);
@@ -631,7 +848,7 @@
       statusLabel.textContent = 'EXPEDITION READY';
     }
     announcement.textContent = showArrival
-      ? 'The first crystal cavern is ready to explore. Use the arrow keys or WASD to move, and E to attune to nearby crystals.'
+      ? 'The first crystal cavern is ready to explore. Use the arrow keys or WASD to move, E to activate nearby pantograph nodes, or E to attune to other crystals.'
       : 'Welcome to G1123: Geode Pantograph, Level 1: Crystal Beginning.';
     (showArrival ? returnButton : startButton).focus();
   }

@@ -340,6 +340,8 @@ h2 span {
 
 .panel-eyebrow,
 .player-status,
+.mechanism-status,
+.node-count,
 .crystal-count,
 .interaction-message,
 .control-guide,
@@ -349,6 +351,8 @@ h2 span {
 
 .panel-eyebrow,
 .player-status,
+.mechanism-status,
+.node-count,
 .crystal-count {
   margin: 0;
   font-size: 9px;
@@ -367,6 +371,34 @@ h2 span {
 .player-status {
   margin-top: 15px;
   color: var(--mint);
+}
+
+.mechanism-status {
+  margin-top: 12px;
+  color: #b6a4ff;
+}
+
+.mechanism-status span {
+  color: #d3c4ff;
+}
+
+.node-count {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 9px;
+  color: rgba(224, 227, 233, 0.64);
+}
+
+.node-count span {
+  color: #d4cbff;
+}
+
+.mechanism-hint {
+  margin: 9px 0 0;
+  color: rgba(224, 227, 233, 0.74);
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1.55;
 }
 
 .crystal-count {
@@ -476,8 +508,10 @@ h2 {
 
 .chapter-mark {
   position: absolute;
-  right: clamp(32px, 6vw, 98px);
+  left: clamp(32px, 6vw, 98px);
+  right: auto;
   bottom: 30px;
+  width: max-content;
   margin: 0;
   color: rgba(224, 227, 233, 0.56);
   font-size: 8px;
@@ -602,6 +636,8 @@ h2 {
 
   .panel-eyebrow,
   .player-status,
+  .mechanism-status,
+  .node-count,
   .crystal-count {
     font-size: 8px;
   }
@@ -614,14 +650,27 @@ h2 {
     margin-top: 8px;
   }
 
+  .mechanism-status {
+    margin-top: 8px;
+  }
+
+  .node-count {
+    margin-top: 6px;
+  }
+
+  .mechanism-hint {
+    margin-top: 6px;
+    font-size: 9px;
+  }
+
   .interaction-message {
     min-height: 0;
-    margin-top: 8px;
+    margin-top: 6px;
     font-size: 9px;
   }
 
   .screen-arrival .arrival-card {
-    margin-top: 145px;
+    margin-top: 170px;
   }
 
   .intro-card {
