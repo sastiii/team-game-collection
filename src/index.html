@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#080b13">
+    <meta
+      name="description"
+      content="Descend into the first crystal cavern in G1123: Geode Pantograph."
+    >
+    <title>G1123: Geode Pantograph</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="game.js" defer></script>
+  </head>
+  <body>
+    <main class="game-shell">
+      <canvas
+        class="cave-canvas"
+        id="cave-canvas"
+        aria-label="An animated underground cavern filled with glowing crystals"
+      ></canvas>
+      <div class="scene-vignette" aria-hidden="true"></div>
+      <div class="scene-grain" aria-hidden="true"></div>
+
+      <header class="topbar">
+        <a class="wordmark" href="#home" aria-label="G1123: Geode Pantograph home">
+          <span class="wordmark-mark" aria-hidden="true">G</span>
+          <span>G1123 <span class="wordmark-divider">/</span> FIELD JOURNAL</span>
+        </a>
+        <div class="topbar-status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="status-label">EXPEDITION READY</span>
+        </div>
+      </header>
+
+      <section class="screen screen-home" id="home-screen" aria-labelledby="game-title">
+        <div class="intro-card">
+          <p class="eyebrow"><span class="eyebrow-line"></span> AN UNDERGROUND ODYSSEY</p>
+          <h1 id="game-title">G1123:<br><span>Geode</span> Pantograph</h1>
+          <div class="level-label">
+            <span class="level-index">01</span>
+            <span class="level-rule" aria-hidden="true"></span>
+            <span>LEVEL 1 <span class="level-dash">—</span> CRYSTAL BEGINNING</span>
+          </div>
+          <p class="welcome-copy">
+            Beneath the quiet earth, a forgotten world is waking.
+            Step into the glow and discover where your story begins.
+          </p>
+          <button class="start-button" id="start-button" type="button">
+            <span class="button-icon" aria-hidden="true">✦</span>
+            <span>ENTER THE CAVERN</span>
+            <span class="button-arrow" aria-hidden="true">↗</span>
+          </button>
+          <p class="button-caption">YOUR JOURNEY BEGINS BELOW</p>
+        </div>
+        <div class="scroll-hint" aria-hidden="true">
+          <span class="scroll-line"></span>
+          <span>THE DEEP IS CALLING</span>
+        </div>
+      </section>
+
+      <section class="screen screen-arrival" id="arrival-screen" aria-labelledby="arrival-title" hidden>
+        <div class="arrival-card">
+          <p class="eyebrow"><span class="eyebrow-line"></span> THE CAVERN AWAKENS</p>
+          <h2 id="arrival-title">A new world<br>takes <span>shape.</span></h2>
+          <p class="welcome-copy">
+            The first chamber is yours to explore. Let the crystal light
+            guide you deeper into the unknown.
+          </p>
+          <div class="arrival-note">
+            <span class="arrival-sparkle" aria-hidden="true">✧</span>
+            <span>CRYSTAL BEGINNING <span class="level-dash">/</span> CHAMBER 01</span>
+          </div>
+          <button class="text-button" id="return-button" type="button">
+            <span aria-hidden="true">←</span> RETURN TO TITLE
+          </button>
+        </div>
+        <p class="chapter-mark">CHAPTER <span>01</span><span class="chapter-divider"> / </span>THE FIRST LIGHT</p>
+      </section>
+
+      <footer class="footer">
+        <span>G1123 <span class="footer-dot">·</span> CRYSTAL BEGINNING</span>
+        <span class="footer-coordinates">BENEATH THE SURFACE <span>✦</span></span>
+      </footer>
+      <p class="sr-only" id="screen-announcement" aria-live="polite"></p>
+    </main>
+  </body>
+</html>
