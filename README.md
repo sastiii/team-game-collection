@@ -1,7 +1,8 @@
 # G1123: Geode Pantograph
 
-Phase 6 builds on the responsive, canvas-rendered Crystal Beginning game with
-the Level 1 puzzle, a new Level 2 cave, and a five-node Level 2 pantograph.
+Phase 7 builds on the responsive, canvas-rendered Crystal Beginning game with
+the Level 1 puzzle, a new Level 2 cave, a five-node Level 2 pantograph, and
+four matching color energy barriers.
 Activate Sapphire, Amethyst, then Jade in Level 1 to unlock the Crystal
 Challenge. It runs without a build step or external JavaScript dependencies.
 
@@ -23,6 +24,10 @@ Jade** to open the exit and unlock the Level 2 introduction. Continue to the
 Crystal Challenge and select **Start Level 2** to explore its new cave and
 glowing streams. Activate the five nodes in order **Ruby → Tideglass →
 Duskstone → Sunshard → Viridian** to connect their colored energy beams to the
-central crystal. Press **E** near other crystal formations to attune to them.
-Use **Restart Level 2** to reset its node sequence, or return to Level 1 at any
-time. Color barriers and later levels are not part of this phase.
+central crystal. Each node powers a matching barrier switch: Ruby / red,
+Tideglass / blue, Viridian / green, and Duskstone / purple. Approach a powered
+switch and press **E** to deactivate its barrier and open the path. Switches
+used too early explain which node is still needed. Press **E** near other
+crystal formations to attune to them. Use **Restart Level 2** to reset its
+nodes, switches, and discoveries, or return to Level 1 at any time. The Level
+2 final completion system and later levels are not part of this phase.

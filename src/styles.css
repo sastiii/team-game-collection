@@ -529,6 +529,7 @@ h2 span {
 .player-status,
 .mechanism-status,
 .node-count,
+.barrier-count,
 .crystal-count,
 .interaction-message,
 .control-guide,
@@ -540,6 +541,7 @@ h2 span {
 .player-status,
 .mechanism-status,
 .node-count,
+.barrier-count,
 .crystal-count {
   margin: 0;
   font-size: 9px;
@@ -576,7 +578,18 @@ h2 span {
   color: rgba(224, 227, 233, 0.64);
 }
 
+.barrier-count {
+  display: flex;
+  justify-content: space-between;
+  margin: 8px 0 0;
+  color: rgba(224, 227, 233, 0.64);
+}
+
 .node-count span {
+  color: #d4cbff;
+}
+
+.barrier-count span {
   color: #d4cbff;
 }
 
@@ -618,6 +631,36 @@ h2 span {
 .node-status-item.is-active::before {
   background: var(--node-color);
   box-shadow: 0 0 8px var(--node-color);
+}
+
+.barrier-status-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.barrier-status-item {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 5px 6px;
+  border: 1px solid rgba(220, 224, 240, 0.13);
+  color: rgba(224, 227, 233, 0.55);
+  font-family: var(--mono);
+  font-size: 7px;
+  letter-spacing: 0.04em;
+  line-height: 1.25;
+}
+
+.barrier-status-item.is-active {
+  border-color: var(--barrier-color);
+  color: #f0eff5;
+}
+
+.barrier-status-item.is-open {
+  border-color: rgba(145, 231, 182, 0.62);
+  color: #c9f8dc;
 }
 
 .mechanism-hint {
@@ -916,6 +959,7 @@ h2 {
   .player-status,
   .mechanism-status,
   .node-count,
+  .barrier-count,
   .crystal-count {
     font-size: 8px;
   }

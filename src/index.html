@@ -84,8 +84,10 @@
           <p class="mechanism-status" id="mechanism-status">PANTOGRAPH <span>·</span> DORMANT</p>
           <p class="node-count">NODES <span id="node-count">0 / 3</span></p>
           <div class="node-status-list" id="node-status-list" aria-label="Level 2 crystal node statuses" hidden></div>
+          <p class="barrier-count" id="barrier-count-row" hidden>PATHS OPEN <span id="barrier-count">0 / 4</span></p>
+          <div class="barrier-status-list" id="barrier-status-list" aria-label="Level 2 color barrier statuses" hidden></div>
           <p class="mechanism-hint" id="mechanism-hint">Sequence: Sapphire → Amethyst → Jade.</p>
-          <p class="level-two-control-hint" id="level-two-control-hint" hidden>WASD / ARROWS MOVE · E ACTIVATE NODE</p>
+          <p class="level-two-control-hint" id="level-two-control-hint" hidden>WASD / ARROWS MOVE · E INTERACT</p>
           <p class="crystal-count">CRYSTALS <span id="crystal-count">0 / 6</span></p>
           <p class="interaction-message" id="interaction-message">Find a glowing crystal to begin.</p>
           <button class="panel-action" id="enter-level-two-button" type="button" hidden>ENTER LEVEL 2</button>
@@ -120,9 +122,9 @@
           <h2 id="level-two-intro-title">LEVEL 2 <span class="level-two-dash">–</span><br><span>CRYSTAL CHALLENGE</span></h2>
           <p class="level-two-copy">
             Attune the five marked nodes in order: Ruby, Tideglass, Duskstone,
-            Sunshard, then Viridian. Approach each and press E to route its
-            color into the central energy crystal. Other cave crystals can
-            also be explored.
+            Sunshard, then Viridian. Their energy powers matching red, blue,
+            green, and purple switches. Approach a powered switch and press E
+            to open its barrier.
           </p>
           <div class="level-two-actions">
             <button class="start-button" id="start-level-two-button" type="button">
