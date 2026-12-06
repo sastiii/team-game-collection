@@ -105,6 +105,7 @@
           <p class="interaction-message" id="interaction-message">Find a glowing crystal to begin.</p>
           <button class="panel-action" id="enter-level-two-button" type="button" hidden>ENTER LEVEL 2</button>
           <button class="panel-action" id="enter-level-three-button" type="button" hidden>ENTER LEVEL 3</button>
+          <button class="panel-action" id="enter-level-four-button" type="button" hidden>ENTER LEVEL 4</button>
           <button class="panel-action" id="return-level-one-button" type="button" hidden>RETURN TO LEVEL 1</button>
         </aside>
         <p class="chapter-mark">CHAPTER <span id="chapter-number">01</span><span class="chapter-divider"> / </span><span id="chapter-name">THE FIRST LIGHT</span></p>
@@ -163,6 +164,9 @@
             <span>CONTINUE</span>
             <span class="button-arrow" aria-hidden="true">↗</span>
           </button>
+          <button class="restart-button" id="start-level-four-from-victory-button" type="button">
+            ENTER LEVEL 4 · CRYSTAL MASTER
+          </button>
           <p class="victory-caption">LEVEL 4 UNLOCKED · CONTINUE EXPLORING THE HIDDEN GEODE</p>
         </div>
       </section>
@@ -210,6 +214,31 @@
             </button>
           </div>
           <p class="button-caption">WASD / ARROWS MOVE · E COLLECT · ATTUNE · OPEN</p>
+        </div>
+      </section>
+
+      <section class="screen screen-level-four-intro" id="level-four-intro-screen" aria-labelledby="level-four-intro-title" hidden>
+        <div class="level-four-intro-card">
+          <p class="eyebrow"><span class="eyebrow-line"></span> THE CRYSTAL MASTER VAULT <span class="eyebrow-line"></span></p>
+          <h2 id="level-four-intro-title">LEVEL 4 <span class="level-four-dash">–</span><br><span>CRYSTAL MASTER</span></h2>
+          <p class="level-four-copy">
+            Cross the ancient terraces and luminous geode halls. Explore the
+            master vault at your own pace; your explorer, score, and crystal
+            inventory carry forward from the Hidden Geode.
+          </p>
+          <p class="level-four-objective">
+            OBJECTIVE <span>Explore the Crystal Master vault and discover its ancient structures.</span>
+          </p>
+          <div class="level-four-actions">
+            <button class="start-button" id="start-level-four-button" type="button">
+              <span>START LEVEL 4</span>
+              <span class="button-arrow" aria-hidden="true">↗</span>
+            </button>
+            <button class="text-button" id="return-from-level-four-button" type="button">
+              <span aria-hidden="true">←</span> RETURN TO LEVEL 3
+            </button>
+          </div>
+          <p class="button-caption">WASD / ARROWS TO EXPLORE · SCORE AND CRYSTAL INVENTORY CARRY FORWARD</p>
         </div>
       </section>
 

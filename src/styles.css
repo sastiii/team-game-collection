@@ -338,10 +338,20 @@ h2 span {
   z-index: 1;
 }
 
+.game-shell.level-four-active .arrival-card {
+  position: absolute;
+  bottom: 18px;
+  left: clamp(24px, 6vw, 82px);
+  width: auto;
+  z-index: 1;
+}
+
 .game-shell.level-two-active .arrival-card > :not(.game-actions),
 .game-shell.level-three-active .arrival-card > :not(.game-actions),
+.game-shell.level-four-active .arrival-card > :not(.game-actions),
 .game-shell.level-two-active .chapter-mark,
-.game-shell.level-three-active .chapter-mark {
+.game-shell.level-three-active .chapter-mark,
+.game-shell.level-four-active .chapter-mark {
   display: none;
 }
 
@@ -355,12 +365,22 @@ h2 span {
   margin-top: 0;
 }
 
+.game-shell.level-four-active .game-actions {
+  gap: 8px 16px;
+  margin-top: 0;
+}
+
 .game-shell.level-two-active .text-button {
   margin-top: 0;
   font-size: 8px;
 }
 
 .game-shell.level-three-active .text-button {
+  margin-top: 0;
+  font-size: 8px;
+}
+
+.game-shell.level-four-active .text-button {
   margin-top: 0;
   font-size: 8px;
 }
@@ -384,7 +404,8 @@ h2 span {
 }
 
 .screen-level-two-intro,
-.screen-level-three-intro {
+.screen-level-three-intro,
+.screen-level-four-intro {
   z-index: 3;
   display: flex;
   align-items: center;
@@ -401,6 +422,98 @@ h2 span {
   background:
     radial-gradient(ellipse at 42% 48%, rgba(166, 69, 136, 0.25), transparent 58%),
     rgba(5, 7, 15, 0.7);
+}
+
+.screen-level-four-intro {
+  background:
+    radial-gradient(ellipse at 58% 48%, rgba(65, 142, 175, 0.24), transparent 60%),
+    rgba(5, 7, 15, 0.72);
+}
+
+.level-four-intro-card {
+  width: min(780px, 100%);
+  padding: clamp(30px, 5.5vw, 66px);
+  border: 1px solid rgba(126, 223, 236, 0.4);
+  background: linear-gradient(145deg, rgba(13, 23, 35, 0.97), rgba(15, 14, 29, 0.95));
+  box-shadow: 0 0 90px rgba(90, 192, 221, 0.16), 0 24px 80px rgba(0, 0, 0, 0.48);
+}
+
+.level-four-intro-card .eyebrow {
+  margin-bottom: 22px;
+  color: #d7fbff;
+}
+
+.level-four-intro-card .eyebrow-line {
+  background: #88e9f4;
+  box-shadow: 0 0 10px rgba(110, 218, 255, 0.65);
+}
+
+.level-four-intro-card h2 {
+  font-size: clamp(48px, 7vw, 84px);
+  line-height: 0.98;
+}
+
+.level-four-intro-card h2 span {
+  color: #9ceeff;
+}
+
+.level-four-intro-card h2 .level-four-dash {
+  color: #ffd58a;
+  font-style: normal;
+}
+
+.level-four-copy {
+  max-width: 550px;
+  margin: 24px 0 0;
+  color: rgba(224, 227, 233, 0.78);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.level-four-objective {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin: 20px 0 0;
+  color: #a7eaf0;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.13em;
+}
+
+.level-four-objective span {
+  color: rgba(224, 227, 233, 0.76);
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+.level-four-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 25px;
+  margin-top: 25px;
+}
+
+.level-four-actions .start-button {
+  margin-top: 0;
+  border-color: rgba(136, 233, 244, 0.82);
+  color: #101923;
+  background: #9ceeff;
+}
+
+.level-four-actions .start-button:hover {
+  color: #f0fdff;
+  background: rgba(12, 24, 35, 0.94);
+}
+
+.level-four-actions .text-button {
+  margin-top: 0;
+}
+
+.level-four-intro-card .button-caption {
+  margin-top: 18px;
 }
 
 .level-three-intro-card {
@@ -477,6 +590,10 @@ h2 span {
 
 .game-shell.level-three-entering .cave-canvas {
   animation: level-three-reveal 950ms ease both;
+}
+
+.game-shell.level-four-entering .cave-canvas {
+  animation: level-four-reveal 1100ms ease both;
 }
 
 .level-two-card {
@@ -1162,6 +1279,15 @@ h2 {
   }
 }
 
+@keyframes level-four-reveal {
+  from {
+    filter: brightness(0.22) saturate(0.5) hue-rotate(24deg);
+  }
+  to {
+    filter: brightness(1) saturate(1) hue-rotate(0);
+  }
+}
+
 @media (max-width: 700px) {
   .game-shell {
     min-height: 580px;
@@ -1200,7 +1326,8 @@ h2 {
   .screen-arrival,
   .screen-victory,
   .screen-level-two-intro,
-  .screen-level-three-intro {
+  .screen-level-three-intro,
+  .screen-level-four-intro {
     align-items: center;
     padding: 18px 30px 52px;
   }
@@ -1284,8 +1411,15 @@ h2 {
     margin-top: 0;
   }
 
+  .game-shell.level-four-active .arrival-card {
+    bottom: 12px;
+    left: 22px;
+    margin-top: 0;
+  }
+
   .game-shell.level-two-active .text-button,
-  .game-shell.level-three-active .text-button {
+  .game-shell.level-three-active .text-button,
+  .game-shell.level-four-active .text-button {
     font-size: 7px;
   }
 
@@ -1299,6 +1433,37 @@ h2 {
 
   .level-three-intro-card {
     padding: 30px 22px;
+  }
+
+  .level-four-intro-card {
+    padding: 30px 22px;
+  }
+
+  .level-four-intro-card h2 {
+    font-size: clamp(40px, 11vw, 62px);
+  }
+
+  .level-four-copy {
+    margin-top: 16px;
+    font-size: 12px;
+  }
+
+  .level-four-actions {
+    gap: 14px;
+    margin-top: 20px;
+  }
+
+  .level-four-actions .start-button {
+    width: min(267px, 100%);
+  }
+
+  .level-four-actions .text-button {
+    font-size: 8px;
+  }
+
+  .level-four-intro-card .button-caption {
+    margin-top: 20px;
+    font-size: 7px;
   }
 
   .level-three-intro-card h2 {
@@ -1489,7 +1654,8 @@ h2 {
   .screen-home,
   .screen-arrival,
   .screen-level-two-intro,
-  .screen-level-three-intro {
+  .screen-level-three-intro,
+  .screen-level-four-intro {
     padding-right: 22px;
     padding-left: 22px;
   }

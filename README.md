@@ -1,10 +1,11 @@
 # G1123: Geode Pantograph
 
-Phase 12 continues the existing canvas game with the completed Level 1 Crystal
+Phase 13 continues the existing canvas game with the completed Level 1 Crystal
 Beginning, the Level 2 Crystal Challenge and final gate, and the Level 3 Hidden
 Geode cave with moving obstacles, secret chambers, crystal collection, and an
-ordered final pantograph. The game runs without a build step or external
-JavaScript dependencies.
+ordered final pantograph. Level 4 adds the Crystal Master vault with elevated
+terraces, ancient crystal doors, and rare formations. The game runs without a
+build step or external JavaScript dependencies.
 
 ## Run locally
 
@@ -37,11 +38,17 @@ in hidden chambers award bonus points. Discover all three hidden chambers and
 keep one available crystal of each color to awaken the final pantograph.
 Activate **Rose -> Tide -> Verdant -> Dusk -> Sun** in order; each node spends
 one matching crystal. Once the giant geode and exit gate awaken, reach the gate
-and press **E** to complete Level 3 and unlock Level 4. Level 4 is not included
-in this phase. The Level 3 HUD shows available and used crystals, score, rare
-finds, and puzzle progress.
+and press **E** to complete Level 3 and unlock Level 4. The Level 3 HUD shows
+available and used crystals, score, rare finds, and puzzle progress.
+
+Completing Level 3 unlocks the Level 4 introduction. In the Crystal Master
+vault, explore the elevated paths, ancient doors, wall symbols, and red, gold,
+cyan, violet, and white geodes. Level 4 reuses the explorer controls and shows
+the Level 3 score and available crystal inventory; its advanced puzzle is
+reserved for a later phase.
 
 Progress is saved in this browser. **Restart Level 3** returns the explorer to
 the cave entrance while keeping discoveries, collected crystals, spent
 crystals, puzzle progress, and score. **Restart Expedition** from Level 1
-clears saved progress.
+clears saved progress. Restarting Level 4 returns to its entrance while
+preserving the carried score, inventory, and unlock.
