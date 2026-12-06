@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#080b13">
     <meta
       name="description"
-      content="Descend into the first crystal cavern in G1123: Geode Pantograph."
+      content="Explore the crystal caves of G1123: Geode Pantograph."
     >
     <title>G1123: Geode Pantograph</title>
     <link rel="stylesheet" href="styles.css">
@@ -17,7 +17,7 @@
       <canvas
         class="cave-canvas"
         id="cave-canvas"
-        aria-label="An animated underground crystal cavern with a pantograph mechanism"
+        aria-label="An animated underground crystal cavern with glowing crystals"
       ></canvas>
       <div class="scene-vignette" aria-hidden="true"></div>
       <div class="scene-grain" aria-hidden="true"></div>
@@ -61,9 +61,9 @@
 
       <section class="screen screen-arrival" id="arrival-screen" aria-labelledby="arrival-title" hidden>
         <div class="arrival-card">
-          <p class="eyebrow"><span class="eyebrow-line"></span> THE CAVERN AWAKENS</p>
-          <h2 id="arrival-title">A new world<br>takes <span>shape.</span></h2>
-          <p class="welcome-copy">
+          <p class="eyebrow" id="arrival-eyebrow"><span class="eyebrow-line"></span> THE CAVERN AWAKENS</p>
+          <h2 id="arrival-title"><span id="arrival-title-lead">A new world</span><br><span id="arrival-title-prefix">takes </span><span id="arrival-title-tail">shape.</span></h2>
+          <p class="welcome-copy" id="arrival-copy">
             Activate the nodes in order: Sapphire, Amethyst, then Jade.
             Approach each crystal and press <kbd>E</kbd>.
           </p>
@@ -79,15 +79,17 @@
           </div>
         </div>
         <aside class="play-panel" aria-label="Explorer status">
-          <p class="panel-eyebrow">LEVEL 1 <span>/</span> CRYSTAL BEGINNING</p>
+          <p class="panel-eyebrow" id="panel-level-label"><span id="panel-level-number">LEVEL 1</span> <span>/</span> <span id="panel-level-name">CRYSTAL BEGINNING</span></p>
           <p class="player-status" id="player-status">EXPLORER <span>·</span> IDLE</p>
           <p class="mechanism-status" id="mechanism-status">PANTOGRAPH <span>·</span> DORMANT</p>
           <p class="node-count">NODES <span id="node-count">0 / 3</span></p>
           <p class="mechanism-hint" id="mechanism-hint">Sequence: Sapphire → Amethyst → Jade.</p>
           <p class="crystal-count">CRYSTALS <span id="crystal-count">0 / 6</span></p>
           <p class="interaction-message" id="interaction-message">Find a glowing crystal to begin.</p>
+          <button class="panel-action" id="enter-level-two-button" type="button" hidden>ENTER LEVEL 2</button>
+          <button class="panel-action" id="return-level-one-button" type="button" hidden>RETURN TO LEVEL 1</button>
         </aside>
-        <p class="chapter-mark">CHAPTER <span>01</span><span class="chapter-divider"> / </span>THE FIRST LIGHT</p>
+        <p class="chapter-mark">CHAPTER <span id="chapter-number">01</span><span class="chapter-divider"> / </span><span id="chapter-name">THE FIRST LIGHT</span></p>
       </section>
 
       <section class="screen screen-victory" id="victory-screen" aria-labelledby="victory-title" hidden>
@@ -100,15 +102,40 @@
           </p>
           <p class="victory-status" id="completion-status">EXPLORER STATUS <span>·</span> LEVEL 1 COMPLETE</p>
           <button class="start-button continue-button" id="continue-button" type="button">
-            <span>CONTINUE EXPLORING</span>
+            <span>CONTINUE TO LEVEL 2</span>
             <span class="button-arrow" aria-hidden="true">↗</span>
           </button>
-          <p class="victory-caption">CONTINUE IN THE CRYSTAL BEGINNING CHAMBER</p>
+          <button class="restart-button explore-level-one-button" id="explore-level-one-button" type="button">
+            KEEP EXPLORING LEVEL 1
+          </button>
+          <p class="victory-caption">YOUR NEXT STEP · THE CRYSTAL CHALLENGE</p>
+        </div>
+      </section>
+
+      <section class="screen screen-level-two-intro" id="level-two-intro-screen" aria-labelledby="level-two-intro-title" hidden>
+        <div class="level-two-card">
+          <p class="eyebrow"><span class="eyebrow-line"></span> A NEW CAVERN AWAITS <span class="eyebrow-line"></span></p>
+          <h2 id="level-two-intro-title">LEVEL 2 <span class="level-two-dash">–</span><br><span>CRYSTAL CHALLENGE</span></h2>
+          <p class="level-two-copy">
+            The trail leads into a deeper cavern, where colored crystal
+            formations glow beside ancient streams of energy. Explore at your
+            own pace; a new challenge awaits in the next phase.
+          </p>
+          <div class="level-two-actions">
+            <button class="start-button" id="start-level-two-button" type="button">
+              <span>START LEVEL 2</span>
+              <span class="button-arrow" aria-hidden="true">↗</span>
+            </button>
+            <button class="text-button" id="return-from-level-two-button" type="button">
+              <span aria-hidden="true">←</span> RETURN TO LEVEL 1
+            </button>
+          </div>
+          <p class="button-caption">WASD / ARROWS TO MOVE · E TO EXPLORE CRYSTALS</p>
         </div>
       </section>
 
       <footer class="footer">
-        <span>G1123 <span class="footer-dot">·</span> CRYSTAL BEGINNING</span>
+        <span>G1123 <span class="footer-dot">·</span> <span id="footer-level-name">CRYSTAL BEGINNING</span></span>
         <span class="footer-coordinates">BENEATH THE SURFACE <span>✦</span></span>
       </footer>
       <p class="sr-only" id="screen-announcement" aria-live="polite"></p>

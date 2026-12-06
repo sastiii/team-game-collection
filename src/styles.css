@@ -322,6 +322,12 @@ h2 span {
   animation: reveal 650ms ease both;
 }
 
+.screen-arrival h2 #arrival-title-lead,
+.screen-arrival h2 #arrival-title-prefix {
+  color: inherit;
+  font-style: normal;
+}
+
 .screen-victory {
   z-index: 3;
   display: flex;
@@ -332,6 +338,91 @@ h2 span {
     radial-gradient(ellipse at 50% 46%, rgba(86, 93, 159, 0.3), transparent 55%),
     rgba(5, 8, 15, 0.78);
   backdrop-filter: blur(5px);
+}
+
+.screen-level-two-intro {
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(20px, 5vw, 72px);
+  background:
+    radial-gradient(ellipse at 68% 48%, rgba(119, 72, 163, 0.24), transparent 58%),
+    rgba(5, 7, 15, 0.68);
+  backdrop-filter: blur(4px);
+  animation: reveal 700ms ease both;
+}
+
+.game-shell.level-two-entering .cave-canvas {
+  animation: level-two-reveal 850ms ease both;
+}
+
+.level-two-card {
+  width: min(760px, 100%);
+  padding: clamp(30px, 5.5vw, 66px);
+  border: 1px solid rgba(201, 148, 255, 0.38);
+  background: linear-gradient(145deg, rgba(15, 17, 29, 0.96), rgba(13, 13, 24, 0.94));
+  box-shadow: 0 0 80px rgba(153, 94, 210, 0.15), 0 24px 80px rgba(0, 0, 0, 0.48);
+}
+
+.level-two-card .eyebrow {
+  margin-bottom: 22px;
+  color: #d7b5ff;
+}
+
+.level-two-card .eyebrow-line {
+  background: #d7b5ff;
+  box-shadow: 0 0 10px rgba(201, 148, 255, 0.65);
+}
+
+.level-two-card h2 {
+  font-size: clamp(48px, 7vw, 84px);
+  line-height: 0.98;
+}
+
+.level-two-card h2 span {
+  color: #d4a9ff;
+}
+
+.level-two-card h2 .level-two-dash {
+  color: #8feaf0;
+  font-style: normal;
+}
+
+.level-two-copy {
+  max-width: 520px;
+  margin: 24px 0 0;
+  color: rgba(224, 227, 233, 0.78);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.level-two-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 25px;
+  margin-top: 25px;
+}
+
+.level-two-actions .start-button {
+  margin-top: 0;
+  border-color: rgba(143, 234, 240, 0.82);
+  color: #071317;
+  background: #8feaf0;
+}
+
+.level-two-actions .start-button:hover {
+  color: #efffff;
+  background: rgba(11, 24, 30, 0.9);
+}
+
+.level-two-actions .text-button {
+  margin-top: 0;
+}
+
+.level-two-card .button-caption {
+  margin-top: 18px;
 }
 
 .victory-card {
@@ -379,6 +470,12 @@ h2 span {
 .victory-card .continue-button {
   width: min(320px, 100%);
   margin: 27px auto 0;
+}
+
+.explore-level-one-button {
+  display: block;
+  width: min(320px, 100%);
+  margin: 10px auto 0;
 }
 
 .victory-caption {
@@ -485,6 +582,27 @@ h2 span {
   color: rgba(224, 227, 233, 0.74);
   font-size: 10px;
   line-height: 1.55;
+}
+
+.panel-action {
+  width: 100%;
+  min-height: 34px;
+  margin-top: 9px;
+  padding: 8px 10px;
+  border: 1px solid rgba(201, 148, 255, 0.48);
+  border-radius: 2px;
+  color: #e4caff;
+  background: rgba(75, 43, 111, 0.24);
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  transition: background 180ms ease, border-color 180ms ease;
+}
+
+.panel-action:hover {
+  border-color: #d4a9ff;
+  background: rgba(135, 80, 190, 0.3);
 }
 
 .control-guide {
@@ -660,6 +778,15 @@ h2 {
   }
 }
 
+@keyframes level-two-reveal {
+  from {
+    filter: brightness(0.35) saturate(0.72);
+  }
+  to {
+    filter: brightness(1) saturate(1);
+  }
+}
+
 @media (max-width: 700px) {
   .game-shell {
     min-height: 580px;
@@ -696,7 +823,8 @@ h2 {
 
   .screen-home,
   .screen-arrival,
-  .screen-victory {
+  .screen-victory,
+  .screen-level-two-intro {
     align-items: center;
     padding: 18px 30px 52px;
   }
@@ -756,6 +884,43 @@ h2 {
     padding: 30px 22px;
   }
 
+  .level-two-card {
+    padding: 30px 22px;
+  }
+
+  .level-two-card .eyebrow {
+    gap: 8px;
+    margin-bottom: 18px;
+    font-size: 7px;
+  }
+
+  .level-two-card h2 {
+    font-size: clamp(38px, 10.2vw, 62px);
+  }
+
+  .level-two-copy {
+    margin-top: 16px;
+    font-size: 12px;
+  }
+
+  .level-two-actions {
+    gap: 14px;
+    margin-top: 20px;
+  }
+
+  .level-two-actions .start-button {
+    width: min(267px, 100%);
+  }
+
+  .level-two-actions .text-button {
+    font-size: 8px;
+  }
+
+  .level-two-card .button-caption {
+    margin-top: 14px;
+    font-size: 7px;
+  }
+
   .victory-card .eyebrow {
     gap: 8px;
     margin-bottom: 18px;
@@ -777,6 +942,11 @@ h2 {
 
   .victory-card .continue-button {
     margin-top: 20px;
+  }
+
+  .explore-level-one-button {
+    margin-top: 8px;
+    font-size: 7px;
   }
 
   .victory-caption {
@@ -845,6 +1015,12 @@ h2 {
     font-size: 8px;
   }
 
+  .panel-action {
+    min-height: 30px;
+    margin-top: 7px;
+    font-size: 7px;
+  }
+
   .chapter-mark {
     display: none;
   }
@@ -872,7 +1048,8 @@ h2 {
   }
 
   .screen-home,
-  .screen-arrival {
+  .screen-arrival,
+  .screen-level-two-intro {
     padding-right: 22px;
     padding-left: 22px;
   }
@@ -888,6 +1065,10 @@ h2 {
 
   .level-label {
     font-size: 7px;
+  }
+
+  .level-two-card h2 {
+    font-size: clamp(34px, 10vw, 48px);
   }
 }
 
