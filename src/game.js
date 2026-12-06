@@ -5,9 +5,11 @@
   const context = canvas.getContext('2d', { alpha: false });
   const homeScreen = document.getElementById('home-screen');
   const arrivalScreen = document.getElementById('arrival-screen');
+  const victoryScreen = document.getElementById('victory-screen');
   const startButton = document.getElementById('start-button');
   const returnButton = document.getElementById('return-button');
   const restartButton = document.getElementById('restart-button');
+  const continueButton = document.getElementById('continue-button');
   const statusLabel = document.getElementById('status-label');
   const playerStatus = document.getElementById('player-status');
   const mechanismStatus = document.getElementById('mechanism-status');
@@ -36,6 +38,8 @@
     { id: 'amethyst-node', name: 'Amethyst', x: 720, y: 620, radius: 52, colors: palette.purple },
     { id: 'jade-node', name: 'Jade', x: 880, y: 780, radius: 110, colors: palette.green },
   ];
+  const energySource = { x: 720, y: 730 };
+  const exitGate = { x: 850, base: 660 };
   const movementCodes = new Set([
     'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown',
     'KeyA', 'KeyD', 'KeyW', 'KeyS',
@@ -50,6 +54,9 @@
   let nearbyCrystal = null;
   let nearbyNode = null;
   let gameActive = false;
+  let puzzleComplete = false;
+  let victoryVisible = false;
+  let audioContext = null;
   let interactionMessage = 'Approach a marked node or a glowing crystal.';
   let messageUntil = 0;
   let lastPlayerStatus = '';
@@ -71,6 +78,54 @@
       value = (value * 1664525 + 1013904223) >>> 0;
       return value / 4294967296;
     };
+  }
+
+  function playSound(notes, waveform, volume) {
+    const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextConstructor) return;
+    if (!audioContext) audioContext = new AudioContextConstructor();
+    if (audioContext.state === 'suspended') {
+      audioContext.resume().catch((error) => console.error('Unable to resume game audio.', error));
+    }
+
+    const now = audioContext.currentTime;
+    notes.forEach((note) => {
+      const start = now + note.delay;
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      oscillator.type = waveform;
+      oscillator.frequency.setValueAtTime(note.frequency, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(volume, start + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + note.duration);
+      oscillator.connect(gain);
+      gain.connect(audioContext.destination);
+      oscillator.start(start);
+      oscillator.stop(start + note.duration + 0.04);
+    });
+  }
+
+  function playActivationSound() {
+    playSound([
+      { frequency: 659.25, delay: 0, duration: 0.28 },
+      { frequency: 987.77, delay: 0.08, duration: 0.34 },
+    ], 'sine', 0.07);
+  }
+
+  function playErrorSound() {
+    playSound([
+      { frequency: 233.08, delay: 0, duration: 0.24 },
+      { frequency: 196, delay: 0.12, duration: 0.3 },
+    ], 'triangle', 0.055);
+  }
+
+  function playVictorySound() {
+    playSound([
+      { frequency: 523.25, delay: 0, duration: 0.55 },
+      { frequency: 659.25, delay: 0.13, duration: 0.55 },
+      { frequency: 783.99, delay: 0.26, duration: 0.58 },
+      { frequency: 1046.5, delay: 0.39, duration: 0.72 },
+    ], 'sine', 0.08);
   }
 
   function createSceneDetails() {
@@ -373,6 +428,50 @@
     context.globalAlpha = 1;
   }
 
+  function drawEnergyLink(start, end, time, offset) {
+    const energy = context.createLinearGradient(start.x, start.y, end.x, end.y);
+    energy.addColorStop(0, '#58ddff');
+    energy.addColorStop(0.52, '#a9a7ff');
+    energy.addColorStop(1, '#c58aff');
+    context.save();
+    context.globalCompositeOperation = 'lighter';
+    context.lineCap = 'round';
+    context.globalAlpha = 0.38;
+    context.strokeStyle = energy;
+    context.shadowColor = '#91baff';
+    context.shadowBlur = 19;
+    context.lineWidth = 9;
+    context.beginPath();
+    context.moveTo(start.x, start.y);
+    context.lineTo(end.x, end.y);
+    context.stroke();
+
+    context.globalAlpha = 0.95;
+    context.shadowBlur = 8;
+    context.lineWidth = 2;
+    context.setLineDash([10, 14]);
+    context.lineDashOffset = -time * 48;
+    context.beginPath();
+    context.moveTo(start.x, start.y);
+    context.lineTo(end.x, end.y);
+    context.stroke();
+
+    const flow = (time * 0.32 + offset * 0.27) % 1;
+    context.globalAlpha = 1;
+    context.fillStyle = flow < 0.5 ? '#d9fbff' : '#f0d8ff';
+    context.shadowBlur = 16;
+    context.beginPath();
+    context.arc(
+      start.x + (end.x - start.x) * flow,
+      start.y + (end.y - start.y) * flow,
+      3.2,
+      0,
+      Math.PI * 2,
+    );
+    context.fill();
+    context.restore();
+  }
+
   function drawPantographConnections(time) {
     const links = [[0, 1], [1, 2], [2, 0]];
     context.save();
@@ -391,49 +490,153 @@
       context.lineTo(end.x, end.y);
       context.stroke();
       context.setLineDash([]);
-
-      if (!activatedNodes.has(start.id) || !activatedNodes.has(end.id)) return;
-
-      const energy = context.createLinearGradient(start.x, start.y, end.x, end.y);
-      energy.addColorStop(0, '#58ddff');
-      energy.addColorStop(0.52, '#a9a7ff');
-      energy.addColorStop(1, '#c58aff');
-      context.globalCompositeOperation = 'lighter';
-      context.globalAlpha = 0.38;
-      context.strokeStyle = energy;
-      context.shadowColor = '#91baff';
-      context.shadowBlur = 19;
-      context.lineWidth = 9;
-      context.beginPath();
-      context.moveTo(start.x, start.y);
-      context.lineTo(end.x, end.y);
-      context.stroke();
-
-      context.globalAlpha = 0.95;
-      context.shadowBlur = 8;
-      context.lineWidth = 2;
-      context.setLineDash([10, 14]);
-      context.lineDashOffset = -time * 48;
-      context.beginPath();
-      context.moveTo(start.x, start.y);
-      context.lineTo(end.x, end.y);
-      context.stroke();
-      context.setLineDash([]);
-
-      const flow = (time * 0.32 + startIndex * 0.27) % 1;
-      const flowX = start.x + (end.x - start.x) * flow;
-      const flowY = start.y + (end.y - start.y) * flow;
-      context.globalAlpha = 1;
-      context.fillStyle = flow < 0.5 ? '#d9fbff' : '#f0d8ff';
-      context.shadowBlur = 16;
-      context.beginPath();
-      context.arc(flowX, flowY, 3.2, 0, Math.PI * 2);
-      context.fill();
-      context.globalCompositeOperation = 'source-over';
-      context.shadowBlur = 0;
     });
 
     context.restore();
+
+    links.forEach(([startIndex, endIndex], index) => {
+      const start = pantographNodes[startIndex];
+      const end = pantographNodes[endIndex];
+      if (activatedNodes.has(start.id) && activatedNodes.has(end.id)) {
+        drawEnergyLink(start, end, time, index);
+      }
+    });
+    pantographNodes.forEach((node, index) => {
+      if (activatedNodes.has(node.id)) drawEnergyLink(node, energySource, time, index + links.length);
+    });
+  }
+
+  function drawEnergySource(time) {
+    const charge = activatedNodes.size / pantographNodes.length;
+    const pulse = (Math.sin(time * 2.2) + 1) * 0.5;
+    const glow = context.createRadialGradient(energySource.x, energySource.y, 3, energySource.x, energySource.y, 104);
+    glow.addColorStop(0, `rgba(154, 223, 255, ${0.24 + charge * 0.32 + pulse * 0.08})`);
+    glow.addColorStop(0.35, `rgba(155, 129, 255, ${0.12 + charge * 0.2})`);
+    glow.addColorStop(1, 'rgba(95, 119, 255, 0)');
+    context.fillStyle = glow;
+    context.fillRect(energySource.x - 110, energySource.y - 110, 220, 220);
+
+    context.save();
+    context.globalCompositeOperation = 'lighter';
+    context.strokeStyle = puzzleComplete ? '#d6faff' : '#8dbdff';
+    context.shadowColor = '#9b8cff';
+    context.shadowBlur = 12 + charge * 15;
+    context.lineWidth = 1.5 + charge;
+    context.beginPath();
+    context.ellipse(energySource.x, energySource.y, 27 + pulse * 3, 10 + pulse, 0, 0, Math.PI * 2);
+    context.stroke();
+    context.beginPath();
+    context.ellipse(energySource.x, energySource.y, 19, 7, time * 0.35, 0, Math.PI * 2);
+    context.stroke();
+
+    const core = context.createLinearGradient(
+      energySource.x - 13,
+      energySource.y - 20,
+      energySource.x + 13,
+      energySource.y + 20,
+    );
+    core.addColorStop(0, '#e5ffff');
+    core.addColorStop(0.48, '#79dfff');
+    core.addColorStop(1, '#b590ff');
+    polygon(
+      [
+        [energySource.x, energySource.y - 22 - charge * 4],
+        [energySource.x + 14, energySource.y],
+        [energySource.x, energySource.y + 22 + charge * 4],
+        [energySource.x - 14, energySource.y],
+      ],
+      core,
+      '#e2faff',
+      1.2,
+    );
+    context.restore();
+
+    context.fillStyle = 'rgba(230, 239, 255, 0.7)';
+    context.font = '9px Consolas, monospace';
+    context.textAlign = 'center';
+    context.fillText('PANTOGRAPH CORE', energySource.x, energySource.y + 42);
+    context.textAlign = 'start';
+  }
+
+  function drawExitGate(time) {
+    const x = exitGate.x;
+    const base = exitGate.base;
+    const centerY = base - 83;
+    const intensity = puzzleComplete ? 1 : 0.42;
+    const aura = context.createRadialGradient(x, centerY, 5, x, centerY, puzzleComplete ? 176 : 100);
+    aura.addColorStop(0, `rgba(119, 132, 255, ${0.22 * intensity})`);
+    aura.addColorStop(0.55, `rgba(115, 93, 196, ${0.1 * intensity})`);
+    aura.addColorStop(1, 'rgba(75, 75, 149, 0)');
+    context.fillStyle = aura;
+    context.fillRect(x - 180, base - 260, 360, 280);
+
+    polygon(
+      [[x - 57, base], [x - 57, base - 91], [x - 42, base - 132], [x, base - 163],
+        [x + 42, base - 132], [x + 57, base - 91], [x + 57, base]],
+      puzzleComplete ? '#4a527a' : '#303547',
+      puzzleComplete ? 'rgba(190, 185, 255, 0.9)' : 'rgba(142, 151, 185, 0.54)',
+      2,
+    );
+    const portal = context.createRadialGradient(x, centerY, 3, x, centerY, 80);
+    portal.addColorStop(0, puzzleComplete ? 'rgba(122, 224, 255, 0.74)' : 'rgba(92, 82, 158, 0.45)');
+    portal.addColorStop(0.58, puzzleComplete ? 'rgba(133, 104, 221, 0.52)' : 'rgba(25, 30, 52, 0.92)');
+    portal.addColorStop(1, 'rgba(8, 13, 26, 0.96)');
+    polygon(
+      [[x - 39, base - 5], [x - 39, base - 90], [x - 27, base - 124], [x, base - 145],
+        [x + 27, base - 124], [x + 39, base - 90], [x + 39, base - 5]],
+      portal,
+      puzzleComplete ? '#a9f3ff' : 'rgba(121, 113, 174, 0.68)',
+      1.4,
+    );
+
+    context.save();
+    context.globalCompositeOperation = 'lighter';
+    context.strokeStyle = puzzleComplete ? '#c2f5ff' : '#776ca4';
+    context.shadowColor = puzzleComplete ? '#8bafff' : '#6a5a9c';
+    context.shadowBlur = puzzleComplete ? 23 : 8;
+    context.lineWidth = 2;
+    context.beginPath();
+    context.moveTo(x, base - 147);
+    context.lineTo(x, base - 15);
+    context.stroke();
+
+    if (puzzleComplete) {
+      context.globalAlpha = 0.72;
+      context.lineWidth = 1.3;
+      context.beginPath();
+      context.ellipse(x, centerY, 24 + Math.sin(time * 1.7) * 5, 58, time * 0.4, 0, Math.PI * 2);
+      context.stroke();
+      for (let index = 0; index < 9; index += 1) {
+        const angle = time * 0.7 + index * (Math.PI * 2 / 9);
+        const radiusX = 53 + Math.sin(time * 1.6 + index) * 7;
+        const radiusY = 76 + Math.cos(time + index) * 8;
+        context.globalAlpha = 0.55 + (Math.sin(time * 2 + index) + 1) * 0.2;
+        context.fillStyle = index % 2 ? '#c89cff' : '#a9f3ff';
+        context.beginPath();
+        context.arc(x + Math.cos(angle) * radiusX, centerY + Math.sin(angle) * radiusY, 2.2, 0, Math.PI * 2);
+        context.fill();
+      }
+    } else {
+      context.globalAlpha = 0.7;
+      context.lineWidth = 3;
+      context.beginPath();
+      context.moveTo(x - 37, base - 61);
+      context.lineTo(x + 37, base - 61);
+      context.stroke();
+      context.fillStyle = '#b7a8e4';
+      context.fillRect(x - 7, base - 78, 14, 17);
+      context.strokeRect(x - 10, base - 82, 20, 22);
+      context.beginPath();
+      context.arc(x, base - 82, 7, Math.PI, 0);
+      context.stroke();
+    }
+    context.restore();
+
+    context.fillStyle = puzzleComplete ? '#d9faff' : 'rgba(208, 206, 232, 0.68)';
+    context.font = '9px Consolas, monospace';
+    context.textAlign = 'center';
+    context.fillText(puzzleComplete ? 'EXIT · OPEN' : 'EXIT · SEALED', x, base - 176);
+    context.textAlign = 'start';
   }
 
   function drawPantographNodes(time) {
@@ -561,7 +764,9 @@
   }
 
   function updateHud(isMoving) {
-    const status = `EXPLORER · ${isMoving ? 'WALKING' : 'IDLE'}`;
+    const status = puzzleComplete
+      ? 'EXPLORER · LEVEL 1 COMPLETE'
+      : `EXPLORER · ${isMoving ? 'WALKING' : 'IDLE'}`;
     const count = `${discoveredCrystals.size} / ${crystalClusters.length}`;
     const nodes = `${activatedNodes.size} / ${pantographNodes.length}`;
     const mechanism = activatedNodes.size === pantographNodes.length
@@ -570,8 +775,8 @@
         ? 'PANTOGRAPH · RESONATING'
         : 'PANTOGRAPH · DORMANT';
     const hint = activatedNodes.size === pantographNodes.length
-      ? 'All three nodes are connected. The mechanism is stable.'
-      : `Activate all three marked nodes with E. ${activatedNodes.size} of ${pantographNodes.length} active.`;
+      ? 'All three nodes are connected. The exit gate is open.'
+      : `Sequence: ${pantographNodes.map((node) => node.name).join(' → ')}.`;
     let topbarStatus = `NODES ${activatedNodes.size}/${pantographNodes.length} · CRYSTALS ${discoveredCrystals.size}/${crystalClusters.length}`;
     if (activatedNodes.size === pantographNodes.length) {
       topbarStatus = 'PANTOGRAPH ONLINE';
@@ -745,7 +950,30 @@
   function interactWithCrystal() {
     if (!gameActive) return;
     if (nearbyNode) {
-      const isNewActivation = !activatedNodes.has(nearbyNode.id);
+      if (puzzleComplete) {
+        interactionMessage = 'Level 1 is complete. The crystal exit is open.';
+        messageUntil = elapsed + 3.5;
+        announcement.textContent = interactionMessage;
+        updateHud(Math.hypot(player.vx, player.vy) > 24);
+        return;
+      }
+
+      const expectedNode = pantographNodes[activatedNodes.size];
+      if (nearbyNode.id !== expectedNode.id) {
+        interactionEffects.push({
+          x: nearbyNode.x,
+          y: nearbyNode.y,
+          start: elapsed,
+          color: '#ff718d',
+        });
+        interactionMessage = `Out of sequence. Activate ${expectedNode.name} first.`;
+        messageUntil = elapsed + 3.5;
+        announcement.textContent = interactionMessage;
+        playErrorSound();
+        updateHud(Math.hypot(player.vx, player.vy) > 24);
+        return;
+      }
+
       activatedNodes.add(nearbyNode.id);
       interactionEffects.push({
         x: nearbyNode.x,
@@ -753,17 +981,21 @@
         start: elapsed,
         color: nearbyNode.colors.light,
       });
-      if (isNewActivation && activatedNodes.size === pantographNodes.length) {
-        interactionMessage = 'Pantograph connected! All three crystal nodes are resonating.';
-      } else if (isNewActivation) {
-        interactionMessage = `${nearbyNode.name} node activated. ${activatedNodes.size} of ${pantographNodes.length} nodes connected.`;
-      } else if (activatedNodes.size === pantographNodes.length) {
-        interactionMessage = 'The pantograph is already connected. Explore the chamber.';
+      if (activatedNodes.size === pantographNodes.length) {
+        puzzleComplete = true;
+        victoryVisible = true;
+        pressedKeys.clear();
+        arrivalScreen.hidden = true;
+        victoryScreen.hidden = false;
+        interactionMessage = 'Pantograph connected! The crystal exit gate is unlocked.';
+        announcement.textContent = 'Level 1 complete. The pantograph opened the crystal exit gate.';
+        playVictorySound();
+        continueButton.focus();
       } else {
-        interactionMessage = `${nearbyNode.name} node is already active. Find another marked node.`;
+        interactionMessage = `${nearbyNode.name} node activated. ${activatedNodes.size} of ${pantographNodes.length} nodes connected.`;
+        playActivationSound();
       }
       messageUntil = elapsed + 3.5;
-      announcement.textContent = interactionMessage;
       updateHud(Math.hypot(player.vx, player.vy) > 24);
       return;
     }
@@ -781,7 +1013,21 @@
       : `The ${nearbyCrystal.name} crystal answers your touch.`;
     messageUntil = elapsed + 3.5;
     announcement.textContent = interactionMessage;
+    playActivationSound();
     updateHud(Math.hypot(player.vx, player.vy) > 24);
+  }
+
+  function continueExploring() {
+    if (!puzzleComplete) return;
+    victoryVisible = false;
+    victoryScreen.hidden = true;
+    arrivalScreen.hidden = false;
+    interactionMessage = 'Level 1 complete. The exit gate is open; explore the chamber.';
+    messageUntil = elapsed + 4;
+    announcement.textContent = interactionMessage;
+    lastInteractionMessage = '';
+    updateHud(false);
+    restartButton.focus();
   }
 
   function restartExpedition() {
@@ -793,6 +1039,10 @@
     pressedKeys.clear();
     discoveredCrystals.clear();
     activatedNodes.clear();
+    puzzleComplete = false;
+    victoryVisible = false;
+    victoryScreen.hidden = true;
+    arrivalScreen.hidden = false;
     interactionEffects = [];
     nearbyCrystal = null;
     nearbyNode = null;
@@ -826,7 +1076,9 @@
     drawBackground(elapsed);
     if (gameActive) {
       updateGame(delta);
+      drawExitGate(elapsed);
       drawPantographConnections(elapsed);
+      drawEnergySource(elapsed);
       drawPantographNodes(elapsed);
       drawInteractionEffects(elapsed);
       drawExplorer(elapsed);
@@ -837,6 +1089,8 @@
   function setScreen(showArrival) {
     homeScreen.hidden = showArrival;
     arrivalScreen.hidden = !showArrival;
+    victoryScreen.hidden = true;
+    victoryVisible = false;
     gameActive = showArrival;
     pressedKeys.clear();
     nearbyCrystal = null;
@@ -856,12 +1110,13 @@
   startButton.addEventListener('click', () => setScreen(true));
   returnButton.addEventListener('click', () => setScreen(false));
   restartButton.addEventListener('click', restartExpedition);
+  continueButton.addEventListener('click', continueExploring);
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && gameActive) {
       setScreen(false);
       return;
     }
-    if (!gameActive) return;
+    if (!gameActive || victoryVisible) return;
     if (movementCodes.has(event.code)) {
       event.preventDefault();
       pressedKeys.add(event.code);
