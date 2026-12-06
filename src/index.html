@@ -90,7 +90,17 @@
           <div class="secret-status-list" id="secret-status-list" aria-label="Level 3 hidden chamber statuses" hidden></div>
           <p class="mechanism-hint" id="mechanism-hint">Sequence: Sapphire → Amethyst → Jade.</p>
           <p class="level-two-control-hint" id="level-two-control-hint" hidden>WASD / ARROWS MOVE · E INTERACT</p>
-          <p class="crystal-count">CRYSTALS <span id="crystal-count">0 / 6</span></p>
+          <p class="crystal-count"><span id="crystal-count-label">CRYSTALS</span> <span id="crystal-count">0 / 6</span></p>
+          <p class="attuned-crystal-count" id="attuned-crystal-count-row" hidden>ATTUNED <span id="attuned-crystal-count">0 / 11</span></p>
+          <div class="crystal-inventory" id="crystal-inventory" aria-label="Level 3 crystal inventory" hidden>
+            <span class="inventory-chip inventory-pink" aria-label="Pink crystals">PINK <span id="inventory-pink-count">0</span></span>
+            <span class="inventory-chip inventory-blue" aria-label="Blue crystals">BLUE <span id="inventory-blue-count">0</span></span>
+            <span class="inventory-chip inventory-purple" aria-label="Purple crystals">PURPLE <span id="inventory-purple-count">0</span></span>
+            <span class="inventory-chip inventory-green" aria-label="Green crystals">GREEN <span id="inventory-green-count">0</span></span>
+            <span class="inventory-chip inventory-gold" aria-label="Golden crystals">GOLD <span id="inventory-gold-count">0</span></span>
+          </div>
+          <p class="collection-score" id="collection-score-row" hidden>SCORE <span id="collection-score">0</span></p>
+          <p class="rare-crystal-count" id="rare-crystal-count-row" hidden>RARE FINDS <span id="rare-crystal-count">0</span></p>
           <p class="interaction-message" id="interaction-message">Find a glowing crystal to begin.</p>
           <button class="panel-action" id="enter-level-two-button" type="button" hidden>ENTER LEVEL 2</button>
           <button class="panel-action" id="enter-level-three-button" type="button" hidden>ENTER LEVEL 3</button>
@@ -168,8 +178,9 @@
           <h2 id="level-three-intro-title">LEVEL 3 <span class="level-three-dash">–</span><br><span>HIDDEN GEODE</span></h2>
           <p class="level-three-copy">
             Follow branching tunnels through drifting platforms, swinging
-            shards, rotating geodes and moving energy barriers. Dodge the
-            hazards, then press E at faint runes to reveal three hidden chambers.
+            shards, rotating geodes and moving energy barriers. Dodge hazards,
+            collect glowing crystals with E, then press E at faint runes to
+            reveal three hidden chambers. Rare finds award bonus points.
           </p>
           <div class="level-three-actions">
             <button class="start-button" id="start-level-three-button" type="button">
@@ -180,7 +191,7 @@
               <span aria-hidden="true">←</span> RETURN TO LEVEL 2
             </button>
           </div>
-          <p class="button-caption">WASD / ARROWS MOVE · DODGE HAZARDS · E REVEAL / ATTUNE</p>
+          <p class="button-caption">WASD / ARROWS MOVE · DODGE HAZARDS · E COLLECT / REVEAL</p>
         </div>
       </section>
 

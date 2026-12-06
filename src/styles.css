@@ -630,6 +630,9 @@ h2 span {
 .node-count,
 .barrier-count,
 .secret-count,
+.attuned-crystal-count,
+.collection-score,
+.rare-crystal-count,
 .crystal-count,
 .interaction-message,
 .control-guide,
@@ -691,6 +694,30 @@ h2 span {
   justify-content: space-between;
   margin: 8px 0 0;
   color: rgba(224, 227, 233, 0.64);
+}
+
+.attuned-crystal-count,
+.collection-score,
+.rare-crystal-count {
+  display: flex;
+  justify-content: space-between;
+  margin: 6px 0 0;
+  color: rgba(224, 227, 233, 0.62);
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+}
+
+.collection-score span {
+  color: #fff0bd;
+}
+
+.rare-crystal-count span {
+  color: #ffd58a;
+}
+
+.attuned-crystal-count span {
+  color: #d3f8ff;
 }
 
 .node-count span {
@@ -823,6 +850,50 @@ h2 span {
 
 .crystal-count span {
   color: #d3f8ff;
+}
+
+.crystal-inventory {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 7px;
+}
+
+.inventory-chip {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+  padding: 4px 5px;
+  border: 1px solid rgba(220, 224, 240, 0.16);
+  color: var(--inventory-color);
+  font-family: var(--mono);
+  font-size: 7px;
+  letter-spacing: 0.05em;
+}
+
+.inventory-chip span {
+  color: #f0eff5;
+}
+
+.inventory-pink {
+  --inventory-color: #ff8acb;
+}
+
+.inventory-blue {
+  --inventory-color: #78b9ff;
+}
+
+.inventory-purple {
+  --inventory-color: #bd91ff;
+}
+
+.inventory-green {
+  --inventory-color: #85efae;
+}
+
+.inventory-gold {
+  --inventory-color: #ffd076;
 }
 
 .interaction-message {
@@ -1106,6 +1177,9 @@ h2 {
   .node-count,
   .barrier-count,
   .secret-count,
+  .attuned-crystal-count,
+  .collection-score,
+  .rare-crystal-count,
   .crystal-count {
     font-size: 8px;
   }
@@ -1116,6 +1190,16 @@ h2 {
 
   .crystal-count {
     margin-top: 8px;
+  }
+
+  .crystal-inventory {
+    gap: 3px;
+    margin-top: 5px;
+  }
+
+  .inventory-chip {
+    padding: 3px 4px;
+    font-size: 6px;
   }
 
   .mechanism-status {

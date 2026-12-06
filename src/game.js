@@ -47,6 +47,21 @@
   const mechanismHint = document.getElementById('mechanism-hint');
   const levelTwoControlHint = document.getElementById('level-two-control-hint');
   const crystalCount = document.getElementById('crystal-count');
+  const crystalCountLabel = document.getElementById('crystal-count-label');
+  const crystalInventory = document.getElementById('crystal-inventory');
+  const collectionScoreRow = document.getElementById('collection-score-row');
+  const collectionScore = document.getElementById('collection-score');
+  const rareCrystalCountRow = document.getElementById('rare-crystal-count-row');
+  const rareCrystalCount = document.getElementById('rare-crystal-count');
+  const attunedCrystalCountRow = document.getElementById('attuned-crystal-count-row');
+  const attunedCrystalCount = document.getElementById('attuned-crystal-count');
+  const inventoryTypeCounts = {
+    pink: document.getElementById('inventory-pink-count'),
+    blue: document.getElementById('inventory-blue-count'),
+    purple: document.getElementById('inventory-purple-count'),
+    green: document.getElementById('inventory-green-count'),
+    gold: document.getElementById('inventory-gold-count'),
+  };
   const nodeCountRow = document.querySelector('.node-count');
   const interactionMessageLabel = document.getElementById('interaction-message');
   const announcement = document.getElementById('screen-announcement');
@@ -67,8 +82,10 @@
   };
   const levelThreePalette = {
     pink: { main: '#ff8acb', light: '#ffe0f4', dark: '#914b81', shadow: '#ff63c1' },
+    blue: { main: '#78b9ff', light: '#d9edff', dark: '#365f9a', shadow: '#5aa7ff' },
     cyan: { main: '#71e9f4', light: '#d9ffff', dark: '#267b8a', shadow: '#4bd8ed' },
     violet: { main: '#bd91ff', light: '#f0dfff', dark: '#65438e', shadow: '#a775ff' },
+    green: { main: '#85efae', light: '#e0ffec', dark: '#347c59', shadow: '#5cdb91' },
     gold: { main: '#ffd076', light: '#fff2c9', dark: '#91663a', shadow: '#ffc354' },
   };
   const crystalClusters = [
@@ -88,11 +105,11 @@
     { id: 'cyan-east', name: 'Frostfire', x: 1320, y: 795, scale: 0.48, colors: levelTwoPalette.cyan, seed: 26 },
   ];
   const levelThreeCrystalClusters = [
-    { id: 'pink-veil', name: 'Roseveil', x: 164, y: 760, scale: 1.22, colors: levelThreePalette.pink, seed: 41 },
-    { id: 'cyan-ledge', name: 'Stillwater', x: 1264, y: 754, scale: 0.92, colors: levelThreePalette.cyan, seed: 42 },
-    { id: 'violet-spire', name: 'Nightglass', x: 472, y: 420, scale: 0.86, colors: levelThreePalette.violet, seed: 43 },
-    { id: 'golden-heart', name: 'Sunken Gold', x: 900, y: 776, scale: 0.7, colors: levelThreePalette.gold, seed: 44 },
-    { id: 'cyan-crown', name: 'Abyssal Crown', x: 1028, y: 408, scale: 1.02, colors: levelThreePalette.cyan, seed: 45 },
+    { id: 'pink-veil', name: 'Roseveil', type: 'pink', x: 164, y: 760, scale: 1.22, colors: levelThreePalette.pink, seed: 41 },
+    { id: 'cyan-ledge', name: 'Stillwater', type: 'blue', x: 1264, y: 754, scale: 0.92, colors: levelThreePalette.blue, seed: 42 },
+    { id: 'violet-spire', name: 'Nightglass', type: 'purple', x: 472, y: 420, scale: 0.86, colors: levelThreePalette.violet, seed: 43 },
+    { id: 'golden-heart', name: 'Sunken Gold', type: 'gold', x: 900, y: 776, scale: 0.7, colors: levelThreePalette.gold, seed: 44 },
+    { id: 'cyan-crown', name: 'Abyssal Crown', type: 'green', x: 1028, y: 408, scale: 1.02, colors: levelThreePalette.green, seed: 45 },
   ];
   const levelThreeSecretEntrances = [
     { id: 'rose-hollow', name: 'Roseglass Hollow', x: 290, y: 590, colors: levelThreePalette.pink, chamberX: 150, chamberY: 430 },
@@ -100,12 +117,19 @@
     { id: 'golden-sanctum', name: 'Golden Sanctum', x: 720, y: 292, colors: levelThreePalette.gold, chamberX: 720, chamberY: 150 },
   ];
   const levelThreeHiddenCrystalClusters = [
-    { id: 'roseheart-shard', name: 'Roseheart', x: 150, y: 430, scale: 0.94, colors: levelThreePalette.pink, seed: 51, secretId: 'rose-hollow' },
-    { id: 'violet-whisper', name: 'Whisperglass', x: 335, y: 386, scale: 0.56, colors: levelThreePalette.violet, seed: 52, secretId: 'rose-hollow' },
-    { id: 'cyan-resonance', name: 'Resonance', x: 1290, y: 430, scale: 0.94, colors: levelThreePalette.cyan, seed: 53, secretId: 'echo-vault' },
-    { id: 'golden-echo', name: 'Echo Gold', x: 1105, y: 386, scale: 0.6, colors: levelThreePalette.gold, seed: 54, secretId: 'echo-vault' },
-    { id: 'deep-lumen', name: 'Deep Lumen', x: 720, y: 150, scale: 0.75, colors: levelThreePalette.violet, seed: 55, secretId: 'golden-sanctum' },
-    { id: 'hidden-sun', name: 'Hidden Sun', x: 620, y: 194, scale: 0.52, colors: levelThreePalette.gold, seed: 56, secretId: 'golden-sanctum' },
+    { id: 'roseheart-shard', name: 'Roseheart', type: 'pink', rare: true, x: 150, y: 430, scale: 0.94, colors: levelThreePalette.pink, seed: 51, secretId: 'rose-hollow' },
+    { id: 'violet-whisper', name: 'Whisperglass', type: 'purple', x: 335, y: 386, scale: 0.56, colors: levelThreePalette.violet, seed: 52, secretId: 'rose-hollow' },
+    { id: 'cyan-resonance', name: 'Resonance', type: 'blue', rare: true, x: 1290, y: 430, scale: 0.94, colors: levelThreePalette.blue, seed: 53, secretId: 'echo-vault' },
+    { id: 'golden-echo', name: 'Echo Gold', type: 'gold', rare: true, x: 1105, y: 386, scale: 0.6, colors: levelThreePalette.gold, seed: 54, secretId: 'echo-vault' },
+    { id: 'deep-lumen', name: 'Deep Lumen', type: 'purple', rare: true, x: 720, y: 150, scale: 0.75, colors: levelThreePalette.violet, seed: 55, secretId: 'golden-sanctum' },
+    { id: 'hidden-sun', name: 'Hidden Sun', type: 'gold', rare: true, x: 620, y: 194, scale: 0.52, colors: levelThreePalette.gold, seed: 56, secretId: 'golden-sanctum' },
+  ];
+  const levelThreeCollectionTypes = [
+    { id: 'pink', label: 'Pink', colors: levelThreePalette.pink },
+    { id: 'blue', label: 'Blue', colors: levelThreePalette.blue },
+    { id: 'purple', label: 'Purple', colors: levelThreePalette.violet },
+    { id: 'green', label: 'Green', colors: levelThreePalette.green },
+    { id: 'gold', label: 'Gold', colors: levelThreePalette.gold },
   ];
   const levelThreeGeodeFormations = [
     { x: 92, y: 730, size: 214, colors: levelThreePalette.pink, seed: 61 },
@@ -255,6 +279,7 @@
   const discoveredCrystals = new Set();
   const levelTwoDiscoveredCrystals = new Set();
   const levelThreeDiscoveredCrystals = new Set();
+  const levelThreeCollectedCrystals = new Set();
   const discoveredLevelThreeSecrets = new Set();
   const activatedNodes = new Set();
   const activatedLevelTwoNodes = new Set();
@@ -272,6 +297,7 @@
   let levelTwoComplete = false;
   let levelTwoUnlocked = false;
   let levelThreeUnlocked = false;
+  let levelThreeScore = 0;
   let activeLevel = 1;
   let savedLevelOnePosition = null;
   let savedLevelTwoPosition = null;
@@ -282,6 +308,7 @@
   let lastPlayerStatus = '';
   let lastInteractionMessage = '';
   let lastCrystalCount = '';
+  let lastCollectionInventory = '';
   let lastNodeCount = '';
   let lastMechanismStatus = '';
   let lastMechanismHint = '';
@@ -336,6 +363,22 @@
       { frequency: 659.25, delay: 0, duration: 0.28 },
       { frequency: 987.77, delay: 0.08, duration: 0.34 },
     ], 'sine', 0.07);
+  }
+
+  function playCrystalCollectionSound(rare) {
+    if (rare) {
+      playSound([
+        { frequency: 523.25, delay: 0, duration: 0.34 },
+        { frequency: 783.99, delay: 0.1, duration: 0.44 },
+        { frequency: 1046.5, delay: 0.2, duration: 0.58 },
+        { frequency: 1318.51, delay: 0.34, duration: 0.65 },
+      ], 'sine', 0.075);
+      return;
+    }
+    playSound([
+      { frequency: 784, delay: 0, duration: 0.22 },
+      { frequency: 1174.66, delay: 0.08, duration: 0.3 },
+    ], 'sine', 0.06);
   }
 
   function playErrorSound() {
@@ -447,9 +490,53 @@
   function getActiveCrystalClusters() {
     if (activeLevel === 1) return crystalClusters;
     if (activeLevel === 2) return levelTwoCrystalClusters;
-    return levelThreeCrystalClusters.concat(
-      levelThreeHiddenCrystalClusters.filter((cluster) => discoveredLevelThreeSecrets.has(cluster.secretId)),
+    return getAllLevelThreeCrystalClusters().filter(
+      (cluster) => !cluster.secretId || discoveredLevelThreeSecrets.has(cluster.secretId),
     );
+  }
+
+  function getAllLevelThreeCrystalClusters() {
+    return levelThreeCrystalClusters.concat(levelThreeHiddenCrystalClusters);
+  }
+
+  function getVisibleCrystalClusters() {
+    const activeClusters = getActiveCrystalClusters();
+    return activeLevel === 3
+      ? activeClusters.filter((cluster) => !levelThreeCollectedCrystals.has(cluster.id))
+      : activeClusters;
+  }
+
+  function getLevelThreeCrystalById(id) {
+    return getAllLevelThreeCrystalClusters().find((cluster) => cluster.id === id);
+  }
+
+  function getLevelThreeCrystalPoints(cluster) {
+    return cluster.rare ? 35 : 10;
+  }
+
+  function getLevelThreeInventoryCounts() {
+    const counts = { pink: 0, blue: 0, purple: 0, green: 0, gold: 0 };
+    levelThreeCollectedCrystals.forEach((id) => {
+      const cluster = getLevelThreeCrystalById(id);
+      if (cluster) counts[cluster.type] += 1;
+    });
+    return counts;
+  }
+
+  function getLevelThreeRareCount() {
+    return Array.from(levelThreeCollectedCrystals)
+      .filter((id) => {
+        const cluster = getLevelThreeCrystalById(id);
+        return cluster && cluster.rare;
+      })
+      .length;
+  }
+
+  function getLevelThreeScoreFromCollections() {
+    return Array.from(levelThreeCollectedCrystals).reduce((score, id) => {
+      const cluster = getLevelThreeCrystalById(id);
+      return cluster ? score + getLevelThreeCrystalPoints(cluster) : score;
+    }, 0);
   }
 
   function getActiveCrystalDiscoveries() {
@@ -461,8 +548,8 @@
   function getLevelThreeProgressMessage() {
     const found = discoveredLevelThreeSecrets.size;
     return found === levelThreeSecretEntrances.length
-      ? 'All hidden chambers are revealed. Avoid moving geodes and energy currents as you explore.'
-      : 'Avoid drifting crystals and energy beams; follow faint runes to find hidden passages.';
+      ? 'All chambers are revealed. Collect crystals with E; rare geodes award bonus points.'
+      : 'Press E near glowing crystals to collect them. Follow faint runes and dodge moving hazards.';
   }
 
   function getLevelThreeObstacleHint(obstacle) {
@@ -588,6 +675,20 @@
         if (levelThreeSecretIds.has(id)) discoveredLevelThreeSecrets.add(id);
       });
     }
+    if (levelThreeUnlocked && Array.isArray(progress.levelThreeCollections)) {
+      progress.levelThreeCollections.forEach((id) => {
+        const cluster = getLevelThreeCrystalById(id);
+        if (cluster && (!cluster.secretId || discoveredLevelThreeSecrets.has(cluster.secretId))) {
+          levelThreeCollectedCrystals.add(cluster.id);
+          levelThreeDiscoveredCrystals.add(cluster.id);
+        }
+      });
+    }
+    const restoredScore = getLevelThreeScoreFromCollections();
+    levelThreeScore = Number.isSafeInteger(progress.levelThreeScore)
+      && progress.levelThreeScore === restoredScore
+      ? progress.levelThreeScore
+      : restoredScore;
   }
 
   function saveProgress() {
@@ -599,6 +700,8 @@
       levelTwoNodes: Array.from(activatedLevelTwoNodes),
       levelTwoDiscoveries: Array.from(levelTwoDiscoveredCrystals),
       levelThreeDiscoveries: Array.from(levelThreeDiscoveredCrystals),
+      levelThreeCollections: Array.from(levelThreeCollectedCrystals),
+      levelThreeScore,
       levelThreeSecrets: Array.from(discoveredLevelThreeSecrets),
       openedBarriers: Array.from(openedLevelTwoBarriers),
       levelTwoComplete,
@@ -928,7 +1031,9 @@
     drawLevelThreeTunnelFloors(time);
     drawLevelThreeSecretEntrances(time);
     drawLevelThreeGeodes(time);
-    drawCrystalClusters(time, getActiveCrystalClusters());
+    const collectibleClusters = getVisibleCrystalClusters();
+    drawCrystalClusters(time, collectibleClusters);
+    drawLevelThreeCollectibleMarkers(time, collectibleClusters);
     drawLevelThreeSymbols(time);
     drawAtmosphere(time, levelThreeEnvironment.particles);
   }
@@ -1101,6 +1206,54 @@
           formation.seed + shardIndex,
         );
       });
+    });
+  }
+
+  function drawLevelThreeCollectibleMarkers(time, clusters) {
+    clusters.forEach((cluster) => {
+      const markerX = cluster.x + 68 * cluster.scale;
+      const markerY = cluster.y < 240
+        ? cluster.y + 32
+        : cluster.y - Math.max(38, 128 * cluster.scale);
+      const pulse = (Math.sin(time * 2.4 + cluster.seed) + 1) * 0.5;
+      const sides = cluster.type === 'blue' ? 4
+        : cluster.type === 'purple' ? 6
+          : cluster.type === 'gold' ? 8
+            : cluster.type === 'green' ? 3
+              : 5;
+      context.save();
+      context.globalCompositeOperation = 'lighter';
+      context.globalAlpha = 0.72 + pulse * 0.2;
+      context.shadowColor = cluster.colors.shadow;
+      context.shadowBlur = cluster.rare ? 19 : 12;
+      context.strokeStyle = cluster.colors.main;
+      context.lineWidth = 1.2;
+      context.beginPath();
+      context.arc(markerX, markerY, 12 + pulse * 2, 0, Math.PI * 2);
+      context.stroke();
+
+      context.translate(markerX, markerY);
+      context.rotate(time * (cluster.rare ? 0.42 : 0.28) + cluster.seed);
+      const points = [];
+      for (let index = 0; index < sides; index += 1) {
+        const angle = (index / sides) * Math.PI * 2 - Math.PI / 2;
+        const outerRadius = cluster.type === 'gold' && index % 2 ? 5 : 8;
+        points.push([
+          Math.cos(angle) * outerRadius,
+          Math.sin(angle) * outerRadius,
+        ]);
+      }
+      polygon(points, cluster.colors.dark, cluster.colors.light, 1);
+      context.restore();
+
+      context.save();
+      context.fillStyle = cluster.rare ? cluster.colors.light : 'rgba(230, 238, 255, 0.82)';
+      context.shadowColor = cluster.colors.shadow;
+      context.shadowBlur = 7;
+      context.font = '7px Consolas, monospace';
+      context.textAlign = 'center';
+      context.fillText(cluster.rare ? 'RARE' : 'E', markerX, markerY + 22);
+      context.restore();
     });
   }
 
@@ -2325,8 +2478,8 @@
     nearbyLevelThreeObstacle = null;
     nearbyLevelTwoExitGate = activeLevel === 2
       && Math.hypot(player.x - levelTwoExitGate.x, player.y - levelTwoExitGate.y) <= levelTwoExitGate.interactionRadius;
-    let nearestDistance = 146;
-    const activeCrystalClusters = getActiveCrystalClusters();
+    let nearestDistance = activeLevel === 3 ? 92 : 146;
+    const activeCrystalClusters = getVisibleCrystalClusters();
     activeCrystalClusters.forEach((cluster) => {
       const distance = Math.hypot(player.x - cluster.x, player.y - (cluster.y - 14));
       if (distance < nearestDistance) {
@@ -2411,7 +2564,9 @@
           : `Node active. Activate the next crystal in order.`
         : `Press E - Activate Crystal: ${nearbyNode.name}.`;
     } else if (elapsed >= messageUntil && nearbyCrystal) {
-      interactionMessage = `Press E to attune to the ${nearbyCrystal.name} crystal.`;
+      interactionMessage = activeLevel === 3
+        ? `Press E to collect the ${nearbyCrystal.rare ? 'rare ' : ''}${nearbyCrystal.name} crystal.`
+        : `Press E to attune to the ${nearbyCrystal.name} crystal.`;
     } else if (!nearbyBarrierSwitch && !nearbyLevelTwoExitGate && !nearbySecretEntrance && !nearbyLevelThreeObstacle && !nearbyNode && !nearbyCrystal && elapsed >= messageUntil) {
       interactionMessage = activeLevel === 1
         ? 'Approach a marked node or a glowing crystal.'
@@ -2420,7 +2575,7 @@
           : getLevelThreeProgressMessage();
     }
 
-    interactionEffects = interactionEffects.filter((effect) => elapsed - effect.start < 1.15);
+    interactionEffects = interactionEffects.filter((effect) => elapsed - effect.start < (effect.rare ? 1.7 : 1.15));
     updateHud(Math.hypot(player.vx, player.vy) > 24);
   }
 
@@ -2447,7 +2602,15 @@
         : puzzleComplete
           ? 'EXPLORER · LEVEL 1 COMPLETE'
           : `EXPLORER · ${isMoving ? 'WALKING' : 'IDLE'}`;
-    const count = `${activeDiscoveries.size} / ${crystalTotal}`;
+    const collectedCount = activeLevel === 3 ? levelThreeCollectedCrystals.size : activeDiscoveries.size;
+    const count = `${collectedCount} / ${crystalTotal}`;
+    const inventoryCounts = activeLevel === 3
+      ? getLevelThreeInventoryCounts()
+      : { pink: 0, blue: 0, purple: 0, green: 0, gold: 0 };
+    const rareCount = activeLevel === 3 ? getLevelThreeRareCount() : 0;
+    const inventoryStatus = activeLevel === 3
+      ? `${inventoryCounts.pink}:${inventoryCounts.blue}:${inventoryCounts.purple}:${inventoryCounts.green}:${inventoryCounts.gold}:${rareCount}:${levelThreeScore}:${levelThreeDiscoveredCrystals.size}`
+      : '';
     const mechanism = activeLevel === 3
       ? `HIDDEN CHAMBERS · ${foundSecretCount} / ${levelThreeSecretEntrances.length} FOUND`
       : activeLevel === 2 && levelTwoComplete
@@ -2504,9 +2667,15 @@
     secretStatusList.hidden = activeLevel !== 3;
     secretCount.textContent = `${foundSecretCount} / ${levelThreeSecretEntrances.length}`;
     barrierCount.textContent = `${openedBarrierCount} / ${levelTwoBarriers.length}`;
+    crystalCountLabel.textContent = activeLevel === 3 ? 'COLLECTED' : 'CRYSTALS';
+    attunedCrystalCountRow.hidden = activeLevel !== 3;
+    crystalInventory.hidden = activeLevel !== 3;
+    collectionScoreRow.hidden = activeLevel !== 3;
+    rareCrystalCountRow.hidden = activeLevel !== 3;
+    attunedCrystalCount.textContent = `${levelThreeDiscoveredCrystals.size} / ${crystalTotal}`;
     levelTwoControlHint.hidden = activeLevel === 1;
     levelTwoControlHint.textContent = activeLevel === 3
-      ? 'MOVE · DODGE HAZARDS · E EXPLORE'
+      ? 'WASD / ARROWS MOVE · E COLLECT / REVEAL'
       : 'WASD / ARROWS MOVE · E INTERACT';
     enterLevelTwoButton.hidden = activeLevel !== 1 || !levelTwoUnlocked;
     enterLevelThreeButton.hidden = activeLevel !== 2 || !levelThreeUnlocked;
@@ -2629,6 +2798,14 @@
       crystalCount.textContent = count;
       lastCrystalCount = count;
     }
+    if (levelChanged || inventoryStatus !== lastCollectionInventory) {
+      Object.keys(inventoryTypeCounts).forEach((type) => {
+        inventoryTypeCounts[type].textContent = String(inventoryCounts[type]);
+      });
+      collectionScore.textContent = String(levelThreeScore);
+      rareCrystalCount.textContent = String(rareCount);
+      lastCollectionInventory = inventoryStatus;
+    }
     if (interactionMessage !== lastInteractionMessage) {
       interactionMessageLabel.textContent = interactionMessage;
       lastInteractionMessage = interactionMessage;
@@ -2743,12 +2920,16 @@
               ? getActiveNodeSet().has(nearbyNode.id)
                 ? 'NODE ACTIVE'
                 : activeLevel === 2 ? 'E - ACTIVATE CRYSTAL' : 'E  ACTIVATE NODE'
-              : 'E  ATTUNE TO CRYSTAL';
+              : activeLevel === 3
+                ? `E - COLLECT ${nearbyCrystal.rare ? 'RARE ' : ''}${nearbyCrystal.name.toUpperCase()}`
+                : 'E  ATTUNE TO CRYSTAL';
       const promptWidth = Math.max(166, prompt.length * 6.2 + 20);
       context.fillStyle = 'rgba(7, 13, 20, 0.88)';
       context.fillRect(player.x - promptWidth / 2, player.y - 128, promptWidth, 25);
       context.strokeStyle = nearbySecretEntrance
         ? nearbySecretEntrance.colors.main
+        : activeLevel === 3 && nearbyCrystal
+          ? nearbyCrystal.colors.main
         : 'rgba(164, 243, 208, 0.6)';
       context.lineWidth = 1;
       context.strokeRect(player.x - promptWidth / 2, player.y - 128, promptWidth, 25);
@@ -2762,20 +2943,22 @@
 
   function drawInteractionEffects(time) {
     interactionEffects.forEach((effect) => {
-      const progress = (time - effect.start) / 1.15;
+      const duration = effect.rare ? 1.7 : 1.15;
+      const progress = (time - effect.start) / duration;
       const alpha = 1 - progress;
       context.save();
       context.globalAlpha = alpha;
       context.strokeStyle = effect.color;
       context.shadowColor = effect.color;
-      context.shadowBlur = 16;
-      context.lineWidth = 2;
+      context.shadowBlur = effect.rare ? 25 : 16;
+      context.lineWidth = effect.rare ? 3 : 2;
       context.beginPath();
-      context.arc(effect.x, effect.y, 13 + progress * 58, 0, Math.PI * 2);
+      context.arc(effect.x, effect.y, 13 + progress * (effect.rare ? 82 : 58), 0, Math.PI * 2);
       context.stroke();
-      for (let index = 0; index < 12; index += 1) {
-        const angle = (index / 12) * Math.PI * 2;
-        const distance = 20 + progress * 52;
+      const particleCount = effect.rare ? 18 : 12;
+      for (let index = 0; index < particleCount; index += 1) {
+        const angle = (index / particleCount) * Math.PI * 2;
+        const distance = 20 + progress * (effect.rare ? 74 : 52);
         const x = effect.x + Math.cos(angle) * distance;
         const y = effect.y + Math.sin(angle) * distance;
         context.beginPath();
@@ -2784,6 +2967,12 @@
         context.moveTo(x - 3, y);
         context.lineTo(x + 3, y);
         context.stroke();
+      }
+      if (effect.rare) {
+        context.fillStyle = effect.color;
+        context.font = 'bold 9px Consolas, monospace';
+        context.textAlign = 'center';
+        context.fillText(`RARE +${effect.points}`, effect.x, effect.y - 22 - progress * 28);
       }
       context.restore();
     });
@@ -2921,6 +3110,31 @@
     updateHud(Math.hypot(player.vx, player.vy) > 24);
   }
 
+  function interactWithLevelThreeCrystal(cluster) {
+    if (levelThreeCollectedCrystals.has(cluster.id)) return;
+    const points = getLevelThreeCrystalPoints(cluster);
+    levelThreeCollectedCrystals.add(cluster.id);
+    levelThreeDiscoveredCrystals.add(cluster.id);
+    levelThreeScore += points;
+    interactionEffects.push({
+      x: cluster.x,
+      y: cluster.y - 18,
+      start: elapsed,
+      color: cluster.colors.light,
+      rare: cluster.rare === true,
+      points,
+    });
+    const typeLabel = levelThreeCollectionTypes.find((type) => type.id === cluster.type).label;
+    interactionMessage = cluster.rare
+      ? `Rare ${typeLabel.toLowerCase()} crystal ${cluster.name} collected! +${points} points. Score: ${levelThreeScore}.`
+      : `${typeLabel} crystal ${cluster.name} collected. +${points} points. Score: ${levelThreeScore}.`;
+    messageUntil = elapsed + 4;
+    announcement.textContent = interactionMessage;
+    playCrystalCollectionSound(cluster.rare === true);
+    saveProgress();
+    updateHud(Math.hypot(player.vx, player.vy) > 24);
+  }
+
   function interactWithCrystal() {
     if (!gameActive) return;
     if (activeLevel === 2 && nearbyBarrierSwitch) {
@@ -2933,6 +3147,10 @@
     }
     if (activeLevel === 3 && nearbySecretEntrance) {
       interactWithLevelThreeSecretEntrance(nearbySecretEntrance);
+      return;
+    }
+    if (activeLevel === 3 && nearbyCrystal) {
+      interactWithLevelThreeCrystal(nearbyCrystal);
       return;
     }
     if (nearbyNode) {
@@ -3195,7 +3413,7 @@
     lastMechanismHint = '';
     lastTopbarStatus = '';
     updateHud(false);
-    announcement.textContent = 'Level 3: Hidden Geode. Avoid moving crystals and energy beams, then follow glowing symbols to uncover secret chambers.';
+    announcement.textContent = 'Level 3: Hidden Geode. Collect glowing crystals with E, earn bonus points for rare finds, and avoid moving hazards.';
     returnLevelOneButton.focus();
   }
 
@@ -3257,7 +3475,7 @@
       lastTopbarStatus = '';
       saveProgress();
       updateHud(false);
-      announcement.textContent = 'Level 3 restarted. Your discovered chambers and attuned crystals are saved.';
+      announcement.textContent = 'Level 3 restarted. Your chambers, collected crystals, and score are saved.';
       returnLevelOneButton.focus();
       return;
     }
@@ -3316,6 +3534,8 @@
     discoveredCrystals.clear();
     levelTwoDiscoveredCrystals.clear();
     levelThreeDiscoveredCrystals.clear();
+    levelThreeCollectedCrystals.clear();
+    levelThreeScore = 0;
     discoveredLevelThreeSecrets.clear();
     activatedNodes.clear();
     activatedLevelTwoNodes.clear();
