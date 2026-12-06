@@ -631,6 +631,7 @@ h2 span {
 .barrier-count,
 .secret-count,
 .attuned-crystal-count,
+.used-crystal-count,
 .collection-score,
 .rare-crystal-count,
 .crystal-count,
@@ -697,6 +698,7 @@ h2 span {
 }
 
 .attuned-crystal-count,
+.used-crystal-count,
 .collection-score,
 .rare-crystal-count {
   display: flex;
@@ -718,6 +720,50 @@ h2 span {
 
 .attuned-crystal-count span {
   color: #d3f8ff;
+}
+
+.used-crystal-count span {
+  color: #ffce92;
+}
+
+.screen-level-three-victory {
+  background:
+    radial-gradient(ellipse at 50% 46%, rgba(128, 83, 189, 0.34), transparent 58%),
+    rgba(5, 8, 15, 0.82);
+}
+
+.level-three-victory-card {
+  border-color: rgba(167, 229, 255, 0.46);
+  box-shadow: 0 0 86px rgba(131, 117, 230, 0.28), 0 24px 80px rgba(0, 0, 0, 0.48);
+}
+
+.level-three-victory-card .eyebrow {
+  color: #c9f8ff;
+}
+
+.level-three-victory-card .eyebrow-line {
+  background: #91e8ff;
+  box-shadow: 0 0 10px rgba(114, 223, 255, 0.75);
+}
+
+.level-three-victory-card h2 span {
+  color: #b7a0ff;
+}
+
+.level-three-victory-card .victory-status {
+  color: #d1d0ff;
+  line-height: 1.7;
+}
+
+.level-three-victory-card .continue-button {
+  border-color: rgba(168, 237, 255, 0.82);
+  color: #08151c;
+  background: #a8edff;
+}
+
+.level-three-victory-card .continue-button:hover {
+  color: #f0fbff;
+  background: rgba(14, 22, 38, 0.96);
 }
 
 .node-count span {
@@ -1178,6 +1224,7 @@ h2 {
   .barrier-count,
   .secret-count,
   .attuned-crystal-count,
+  .used-crystal-count,
   .collection-score,
   .rare-crystal-count,
   .crystal-count {
