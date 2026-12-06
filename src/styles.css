@@ -363,7 +363,8 @@ h2 span {
   backdrop-filter: blur(5px);
 }
 
-.screen-level-two-intro {
+.screen-level-two-intro,
+.screen-level-three-unlock {
   z-index: 3;
   display: flex;
   align-items: center;
@@ -374,6 +375,46 @@ h2 span {
     rgba(5, 7, 15, 0.68);
   backdrop-filter: blur(4px);
   animation: reveal 700ms ease both;
+}
+
+.screen-level-three-unlock {
+  background:
+    radial-gradient(ellipse at 50% 46%, rgba(86, 93, 159, 0.3), transparent 55%),
+    rgba(5, 8, 15, 0.82);
+}
+
+.level-three-unlock-card {
+  width: min(570px, 100%);
+  padding: clamp(30px, 5.5vw, 66px);
+  border: 1px solid rgba(164, 243, 208, 0.36);
+  background: linear-gradient(145deg, rgba(17, 24, 37, 0.96), rgba(11, 13, 26, 0.96));
+  box-shadow: 0 0 70px rgba(106, 128, 234, 0.19), 0 24px 80px rgba(0, 0, 0, 0.46);
+  text-align: center;
+}
+
+.level-three-unlock-card h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(52px, 7vw, 82px);
+  font-weight: 400;
+  line-height: 0.98;
+}
+
+.level-three-unlock-card h2 span {
+  color: #a4f3d0;
+}
+
+.level-three-unlock-card p:not(.eyebrow) {
+  max-width: 410px;
+  margin: 22px auto 0;
+  color: rgba(224, 227, 233, 0.78);
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.level-three-unlock-card .start-button {
+  width: min(320px, 100%);
+  margin: 27px auto 0;
 }
 
 .game-shell.level-two-entering .cave-canvas {
@@ -1011,6 +1052,23 @@ h2 {
 
   .level-two-card {
     padding: 30px 22px;
+  }
+
+  .level-three-unlock-card {
+    padding: 30px 22px;
+  }
+
+  .level-three-unlock-card h2 {
+    font-size: clamp(40px, 11vw, 62px);
+  }
+
+  .level-three-unlock-card p:not(.eyebrow) {
+    margin-top: 16px;
+    font-size: 12px;
+  }
+
+  .level-three-unlock-card .start-button {
+    margin-top: 20px;
   }
 
   .level-two-card .eyebrow {

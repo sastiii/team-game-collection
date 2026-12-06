@@ -116,6 +116,26 @@
         </div>
       </section>
 
+      <section class="screen screen-victory" id="level-two-victory-screen" aria-labelledby="level-two-victory-title" hidden>
+        <div class="victory-card level-two-victory-card">
+          <p class="eyebrow"><span class="eyebrow-line"></span> THE FINAL CRYSTAL GATE IS OPEN <span class="eyebrow-line"></span></p>
+          <h2 id="level-two-victory-title">LEVEL 2<br><span>COMPLETED!</span></h2>
+          <p class="victory-copy">
+            The five-node pantograph and four color paths now resonate as one.
+            The Crystal Challenge is complete.
+          </p>
+          <p class="victory-status" id="level-two-completion-status">EXPLORER STATUS <span>·</span> LEVEL 2 COMPLETE · LEVEL 3 UNLOCKED</p>
+          <button class="start-button continue-button" id="continue-to-level-three-button" type="button">
+            <span>CONTINUE</span>
+            <span class="button-arrow" aria-hidden="true">↗</span>
+          </button>
+          <button class="restart-button explore-level-one-button" id="return-from-level-two-victory-button" type="button">
+            KEEP EXPLORING LEVEL 2
+          </button>
+          <p class="victory-caption">NEXT EXPEDITION · LEVEL 3 UNLOCKED</p>
+        </div>
+      </section>
+
       <section class="screen screen-level-two-intro" id="level-two-intro-screen" aria-labelledby="level-two-intro-title" hidden>
         <div class="level-two-card">
           <p class="eyebrow"><span class="eyebrow-line"></span> A NEW CAVERN AWAITS <span class="eyebrow-line"></span></p>
@@ -123,8 +143,8 @@
           <p class="level-two-copy">
             Attune the five marked nodes in order: Ruby, Tideglass, Duskstone,
             Sunshard, then Viridian. Their energy powers matching red, blue,
-            green, and purple switches. Approach a powered switch and press E
-            to open its barrier.
+            green, and purple switches. Avoid solid and drifting crystal
+            formations, open all four paths, then reach the final gate and press E.
           </p>
           <div class="level-two-actions">
             <button class="start-button" id="start-level-two-button" type="button">
@@ -136,6 +156,21 @@
             </button>
           </div>
           <p class="button-caption">WASD / ARROWS TO MOVE · E TO ACTIVATE / ATTUNE</p>
+        </div>
+      </section>
+
+      <section class="screen screen-level-three-unlock" id="level-three-unlock-screen" aria-labelledby="level-three-unlock-title" hidden>
+        <div class="level-three-unlock-card">
+          <p class="eyebrow"><span class="eyebrow-line"></span> YOUR NEXT EXPEDITION AWAITS</p>
+          <h2 id="level-three-unlock-title">LEVEL 3<br><span>UNLOCKED</span></h2>
+          <p>
+            Your Level 2 completion is saved. Level 3 is unlocked; its cave
+            environment will be introduced in a future phase.
+          </p>
+          <button class="start-button" id="return-from-level-three-button" type="button">
+            <span>RETURN TO LEVEL 2</span>
+            <span class="button-arrow" aria-hidden="true">↗</span>
+          </button>
         </div>
       </section>
 
