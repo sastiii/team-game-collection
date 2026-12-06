@@ -1,9 +1,9 @@
 # G1123: Geode Pantograph
 
-Phase 9 continues the existing canvas game with the completed Level 1 Crystal
-Beginning, the Level 2 Crystal Challenge and final gate, and a new Level 3
-Hidden Geode cave with branching tunnels and discoverable secret chambers.
-The game runs without a build step or external JavaScript dependencies.
+Phase 10 continues the existing canvas game with the completed Level 1 Crystal
+Beginning, the Level 2 Crystal Challenge and final gate, and the Level 3 Hidden
+Geode cave with moving cave obstacles and discoverable secret chambers. The
+game runs without a build step or external JavaScript dependencies.
 
 ## Run locally
 
@@ -28,10 +28,12 @@ Sunshard -> Viridian**, open each matching color barrier, then reach the
 northern exit gate and press **E**. Level 2 completion unlocks the Level 3
 introduction.
 
-In Level 3, explore the branching tunnels and approach faint glowing runes.
-Press **E** at each of the three secret entrances to reveal a hidden chamber
-and its crystals. Attune to crystals with **E**. The Level 3 HUD tracks
-discovered chambers and crystals.
+In Level 3, avoid the drifting crystal platform, swinging shard, rotating
+geode, and moving energy barrier. Collisions stop the explorer and show a
+nearby hint; wait for moving hazards to pass or move around them. Follow faint
+glowing runes and press **E** at each of the three secret entrances to reveal
+a hidden chamber and its crystals. Attune to crystals with **E**. The Level 3
+HUD tracks discovered chambers and crystals.
 
 Progress is saved in this browser. **Restart Level 3** returns the explorer to
 the cave entrance while keeping discoveries. **Restart Expedition** from

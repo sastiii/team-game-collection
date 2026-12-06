@@ -161,6 +161,90 @@
     colors: levelTwoPalette.viridian,
     seed: 36,
   };
+  const levelThreeObstacles = [
+    {
+      id: 'drifting-platform',
+      level: 3,
+      type: 'platform',
+      shape: 'rect',
+      x: 510,
+      y: 627,
+      amplitudeX: 62,
+      amplitudeY: 7,
+      speed: 0.56,
+      phase: 0.4,
+      width: 62,
+      height: 14,
+      warningRadius: 118,
+      colors: levelThreePalette.pink,
+      seed: 71,
+    },
+    {
+      id: 'swinging-shard',
+      level: 3,
+      type: 'swinging',
+      pivotX: 474,
+      pivotY: 486,
+      length: 68,
+      swing: 0.48,
+      speed: 0.82,
+      phase: 0.7,
+      radius: 15,
+      warningRadius: 122,
+      colors: levelThreePalette.violet,
+      seed: 72,
+    },
+    {
+      id: 'rotating-geode',
+      level: 3,
+      type: 'rotating',
+      x: 980,
+      y: 542,
+      amplitudeY: 22,
+      speed: 0.6,
+      rotationSpeed: 0.92,
+      phase: 1.1,
+      radius: 23,
+      warningRadius: 118,
+      colors: levelThreePalette.gold,
+      seed: 73,
+    },
+    {
+      id: 'sweeping-energy',
+      level: 3,
+      type: 'energy',
+      shape: 'beam',
+      x: 1080,
+      y: 610,
+      amplitudeX: 34,
+      amplitudeY: 18,
+      speed: 0.68,
+      phase: 2.2,
+      angle: Math.PI / 2,
+      length: 52,
+      thickness: 5,
+      warningRadius: 132,
+      colors: levelThreePalette.cyan,
+      seed: 74,
+    },
+    {
+      id: 'upper-drift-platform',
+      level: 3,
+      type: 'platform',
+      shape: 'rect',
+      x: 862,
+      y: 405,
+      amplitudeX: 42,
+      amplitudeY: 9,
+      speed: 0.43,
+      phase: 1.8,
+      width: 52,
+      height: 12,
+      warningRadius: 112,
+      colors: levelThreePalette.cyan,
+      seed: 75,
+    },
+  ];
   const progressStorageKey = 'g1123-geode-pantograph-progress-v1';
   const movementCodes = new Set([
     'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown',
@@ -180,6 +264,7 @@
   let nearbyNode = null;
   let nearbyBarrierSwitch = null;
   let nearbySecretEntrance = null;
+  let nearbyLevelThreeObstacle = null;
   let nearbyLevelTwoExitGate = false;
   let gameActive = false;
   let puzzleComplete = false;
@@ -279,13 +364,21 @@
 
   function reportObstacleCollision(obstacle) {
     if (elapsed - lastObstacleMessage < 1.2) return;
-    interactionMessage = obstacle.type === 'moving'
-      ? 'The drifting crystal blocks the way. Find a safe route around it.'
-      : 'A crystal formation blocks the way. Find a safe route around it.';
+    const levelThreeMessages = {
+      platform: 'The crystal platform is shifting. Move around it or wait for it to drift clear.',
+      swinging: 'A swinging shard sweeps the tunnel. Pause or take the side of the passage.',
+      rotating: 'A rotating geode blocks the trail. Circle around it carefully.',
+      energy: 'The moving energy barrier is sweeping the trail. Wait for an opening or detour around it.',
+    };
+    interactionMessage = obstacle.level === 3
+      ? levelThreeMessages[obstacle.type]
+      : obstacle.type === 'moving'
+        ? 'The drifting crystal blocks the way. Find a safe route around it.'
+        : 'A crystal formation blocks the way. Find a safe route around it.';
     messageUntil = elapsed + 1.6;
     announcement.textContent = interactionMessage;
     lastObstacleMessage = elapsed;
-    if (obstacle.type === 'moving' && elapsed - lastObstacleSound > 1.25) {
+    if ((obstacle.type === 'moving' || obstacle.level === 3) && elapsed - lastObstacleSound > 1.25) {
       playObstacleMovementSound();
       lastObstacleSound = elapsed;
     }
@@ -368,8 +461,15 @@
   function getLevelThreeProgressMessage() {
     const found = discoveredLevelThreeSecrets.size;
     return found === levelThreeSecretEntrances.length
-      ? 'All three hidden chambers are revealed. Explore their crystals and ancient symbols.'
-      : 'Look for faint glowing symbols to uncover the hidden cave passages.';
+      ? 'All hidden chambers are revealed. Avoid moving geodes and energy currents as you explore.'
+      : 'Avoid drifting crystals and energy beams; follow faint runes to find hidden passages.';
+  }
+
+  function getLevelThreeObstacleHint(obstacle) {
+    if (obstacle.type === 'platform') return 'A floating crystal platform is shifting nearby. Move around it or wait for it to drift clear.';
+    if (obstacle.type === 'swinging') return 'A swinging shard sweeps nearby. Pause or take the side of the passage.';
+    if (obstacle.type === 'rotating') return 'A rotating geode is moving nearby. Circle around it carefully.';
+    return 'A moving energy barrier is sweeping nearby. Wait for an opening or detour around it.';
   }
 
   function getLevelTwoProgressMessage() {
@@ -1560,6 +1660,161 @@
     });
   }
 
+  function drawLevelThreeObstacles(time) {
+    levelThreeObstacles.forEach((obstacle) => {
+      const position = getLevelThreeObstaclePosition(obstacle, time);
+      const pulse = (Math.sin(time * 2.1 + obstacle.seed) + 1) * 0.5;
+      const nearby = nearbyLevelThreeObstacle && nearbyLevelThreeObstacle.id === obstacle.id;
+      context.save();
+      context.globalCompositeOperation = 'lighter';
+      context.globalAlpha = nearby ? 0.28 : 0.16 + pulse * 0.08;
+      context.fillStyle = obstacle.colors.shadow;
+      context.shadowColor = obstacle.colors.shadow;
+      context.shadowBlur = obstacle.type === 'platform' ? 23 : 30;
+      context.beginPath();
+      context.ellipse(position.x, position.y + 11, obstacle.type === 'platform' ? 38 : 25, 8, 0, 0, Math.PI * 2);
+      context.fill();
+      context.restore();
+
+      if (obstacle.type === 'platform') {
+        const halfWidth = obstacle.width / 2;
+        polygon(
+          [
+            [position.x - halfWidth, position.y - 2],
+            [position.x - halfWidth + 9, position.y + obstacle.height],
+            [position.x + halfWidth - 8, position.y + obstacle.height],
+            [position.x + halfWidth, position.y - 2],
+          ],
+          'rgba(24, 23, 42, 0.96)',
+          obstacle.colors.main,
+          1.4,
+        );
+        context.save();
+        context.globalAlpha = 0.72 + pulse * 0.2;
+        context.strokeStyle = obstacle.colors.light;
+        context.shadowColor = obstacle.colors.shadow;
+        context.shadowBlur = 12;
+        context.lineWidth = 2;
+        context.beginPath();
+        context.moveTo(position.x - halfWidth + 8, position.y + 2);
+        context.lineTo(position.x + halfWidth - 8, position.y + 2);
+        context.stroke();
+        context.restore();
+        drawCrystal(position.x - 15, position.y + 1, 21, obstacle.colors, -0.12, time, obstacle.seed);
+        drawCrystal(position.x + 12, position.y + 1, 25, obstacle.colors, 0.1, time, obstacle.seed + 1);
+      } else if (obstacle.type === 'swinging') {
+        context.save();
+        context.strokeStyle = 'rgba(205, 190, 235, 0.68)';
+        context.shadowColor = obstacle.colors.shadow;
+        context.shadowBlur = 9;
+        context.lineWidth = 2;
+        context.beginPath();
+        context.moveTo(obstacle.pivotX, obstacle.pivotY);
+        context.lineTo(position.x, position.y);
+        context.stroke();
+        context.fillStyle = obstacle.colors.light;
+        context.beginPath();
+        context.arc(obstacle.pivotX, obstacle.pivotY, 5, 0, Math.PI * 2);
+        context.fill();
+        context.translate(position.x, position.y);
+        context.rotate(position.angle);
+        drawCrystal(0, 11, 38, obstacle.colors, 0.04, time, obstacle.seed);
+        context.restore();
+      } else if (obstacle.type === 'rotating') {
+        context.save();
+        context.translate(position.x, position.y);
+        context.rotate(position.rotation);
+        context.strokeStyle = obstacle.colors.light;
+        context.shadowColor = obstacle.colors.shadow;
+        context.shadowBlur = 14;
+        context.globalAlpha = 0.66 + pulse * 0.2;
+        context.lineWidth = 1.5;
+        context.beginPath();
+        context.ellipse(0, 0, obstacle.radius + 12, obstacle.radius * 0.55, 0, 0, Math.PI * 2);
+        context.stroke();
+        context.beginPath();
+        context.moveTo(-obstacle.radius - 6, 0);
+        context.lineTo(obstacle.radius + 6, 0);
+        context.moveTo(0, -obstacle.radius - 6);
+        context.lineTo(0, obstacle.radius + 6);
+        context.stroke();
+        drawCrystal(0, 14, obstacle.radius * 1.9, obstacle.colors, 0.05, time, obstacle.seed);
+        context.restore();
+      } else {
+        const halfX = Math.cos(position.angle) * obstacle.length / 2;
+        const halfY = Math.sin(position.angle) * obstacle.length / 2;
+        context.save();
+        context.globalCompositeOperation = 'lighter';
+        context.lineCap = 'round';
+        context.shadowColor = obstacle.colors.shadow;
+        context.shadowBlur = 20;
+        context.globalAlpha = 0.34 + pulse * 0.12;
+        context.strokeStyle = obstacle.colors.shadow;
+        context.lineWidth = 15;
+        context.beginPath();
+        context.moveTo(position.x - halfX, position.y - halfY);
+        context.lineTo(position.x + halfX, position.y + halfY);
+        context.stroke();
+        context.globalAlpha = 0.88;
+        context.shadowBlur = 10;
+        context.strokeStyle = obstacle.colors.main;
+        context.lineWidth = obstacle.thickness;
+        context.beginPath();
+        context.moveTo(position.x - halfX, position.y - halfY);
+        context.lineTo(position.x + halfX, position.y + halfY);
+        context.stroke();
+        context.strokeStyle = obstacle.colors.light;
+        context.lineWidth = 1.5;
+        context.setLineDash([6, 8]);
+        context.lineDashOffset = -time * 38;
+        context.beginPath();
+        context.moveTo(position.x - halfX, position.y - halfY);
+        context.lineTo(position.x + halfX, position.y + halfY);
+        context.stroke();
+        context.setLineDash([]);
+        context.fillStyle = obstacle.colors.light;
+        [ -1, 1 ].forEach((side) => {
+          context.beginPath();
+          context.arc(position.x + halfX * side, position.y + halfY * side, 4, 0, Math.PI * 2);
+          context.fill();
+        });
+        context.restore();
+      }
+
+      context.save();
+      context.globalAlpha = 0.45 + pulse * 0.22;
+      context.fillStyle = obstacle.colors.light;
+      context.shadowColor = obstacle.colors.shadow;
+      context.shadowBlur = 8;
+      for (let particle = 0; particle < 3; particle += 1) {
+        const angle = time * 0.8 + obstacle.seed + particle * (Math.PI * 2 / 3);
+        const radius = 23 + Math.sin(time * 1.7 + particle + obstacle.seed) * 4;
+        context.beginPath();
+        context.arc(
+          position.x + Math.cos(angle) * radius,
+          position.y + Math.sin(angle) * radius,
+          1.4,
+          0,
+          Math.PI * 2,
+        );
+        context.fill();
+      }
+      context.restore();
+
+      if (nearby && obstacle.type !== 'energy') {
+        context.save();
+        context.strokeStyle = obstacle.colors.light;
+        context.globalAlpha = 0.58 + pulse * 0.2;
+        context.setLineDash([3, 5]);
+        context.lineDashOffset = -time * 16;
+        context.beginPath();
+        context.arc(position.x, position.y, obstacle.radius || 30, 0, Math.PI * 2);
+        context.stroke();
+        context.restore();
+      }
+    });
+  }
+
   function drawLevelTwoExitGate(time) {
     const { x, y, width, height } = levelTwoExitGate;
     const gateReady = levelTwoPuzzleComplete
@@ -1842,12 +2097,122 @@
     };
   }
 
-  function intersectsObstacle(x, y, obstacle) {
-    const position = obstacle.type === 'moving' ? getMovingObstaclePosition(elapsed) : obstacle;
-    const collisionRadius = obstacle.radius + 18;
+  function getLevelThreeObstaclePosition(obstacle, time) {
+    if (obstacle.type === 'platform') {
+      return {
+        x: obstacle.x + Math.sin(time * obstacle.speed + obstacle.phase) * obstacle.amplitudeX,
+        y: obstacle.y + Math.sin(time * obstacle.speed * 0.82 + obstacle.phase + 1) * obstacle.amplitudeY,
+      };
+    }
+    if (obstacle.type === 'swinging') {
+      const angle = Math.sin(time * obstacle.speed + obstacle.phase) * obstacle.swing;
+      return {
+        x: obstacle.pivotX + Math.sin(angle) * obstacle.length,
+        y: obstacle.pivotY + Math.cos(angle) * obstacle.length,
+        angle,
+      };
+    }
+    if (obstacle.type === 'rotating') {
+      return {
+        x: obstacle.x,
+        y: obstacle.y + Math.sin(time * obstacle.speed + obstacle.phase) * obstacle.amplitudeY,
+        rotation: time * obstacle.rotationSpeed + obstacle.phase,
+      };
+    }
+    return {
+      x: obstacle.x + Math.sin(time * obstacle.speed + obstacle.phase) * obstacle.amplitudeX,
+      y: obstacle.y + Math.sin(time * obstacle.speed * 0.76 + obstacle.phase) * obstacle.amplitudeY,
+      angle: obstacle.angle + Math.sin(time * obstacle.speed * 0.52 + obstacle.phase) * 0.18,
+    };
+  }
+
+  function getObstacleCollisionInfo(x, y, obstacle) {
+    const position = obstacle.level === 3
+      ? getLevelThreeObstaclePosition(obstacle, elapsed)
+      : obstacle.type === 'moving'
+        ? getMovingObstaclePosition(elapsed)
+        : obstacle;
+    if (obstacle.shape === 'rect') {
+      const left = position.x - obstacle.width / 2;
+      const right = position.x + obstacle.width / 2;
+      const top = position.y - obstacle.height / 2;
+      const bottom = position.y + obstacle.height / 2;
+      const nearestX = Math.max(left, Math.min(x, right));
+      const nearestY = Math.max(top, Math.min(y, bottom));
+      let distanceX = x - nearestX;
+      let distanceY = y - nearestY;
+      let distance = Math.hypot(distanceX, distanceY);
+      if (distance < 18) {
+        if (distance < 0.001) {
+          const nearestEdge = [
+            { distance: x - left, x: -1, y: 0 },
+            { distance: right - x, x: 1, y: 0 },
+            { distance: y - top, x: 0, y: -1 },
+            { distance: bottom - y, x: 0, y: 1 },
+          ].reduce((closest, edge) => edge.distance < closest.distance ? edge : closest);
+          return {
+            colliding: true,
+            normalX: nearestEdge.x,
+            normalY: nearestEdge.y,
+            overlap: 18 + nearestEdge.distance,
+          };
+        }
+        return {
+          colliding: true,
+          normalX: distanceX / distance,
+          normalY: distanceY / distance,
+          overlap: 18 - distance,
+        };
+      }
+      return { colliding: false };
+    }
+
+    if (obstacle.shape === 'beam') {
+      const halfX = Math.cos(position.angle) * obstacle.length / 2;
+      const halfY = Math.sin(position.angle) * obstacle.length / 2;
+      const startX = position.x - halfX;
+      const startY = position.y - halfY;
+      const segmentX = halfX * 2;
+      const segmentY = halfY * 2;
+      const segmentLengthSquared = segmentX * segmentX + segmentY * segmentY;
+      const projection = Math.max(0, Math.min(1, ((x - startX) * segmentX + (y - startY) * segmentY) / segmentLengthSquared));
+      const nearestX = startX + projection * segmentX;
+      const nearestY = startY + projection * segmentY;
+      let distanceX = x - nearestX;
+      let distanceY = y - nearestY;
+      let distance = Math.hypot(distanceX, distanceY);
+      const minimumDistance = 18 + obstacle.thickness / 2;
+      if (distance < minimumDistance) {
+        if (distance < 0.001) {
+          distanceX = -Math.sin(position.angle);
+          distanceY = Math.cos(position.angle);
+          distance = 1;
+        }
+        return {
+          colliding: true,
+          normalX: distanceX / distance,
+          normalY: distanceY / distance,
+          overlap: minimumDistance - distance,
+        };
+      }
+      return { colliding: false };
+    }
+
     const distanceX = x - position.x;
     const distanceY = y - position.y;
-    return distanceX * distanceX + distanceY * distanceY < collisionRadius * collisionRadius;
+    const distance = Math.hypot(distanceX, distanceY);
+    const minimumDistance = obstacle.radius + 18;
+    if (distance >= minimumDistance) return { colliding: false };
+    return {
+      colliding: true,
+      normalX: distance > 0.001 ? distanceX / distance : (player.facing || 1),
+      normalY: distance > 0.001 ? distanceY / distance : 0,
+      overlap: minimumDistance - distance,
+    };
+  }
+
+  function intersectsObstacle(x, y, obstacle) {
+    return getObstacleCollisionInfo(x, y, obstacle).colliding;
   }
 
   function updateGame(delta) {
@@ -1869,7 +2234,9 @@
       : [];
     const activeObstacles = activeLevel === 2
       ? [...levelTwoObstacles, movingLevelTwoObstacle]
-      : [];
+      : activeLevel === 3
+        ? levelThreeObstacles
+        : [];
     const exitGateCollision = {
       x: levelTwoExitGate.x - levelTwoExitGate.width / 2,
       y: levelTwoExitGate.y - levelTwoExitGate.height / 2,
@@ -1920,22 +2287,30 @@
       player.vy = 0;
     }
     activeObstacles.forEach((obstacle) => {
-      const position = obstacle.type === 'moving' ? getMovingObstaclePosition(elapsed) : obstacle;
-      const minimumDistance = obstacle.radius + 18;
-      let distanceX = player.x - position.x;
-      let distanceY = player.y - position.y;
-      let distance = Math.hypot(distanceX, distanceY);
-      if (distance >= minimumDistance) return;
-      if (distance < 0.001) {
-        distanceX = player.facing || 1;
-        distanceY = 0;
-        distance = 1;
-      }
-      const overlap = minimumDistance - distance + 0.5;
-      if (Math.abs(distanceX) > Math.abs(distanceY)) {
-        player.x += Math.sign(distanceX) * overlap;
+      if (obstacle.level !== 3) {
+        const position = obstacle.type === 'moving' ? getMovingObstaclePosition(elapsed) : obstacle;
+        const minimumDistance = obstacle.radius + 18;
+        let distanceX = player.x - position.x;
+        let distanceY = player.y - position.y;
+        let distance = Math.hypot(distanceX, distanceY);
+        if (distance >= minimumDistance) return;
+        if (distance < 0.001) {
+          distanceX = player.facing || 1;
+          distanceY = 0;
+          distance = 1;
+        }
+        const overlap = minimumDistance - distance + 0.5;
+        if (Math.abs(distanceX) > Math.abs(distanceY)) {
+          player.x += Math.sign(distanceX) * overlap;
+        } else {
+          player.y += Math.sign(distanceY) * overlap;
+        }
       } else {
-        player.y += Math.sign(distanceY) * overlap;
+        const collision = getObstacleCollisionInfo(player.x, player.y, obstacle);
+        if (!collision.colliding) return;
+        const overlap = collision.overlap + 0.5;
+        player.x += collision.normalX * overlap;
+        player.y += collision.normalY * overlap;
       }
       player.x = Math.min(bounds.right, Math.max(bounds.left, player.x));
       player.y = Math.min(bounds.bottom, Math.max(bounds.top, player.y));
@@ -1947,6 +2322,7 @@
 
     nearbyCrystal = null;
     nearbySecretEntrance = null;
+    nearbyLevelThreeObstacle = null;
     nearbyLevelTwoExitGate = activeLevel === 2
       && Math.hypot(player.x - levelTwoExitGate.x, player.y - levelTwoExitGate.y) <= levelTwoExitGate.interactionRadius;
     let nearestDistance = 146;
@@ -1990,16 +2366,26 @@
           nearbySecretEntrance = entrance;
         }
       });
+      let nearestObstacleDistance = Infinity;
+      levelThreeObstacles.forEach((obstacle) => {
+        const position = getLevelThreeObstaclePosition(obstacle, elapsed);
+        const distance = Math.hypot(player.x - position.x, player.y - position.y);
+        if (distance <= obstacle.warningRadius && distance < nearestObstacleDistance) {
+          nearestObstacleDistance = distance;
+          nearbyLevelThreeObstacle = obstacle;
+        }
+      });
     }
-    if (
-      activeLevel === 2
-      && audioContext
-      && audioContext.state === 'running'
-      && elapsed - lastObstacleSound > 8
+    const levelTwoHazardNearby = activeLevel === 2
       && Math.hypot(
         player.x - getMovingObstaclePosition(elapsed).x,
         player.y - movingLevelTwoObstacle.y,
-      ) < 150
+      ) < 150;
+    if (
+      audioContext
+      && audioContext.state === 'running'
+      && elapsed - lastObstacleSound > 8
+      && (levelTwoHazardNearby || (activeLevel === 3 && nearbyLevelThreeObstacle))
     ) {
       playObstacleMovementSound();
       lastObstacleSound = elapsed;
@@ -2013,6 +2399,8 @@
       interactionMessage = discoveredLevelThreeSecrets.has(nearbySecretEntrance.id)
         ? `${nearbySecretEntrance.name} is open. Explore the hidden chamber.`
         : `Press E - Discover the ${nearbySecretEntrance.name} entrance.`;
+    } else if (elapsed >= messageUntil && nearbyLevelThreeObstacle) {
+      interactionMessage = getLevelThreeObstacleHint(nearbyLevelThreeObstacle);
     } else if (elapsed >= messageUntil && nearbyNode) {
       const activeNodesSet = getActiveNodeSet();
       interactionMessage = activeNodesSet.has(nearbyNode.id)
@@ -2024,7 +2412,7 @@
         : `Press E - Activate Crystal: ${nearbyNode.name}.`;
     } else if (elapsed >= messageUntil && nearbyCrystal) {
       interactionMessage = `Press E to attune to the ${nearbyCrystal.name} crystal.`;
-    } else if (!nearbyBarrierSwitch && !nearbyLevelTwoExitGate && !nearbySecretEntrance && !nearbyNode && !nearbyCrystal && elapsed >= messageUntil) {
+    } else if (!nearbyBarrierSwitch && !nearbyLevelTwoExitGate && !nearbySecretEntrance && !nearbyLevelThreeObstacle && !nearbyNode && !nearbyCrystal && elapsed >= messageUntil) {
       interactionMessage = activeLevel === 1
         ? 'Approach a marked node or a glowing crystal.'
         : activeLevel === 2
@@ -2101,6 +2489,8 @@
       topbarStatus = 'FINAL GATE NEARBY';
     } else if (nearbySecretEntrance) {
       topbarStatus = 'SECRET ENTRANCE NEARBY';
+    } else if (activeLevel === 3 && nearbyLevelThreeObstacle) {
+      topbarStatus = 'MOVING HAZARD NEARBY';
     } else if (nearbyNode) {
       topbarStatus = 'NODE NEARBY';
     } else if (nearbyCrystal) {
@@ -2116,7 +2506,7 @@
     barrierCount.textContent = `${openedBarrierCount} / ${levelTwoBarriers.length}`;
     levelTwoControlHint.hidden = activeLevel === 1;
     levelTwoControlHint.textContent = activeLevel === 3
-      ? 'WASD / ARROWS MOVE · E EXPLORE'
+      ? 'MOVE · DODGE HAZARDS · E EXPLORE'
       : 'WASD / ARROWS MOVE · E INTERACT';
     enterLevelTwoButton.hidden = activeLevel !== 1 || !levelTwoUnlocked;
     enterLevelThreeButton.hidden = activeLevel !== 2 || !levelThreeUnlocked;
@@ -2198,9 +2588,9 @@
           name: 'HIDDEN GEODE',
           eyebrow: ' THE HIDDEN GEODE',
           title: ['Hidden', 'geode ', 'awaits.'],
-          copy: 'Explore the winding tunnels. Find glowing symbols and press E at each secret entrance to reveal hidden chambers.',
+          copy: 'Explore the winding tunnels, avoid moving crystals and energy beams, and follow glowing symbols to uncover hidden chambers.',
           chapter: 'THE HIDDEN GEODE',
-          aria: 'A mysterious branching cave with huge glowing geodes, secret entrances, and hidden crystal chambers',
+          aria: 'A mysterious branching cave with moving crystal platforms, swinging geodes, energy barriers, and hidden chambers',
         },
       }[activeLevel];
       footerLevelName.textContent = levelDetails.name;
@@ -2679,6 +3069,7 @@
     victoryScreen.hidden = true;
     victoryVisible = false;
     gameActive = false;
+    nearbyLevelThreeObstacle = null;
     saveProgress();
     lastTopbarStatus = '';
     updateHud(false);
@@ -2713,6 +3104,7 @@
     nearbyNode = null;
     nearbyBarrierSwitch = null;
     nearbySecretEntrance = null;
+    nearbyLevelThreeObstacle = null;
     nearbyLevelTwoExitGate = false;
     interactionMessage = levelTwoComplete
       ? 'Level 2 is complete. Explore the cave or enter the Hidden Geode.'
@@ -2743,6 +3135,7 @@
     nearbyNode = null;
     nearbyBarrierSwitch = null;
     nearbySecretEntrance = null;
+    nearbyLevelThreeObstacle = null;
     nearbyLevelTwoExitGate = false;
     interactionEffects = [];
     interactionMessage = getLevelTwoProgressMessage();
@@ -2782,6 +3175,7 @@
     nearbyNode = null;
     nearbyBarrierSwitch = null;
     nearbySecretEntrance = null;
+    nearbyLevelThreeObstacle = null;
     nearbyLevelTwoExitGate = false;
     interactionEffects = [];
     interactionMessage = getLevelThreeProgressMessage();
@@ -2801,7 +3195,7 @@
     lastMechanismHint = '';
     lastTopbarStatus = '';
     updateHud(false);
-    announcement.textContent = 'Level 3: Hidden Geode. Explore the branching tunnels, then press E near glowing symbols to uncover secret chambers.';
+    announcement.textContent = 'Level 3: Hidden Geode. Avoid moving crystals and energy beams, then follow glowing symbols to uncover secret chambers.';
     returnLevelOneButton.focus();
   }
 
@@ -2821,6 +3215,7 @@
     nearbyNode = null;
     nearbyBarrierSwitch = null;
     nearbySecretEntrance = null;
+    nearbyLevelThreeObstacle = null;
     nearbyLevelTwoExitGate = false;
     gameActive = true;
     homeScreen.hidden = true;
@@ -2852,6 +3247,7 @@
       nearbyNode = null;
       nearbyBarrierSwitch = null;
       nearbySecretEntrance = null;
+      nearbyLevelThreeObstacle = null;
       nearbyLevelTwoExitGate = false;
       interactionMessage = getLevelThreeProgressMessage();
       messageUntil = 0;
@@ -2896,6 +3292,7 @@
       nearbyNode = null;
       nearbyBarrierSwitch = null;
       nearbySecretEntrance = null;
+      nearbyLevelThreeObstacle = null;
       nearbyLevelTwoExitGate = false;
       interactionMessage = getLevelTwoProgressMessage();
       messageUntil = 0;
@@ -2941,6 +3338,7 @@
     nearbyNode = null;
     nearbyBarrierSwitch = null;
     nearbySecretEntrance = null;
+    nearbyLevelThreeObstacle = null;
     interactionMessage = 'Approach a marked node or a glowing crystal.';
     messageUntil = 0;
     lastPlayerStatus = '';
@@ -2986,6 +3384,8 @@
         drawPantographNodes(elapsed, levelTwoPantographNodes, activatedLevelTwoNodes);
         drawLevelTwoBarriers(elapsed);
         drawLevelTwoExitGate(elapsed);
+      } else if (activeLevel === 3) {
+        drawLevelThreeObstacles(elapsed);
       }
       drawInteractionEffects(elapsed);
       drawExplorer(elapsed);
@@ -3009,6 +3409,7 @@
     nearbyNode = null;
     nearbyBarrierSwitch = null;
     nearbySecretEntrance = null;
+    nearbyLevelThreeObstacle = null;
     nearbyLevelTwoExitGate = false;
     lastTopbarStatus = '';
     if (showArrival) {
