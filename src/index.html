@@ -64,16 +64,25 @@
           <p class="eyebrow"><span class="eyebrow-line"></span> THE CAVERN AWAKENS</p>
           <h2 id="arrival-title">A new world<br>takes <span>shape.</span></h2>
           <p class="welcome-copy">
-            The first chamber is yours to explore. Let the crystal light
-            guide you deeper into the unknown.
+            Explore the first chamber, then approach a glowing crystal and
+            press <kbd>E</kbd> to discover its resonance.
           </p>
-          <div class="arrival-note">
-            <span class="arrival-sparkle" aria-hidden="true">✧</span>
-            <span>CRYSTAL BEGINNING <span class="level-dash">/</span> CHAMBER 01</span>
+          <div class="control-guide" aria-label="Player controls">
+            <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> MOVE</span>
+            <span><kbd>E</kbd> INTERACT</span>
           </div>
-          <button class="text-button" id="return-button" type="button">
-            <span aria-hidden="true">←</span> RETURN TO TITLE
-          </button>
+          <div class="game-actions">
+            <button class="restart-button" id="restart-button" type="button">↻ RESTART EXPEDITION</button>
+            <button class="text-button" id="return-button" type="button">
+              <span aria-hidden="true">←</span> RETURN TO TITLE
+            </button>
+          </div>
+        </div>
+        <aside class="play-panel" aria-label="Explorer status">
+          <p class="panel-eyebrow">LEVEL 1 <span>/</span> CRYSTAL BEGINNING</p>
+          <p class="player-status" id="player-status">EXPLORER <span>·</span> IDLE</p>
+          <p class="crystal-count">CRYSTALS <span id="crystal-count">0 / 6</span></p>
+          <p class="interaction-message" id="interaction-message">Find a glowing crystal to begin.</p>
         </div>
         <p class="chapter-mark">CHAPTER <span>01</span><span class="chapter-divider"> / </span>THE FIRST LIGHT</p>
       </section>

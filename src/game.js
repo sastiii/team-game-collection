@@ -7,7 +7,11 @@
   const arrivalScreen = document.getElementById('arrival-screen');
   const startButton = document.getElementById('start-button');
   const returnButton = document.getElementById('return-button');
+  const restartButton = document.getElementById('restart-button');
   const statusLabel = document.getElementById('status-label');
+  const playerStatus = document.getElementById('player-status');
+  const crystalCount = document.getElementById('crystal-count');
+  const interactionMessageLabel = document.getElementById('interaction-message');
   const announcement = document.getElementById('screen-announcement');
   const scene = { width: 1440, height: 900, scale: 1, left: 0, top: 0 };
   const palette = {
@@ -16,8 +20,32 @@
     green: { main: '#84efc1', light: '#dcffeb', dark: '#328d70', shadow: '#5cffc0' },
     orange: { main: '#ffb36b', light: '#ffe2b8', dark: '#a65b3e', shadow: '#ff9954' },
   };
+  const crystalClusters = [
+    { id: 'blue-west', name: 'Azure', x: 144, y: 785, scale: 1.24, colors: palette.blue, seed: 1 },
+    { id: 'violet-west', name: 'Amethyst', x: 344, y: 782, scale: 0.63, colors: palette.purple, seed: 2 },
+    { id: 'violet-east', name: 'Violet', x: 1264, y: 789, scale: 1.18, colors: palette.purple, seed: 3 },
+    { id: 'green-east', name: 'Jade', x: 1072, y: 783, scale: 0.72, colors: palette.green, seed: 4 },
+    { id: 'amber-center', name: 'Amber', x: 868, y: 804, scale: 0.46, colors: palette.orange, seed: 5 },
+    { id: 'blue-center', name: 'Sapphire', x: 583, y: 791, scale: 0.39, colors: palette.blue, seed: 6 },
+  ];
+  const movementCodes = new Set([
+    'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown',
+    'KeyA', 'KeyD', 'KeyW', 'KeyS',
+  ]);
+  const player = { x: 720, y: 680, vx: 0, vy: 0, facing: 1 };
+  const pressedKeys = new Set();
+  const discoveredCrystals = new Set();
   let particles = [];
   let rocks = [];
+  let interactionEffects = [];
+  let nearbyCrystal = null;
+  let gameActive = false;
+  let interactionMessage = 'Find a glowing crystal to begin.';
+  let messageUntil = 0;
+  let lastPlayerStatus = '';
+  let lastInteractionMessage = '';
+  let lastCrystalCount = '';
+  let lastTopbarStatus = '';
   let lastFrame = 0;
   let elapsed = 0;
   let running = true;
@@ -60,6 +88,14 @@
     scene.scale = Math.max(bounds.width / scene.width, bounds.height / scene.height);
     scene.left = (bounds.width - scene.width * scene.scale) / 2;
     scene.top = (bounds.height - scene.height * scene.scale) / 2;
+    scene.visibleBounds = {
+      left: Math.max(34, -scene.left / scene.scale + 28),
+      right: Math.min(scene.width - 34, (bounds.width - scene.left) / scene.scale - 28),
+      top: Math.max(150, -scene.top / scene.scale + 105),
+      bottom: Math.min(scene.height - 70, (bounds.height - scene.top) / scene.scale - 45),
+    };
+    player.x = Math.min(scene.visibleBounds.right, Math.max(scene.visibleBounds.left, player.x));
+    player.y = Math.min(scene.visibleBounds.bottom, Math.max(scene.visibleBounds.top, player.y));
   }
 
   function polygon(points, fill, stroke, lineWidth) {
@@ -241,15 +277,7 @@
   }
 
   function drawCrystalClusters(time) {
-    const clusters = [
-      { x: 144, y: 785, scale: 1.24, colors: palette.blue, seed: 1 },
-      { x: 344, y: 782, scale: 0.63, colors: palette.purple, seed: 2 },
-      { x: 1264, y: 789, scale: 1.18, colors: palette.purple, seed: 3 },
-      { x: 1072, y: 783, scale: 0.72, colors: palette.green, seed: 4 },
-      { x: 868, y: 804, scale: 0.46, colors: palette.orange, seed: 5 },
-      { x: 583, y: 791, scale: 0.39, colors: palette.blue, seed: 6 },
-    ];
-    clusters.forEach((cluster) => {
+    crystalClusters.forEach((cluster) => {
       const s = cluster.scale;
       const positions = [
         [-34, 46, 74, -0.14],
@@ -332,6 +360,241 @@
     context.globalAlpha = 1;
   }
 
+  function updateGame(delta) {
+    const horizontal = Number(pressedKeys.has('ArrowRight') || pressedKeys.has('KeyD'))
+      - Number(pressedKeys.has('ArrowLeft') || pressedKeys.has('KeyA'));
+    const vertical = Number(pressedKeys.has('ArrowDown') || pressedKeys.has('KeyS'))
+      - Number(pressedKeys.has('ArrowUp') || pressedKeys.has('KeyW'));
+    const magnitude = Math.hypot(horizontal, vertical) || 1;
+    const speed = 245;
+    const targetX = (horizontal / magnitude) * speed;
+    const targetY = (vertical / magnitude) * speed;
+    const response = 1 - Math.exp(-delta * 14);
+
+    player.vx += (targetX - player.vx) * response;
+    player.vy += (targetY - player.vy) * response;
+    player.x += player.vx * delta;
+    player.y += player.vy * delta;
+
+    const bounds = scene.visibleBounds;
+    if (player.x < bounds.left || player.x > bounds.right) {
+      player.x = Math.min(bounds.right, Math.max(bounds.left, player.x));
+      player.vx = 0;
+    }
+    if (player.y < bounds.top || player.y > bounds.bottom) {
+      player.y = Math.min(bounds.bottom, Math.max(bounds.top, player.y));
+      player.vy = 0;
+    }
+    if (horizontal) player.facing = horizontal < 0 ? -1 : 1;
+
+    nearbyCrystal = null;
+    let nearestDistance = 146;
+    crystalClusters.forEach((cluster) => {
+      const distance = Math.hypot(player.x - cluster.x, player.y - (cluster.y - 14));
+      if (distance < nearestDistance) {
+        nearestDistance = distance;
+        nearbyCrystal = cluster;
+      }
+    });
+
+    if (nearbyCrystal && elapsed >= messageUntil) {
+      interactionMessage = `Press E to attune to the ${nearbyCrystal.name} crystal.`;
+    } else if (!nearbyCrystal && elapsed >= messageUntil) {
+      interactionMessage = 'Find a glowing crystal to begin.';
+    }
+
+    interactionEffects = interactionEffects.filter((effect) => elapsed - effect.start < 1.15);
+    updateHud(Math.hypot(player.vx, player.vy) > 24);
+  }
+
+  function updateHud(isMoving) {
+    const status = `EXPLORER · ${isMoving ? 'WALKING' : 'IDLE'}`;
+    const count = `${discoveredCrystals.size} / ${crystalClusters.length}`;
+    const topbarStatus = nearbyCrystal
+      ? 'CRYSTAL NEARBY'
+      : `CHAMBER 01 · CRYSTALS ${discoveredCrystals.size}/${crystalClusters.length}`;
+    if (status !== lastPlayerStatus) {
+      playerStatus.textContent = status;
+      lastPlayerStatus = status;
+    }
+    if (count !== lastCrystalCount) {
+      crystalCount.textContent = count;
+      lastCrystalCount = count;
+    }
+    if (interactionMessage !== lastInteractionMessage) {
+      interactionMessageLabel.textContent = interactionMessage;
+      lastInteractionMessage = interactionMessage;
+    }
+    if (topbarStatus !== lastTopbarStatus) {
+      statusLabel.textContent = topbarStatus;
+      lastTopbarStatus = topbarStatus;
+    }
+  }
+
+  function drawExplorer(time) {
+    if (!gameActive) return;
+    const moving = Math.hypot(player.vx, player.vy) > 24;
+    const stride = moving ? Math.sin(time * 13) * 5 : 0;
+    const bob = moving ? Math.abs(Math.sin(time * 13)) * 2.2 : Math.sin(time * 2.6) * 1.8;
+
+    context.beginPath();
+    context.ellipse(player.x, player.y - 1, 21, 7, 0, 0, Math.PI * 2);
+    context.fillStyle = 'rgba(2, 6, 11, 0.62)';
+    context.fill();
+
+    context.save();
+    context.translate(player.x, player.y - bob);
+    context.scale(player.facing, 1);
+
+    const lanternGlow = context.createRadialGradient(25, -48, 1, 25, -48, 49);
+    lanternGlow.addColorStop(0, 'rgba(255, 220, 133, 0.35)');
+    lanternGlow.addColorStop(1, 'rgba(255, 205, 115, 0)');
+    context.fillStyle = lanternGlow;
+    context.fillRect(-28, -101, 102, 102);
+
+    context.strokeStyle = '#30364b';
+    context.lineWidth = 8;
+    context.lineCap = 'round';
+    context.beginPath();
+    context.moveTo(-7, -27);
+    context.lineTo(-8 + stride, -10);
+    context.moveTo(7, -27);
+    context.lineTo(8 - stride, -10);
+    context.stroke();
+    context.strokeStyle = '#a8d7cb';
+    context.lineWidth = 5;
+    context.beginPath();
+    context.moveTo(-8 + stride, -10);
+    context.lineTo(-12 + stride, -5);
+    context.moveTo(8 - stride, -10);
+    context.lineTo(12 - stride, -5);
+    context.stroke();
+
+    polygon([[-15, -66], [-23, -38], [-13, -25], [2, -34], [17, -25], [23, -39], [13, -68]], '#34415a', '#8ed8ca', 1.4);
+    polygon([[-14, -64], [-18, -38], [-8, -31], [-3, -60]], '#4e5974');
+    polygon([[-6, -63], [14, -67], [17, -42], [6, -29], [-7, -36]], '#9a624f', '#edbd87', 1.2);
+    polygon([[-9, -61], [2, -49], [12, -62], [16, -43], [7, -34], [-8, -39]], '#b77758');
+
+    context.strokeStyle = '#c99a72';
+    context.lineWidth = 5;
+    context.beginPath();
+    context.moveTo(-12, -59);
+    context.lineTo(-19, -46 + stride * 0.35);
+    context.moveTo(13, -59);
+    context.lineTo(19, -48 - stride * 0.35);
+    context.stroke();
+
+    context.fillStyle = '#342d50';
+    context.beginPath();
+    context.ellipse(0, -80, 19, 21, 0, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = '#e7b989';
+    context.beginPath();
+    context.ellipse(4, -78, 11, 13, 0, 0, Math.PI * 2);
+    context.fill();
+    polygon([[-18, -83], [-15, -97], [-3, -105], [11, -101], [19, -86], [9, -91], [2, -86], [-4, -92]], '#50436c', '#b9a2d4', 1);
+    context.fillStyle = '#4d3442';
+    context.beginPath();
+    context.arc(9, -80, 1.5, 0, Math.PI * 2);
+    context.fill();
+
+    context.strokeStyle = '#e5c27b';
+    context.lineWidth = 2;
+    context.beginPath();
+    context.moveTo(20, -54);
+    context.lineTo(25, -48);
+    context.stroke();
+    context.fillStyle = '#e5c27b';
+    context.fillRect(20, -48, 11, 14);
+    context.fillStyle = '#fff2bf';
+    context.fillRect(22, -45, 7, 8);
+    context.strokeStyle = '#fff0bd';
+    context.lineWidth = 1;
+    context.strokeRect(20, -48, 11, 14);
+
+    context.restore();
+
+    if (nearbyCrystal) {
+      context.fillStyle = 'rgba(7, 13, 20, 0.88)';
+      context.fillRect(player.x - 83, player.y - 128, 166, 25);
+      context.strokeStyle = 'rgba(164, 243, 208, 0.6)';
+      context.lineWidth = 1;
+      context.strokeRect(player.x - 83, player.y - 128, 166, 25);
+      context.fillStyle = '#c6ffe7';
+      context.font = '10px Consolas, monospace';
+      context.textAlign = 'center';
+      context.fillText('E  ATTUNE TO CRYSTAL', player.x, player.y - 112);
+      context.textAlign = 'start';
+    }
+  }
+
+  function drawInteractionEffects(time) {
+    interactionEffects.forEach((effect) => {
+      const progress = (time - effect.start) / 1.15;
+      const alpha = 1 - progress;
+      context.save();
+      context.globalAlpha = alpha;
+      context.strokeStyle = effect.color;
+      context.shadowColor = effect.color;
+      context.shadowBlur = 16;
+      context.lineWidth = 2;
+      context.beginPath();
+      context.arc(effect.x, effect.y, 13 + progress * 58, 0, Math.PI * 2);
+      context.stroke();
+      for (let index = 0; index < 12; index += 1) {
+        const angle = (index / 12) * Math.PI * 2;
+        const distance = 20 + progress * 52;
+        const x = effect.x + Math.cos(angle) * distance;
+        const y = effect.y + Math.sin(angle) * distance;
+        context.beginPath();
+        context.moveTo(x, y - 3);
+        context.lineTo(x, y + 3);
+        context.moveTo(x - 3, y);
+        context.lineTo(x + 3, y);
+        context.stroke();
+      }
+      context.restore();
+    });
+  }
+
+  function interactWithCrystal() {
+    if (!gameActive || !nearbyCrystal) return;
+    const isNewDiscovery = !discoveredCrystals.has(nearbyCrystal.id);
+    discoveredCrystals.add(nearbyCrystal.id);
+    interactionEffects.push({
+      x: nearbyCrystal.x,
+      y: nearbyCrystal.y - 18,
+      start: elapsed,
+      color: nearbyCrystal.colors.light,
+    });
+    interactionMessage = isNewDiscovery
+      ? `${nearbyCrystal.name} crystal attuned. ${discoveredCrystals.size} of ${crystalClusters.length} discovered.`
+      : `The ${nearbyCrystal.name} crystal answers your touch.`;
+    messageUntil = elapsed + 3.5;
+    announcement.textContent = interactionMessage;
+    updateHud(Math.hypot(player.vx, player.vy) > 24);
+  }
+
+  function restartExpedition() {
+    player.x = Math.min(scene.visibleBounds.right, Math.max(scene.visibleBounds.left, 720));
+    player.y = Math.min(scene.visibleBounds.bottom, Math.max(scene.visibleBounds.top, 680));
+    player.vx = 0;
+    player.vy = 0;
+    player.facing = 1;
+    pressedKeys.clear();
+    discoveredCrystals.clear();
+    interactionEffects = [];
+    nearbyCrystal = null;
+    interactionMessage = 'Find a glowing crystal to begin.';
+    messageUntil = 0;
+    lastPlayerStatus = '';
+    lastInteractionMessage = '';
+    lastCrystalCount = '';
+    lastTopbarStatus = '';
+    updateHud(false);
+    announcement.textContent = 'Expedition restarted. Explore the cave and attune to its crystals.';
+  }
+
   function render(timestamp) {
     frameId = 0;
     if (!running) return;
@@ -347,24 +610,50 @@
       scene.top * pixelRatio,
     );
     drawBackground(elapsed);
+    if (gameActive) {
+      updateGame(delta);
+      drawInteractionEffects(elapsed);
+      drawExplorer(elapsed);
+    }
     frameId = requestAnimationFrame(render);
   }
 
   function setScreen(showArrival) {
     homeScreen.hidden = showArrival;
     arrivalScreen.hidden = !showArrival;
-    statusLabel.textContent = showArrival ? 'CHAMBER 01 · DISCOVERED' : 'EXPEDITION READY';
+    gameActive = showArrival;
+    pressedKeys.clear();
+    nearbyCrystal = null;
+    lastTopbarStatus = '';
+    if (showArrival) {
+      updateHud(false);
+    } else {
+      statusLabel.textContent = 'EXPEDITION READY';
+    }
     announcement.textContent = showArrival
-      ? 'The first crystal cavern is ready to explore.'
+      ? 'The first crystal cavern is ready to explore. Use the arrow keys or WASD to move, and E to attune to nearby crystals.'
       : 'Welcome to G1123: Geode Pantograph, Level 1: Crystal Beginning.';
     (showArrival ? returnButton : startButton).focus();
   }
 
   startButton.addEventListener('click', () => setScreen(true));
   returnButton.addEventListener('click', () => setScreen(false));
+  restartButton.addEventListener('click', restartExpedition);
   window.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !arrivalScreen.hidden) setScreen(false);
+    if (event.key === 'Escape' && gameActive) {
+      setScreen(false);
+      return;
+    }
+    if (!gameActive) return;
+    if (movementCodes.has(event.code)) {
+      event.preventDefault();
+      pressedKeys.add(event.code);
+    } else if (event.code === 'KeyE' && !event.repeat) {
+      interactWithCrystal();
+    }
   });
+  window.addEventListener('keyup', (event) => pressedKeys.delete(event.code));
+  window.addEventListener('blur', () => pressedKeys.clear());
   window.addEventListener('resize', resizeCanvas, { passive: true });
 
   document.addEventListener('visibilitychange', () => {
