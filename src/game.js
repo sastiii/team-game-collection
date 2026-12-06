@@ -9,7 +9,7 @@
   const victoryScreen = document.getElementById('victory-screen');
   const levelTwoVictoryScreen = document.getElementById('level-two-victory-screen');
   const levelTwoIntroScreen = document.getElementById('level-two-intro-screen');
-  const levelThreeUnlockScreen = document.getElementById('level-three-unlock-screen');
+  const levelThreeIntroScreen = document.getElementById('level-three-intro-screen');
   const startButton = document.getElementById('start-button');
   const returnButton = document.getElementById('return-button');
   const restartButton = document.getElementById('restart-button');
@@ -17,8 +17,10 @@
   const continueToLevelThreeButton = document.getElementById('continue-to-level-three-button');
   const returnFromLevelTwoVictoryButton = document.getElementById('return-from-level-two-victory-button');
   const returnFromLevelThreeButton = document.getElementById('return-from-level-three-button');
+  const startLevelThreeButton = document.getElementById('start-level-three-button');
   const exploreLevelOneButton = document.getElementById('explore-level-one-button');
   const startLevelTwoButton = document.getElementById('start-level-two-button');
+  const enterLevelThreeButton = document.getElementById('enter-level-three-button');
   const returnFromLevelTwoButton = document.getElementById('return-from-level-two-button');
   const enterLevelTwoButton = document.getElementById('enter-level-two-button');
   const returnLevelOneButton = document.getElementById('return-level-one-button');
@@ -39,6 +41,9 @@
   const barrierCountRow = document.getElementById('barrier-count-row');
   const barrierCount = document.getElementById('barrier-count');
   const barrierStatusList = document.getElementById('barrier-status-list');
+  const secretCountRow = document.getElementById('secret-count-row');
+  const secretCount = document.getElementById('secret-count');
+  const secretStatusList = document.getElementById('secret-status-list');
   const mechanismHint = document.getElementById('mechanism-hint');
   const levelTwoControlHint = document.getElementById('level-two-control-hint');
   const crystalCount = document.getElementById('crystal-count');
@@ -60,6 +65,12 @@
     gold: { main: '#ffc86b', light: '#fff0bd', dark: '#95602e', shadow: '#ffb84d' },
     viridian: { main: '#86edbb', light: '#e0ffec', dark: '#35785b', shadow: '#59d99d' },
   };
+  const levelThreePalette = {
+    pink: { main: '#ff8acb', light: '#ffe0f4', dark: '#914b81', shadow: '#ff63c1' },
+    cyan: { main: '#71e9f4', light: '#d9ffff', dark: '#267b8a', shadow: '#4bd8ed' },
+    violet: { main: '#bd91ff', light: '#f0dfff', dark: '#65438e', shadow: '#a775ff' },
+    gold: { main: '#ffd076', light: '#fff2c9', dark: '#91663a', shadow: '#ffc354' },
+  };
   const crystalClusters = [
     { id: 'blue-west', name: 'Azure', x: 144, y: 785, scale: 1.24, colors: palette.blue, seed: 1 },
     { id: 'violet-west', name: 'Amethyst', x: 344, y: 782, scale: 0.63, colors: palette.purple, seed: 2 },
@@ -75,6 +86,33 @@
     { id: 'golden-shore', name: 'Sunshard', x: 936, y: 792, scale: 1.06, colors: levelTwoPalette.gold, seed: 24 },
     { id: 'red-east', name: 'Emberglass', x: 1152, y: 786, scale: 0.78, colors: levelTwoPalette.red, seed: 25 },
     { id: 'cyan-east', name: 'Frostfire', x: 1320, y: 795, scale: 0.48, colors: levelTwoPalette.cyan, seed: 26 },
+  ];
+  const levelThreeCrystalClusters = [
+    { id: 'pink-veil', name: 'Roseveil', x: 164, y: 760, scale: 1.22, colors: levelThreePalette.pink, seed: 41 },
+    { id: 'cyan-ledge', name: 'Stillwater', x: 1264, y: 754, scale: 0.92, colors: levelThreePalette.cyan, seed: 42 },
+    { id: 'violet-spire', name: 'Nightglass', x: 472, y: 420, scale: 0.86, colors: levelThreePalette.violet, seed: 43 },
+    { id: 'golden-heart', name: 'Sunken Gold', x: 900, y: 776, scale: 0.7, colors: levelThreePalette.gold, seed: 44 },
+    { id: 'cyan-crown', name: 'Abyssal Crown', x: 1028, y: 408, scale: 1.02, colors: levelThreePalette.cyan, seed: 45 },
+  ];
+  const levelThreeSecretEntrances = [
+    { id: 'rose-hollow', name: 'Roseglass Hollow', x: 290, y: 590, colors: levelThreePalette.pink, chamberX: 150, chamberY: 430 },
+    { id: 'echo-vault', name: 'Echo Vault', x: 1150, y: 590, colors: levelThreePalette.cyan, chamberX: 1290, chamberY: 430 },
+    { id: 'golden-sanctum', name: 'Golden Sanctum', x: 720, y: 292, colors: levelThreePalette.gold, chamberX: 720, chamberY: 150 },
+  ];
+  const levelThreeHiddenCrystalClusters = [
+    { id: 'roseheart-shard', name: 'Roseheart', x: 150, y: 430, scale: 0.94, colors: levelThreePalette.pink, seed: 51, secretId: 'rose-hollow' },
+    { id: 'violet-whisper', name: 'Whisperglass', x: 335, y: 386, scale: 0.56, colors: levelThreePalette.violet, seed: 52, secretId: 'rose-hollow' },
+    { id: 'cyan-resonance', name: 'Resonance', x: 1290, y: 430, scale: 0.94, colors: levelThreePalette.cyan, seed: 53, secretId: 'echo-vault' },
+    { id: 'golden-echo', name: 'Echo Gold', x: 1105, y: 386, scale: 0.6, colors: levelThreePalette.gold, seed: 54, secretId: 'echo-vault' },
+    { id: 'deep-lumen', name: 'Deep Lumen', x: 720, y: 150, scale: 0.75, colors: levelThreePalette.violet, seed: 55, secretId: 'golden-sanctum' },
+    { id: 'hidden-sun', name: 'Hidden Sun', x: 620, y: 194, scale: 0.52, colors: levelThreePalette.gold, seed: 56, secretId: 'golden-sanctum' },
+  ];
+  const levelThreeGeodeFormations = [
+    { x: 92, y: 730, size: 214, colors: levelThreePalette.pink, seed: 61 },
+    { x: 1352, y: 714, size: 202, colors: levelThreePalette.cyan, seed: 62 },
+    { x: 382, y: 335, size: 154, colors: levelThreePalette.violet, seed: 63 },
+    { x: 1062, y: 330, size: 176, colors: levelThreePalette.gold, seed: 64 },
+    { x: 720, y: 132, size: 158, colors: levelThreePalette.cyan, seed: 65 },
   ];
   const pantographNodes = [
     { id: 'sapphire-node', name: 'Sapphire', x: 560, y: 780, radius: 110, colors: palette.blue },
@@ -132,6 +170,8 @@
   const pressedKeys = new Set();
   const discoveredCrystals = new Set();
   const levelTwoDiscoveredCrystals = new Set();
+  const levelThreeDiscoveredCrystals = new Set();
+  const discoveredLevelThreeSecrets = new Set();
   const activatedNodes = new Set();
   const activatedLevelTwoNodes = new Set();
   const openedLevelTwoBarriers = new Set();
@@ -139,6 +179,7 @@
   let nearbyCrystal = null;
   let nearbyNode = null;
   let nearbyBarrierSwitch = null;
+  let nearbySecretEntrance = null;
   let nearbyLevelTwoExitGate = false;
   let gameActive = false;
   let puzzleComplete = false;
@@ -148,6 +189,7 @@
   let levelThreeUnlocked = false;
   let activeLevel = 1;
   let savedLevelOnePosition = null;
+  let savedLevelTwoPosition = null;
   let victoryVisible = false;
   let audioContext = null;
   let interactionMessage = 'Approach a marked node or a glowing crystal.';
@@ -162,6 +204,7 @@
   let lastActiveLevel = 0;
   let lastNodeStatusText = '';
   let lastBarrierStatusText = '';
+  let lastSecretStatusText = '';
   let lastFrame = 0;
   let elapsed = 0;
   let lastObstacleSound = 0;
@@ -284,17 +327,49 @@
     0.31,
     ['#ff9b9f', '#72ecf7', '#d2a4ff', '#ffd17d'],
   );
+  const levelThreeEnvironment = createSceneDetails(
+    3127,
+    136,
+    92,
+    0.6,
+    0.34,
+    ['#ff9bcc', '#7feaf2', '#c4a0ff', '#ffd987'],
+  );
 
   function getActivePantographNodes() {
-    return activeLevel === 1 ? pantographNodes : levelTwoPantographNodes;
+    if (activeLevel === 1) return pantographNodes;
+    return activeLevel === 2 ? levelTwoPantographNodes : [];
   }
 
   function getActiveNodeSet() {
-    return activeLevel === 1 ? activatedNodes : activatedLevelTwoNodes;
+    if (activeLevel === 1) return activatedNodes;
+    return activeLevel === 2 ? activatedLevelTwoNodes : new Set();
   }
 
   function isActivePantographComplete() {
-    return activeLevel === 1 ? puzzleComplete : levelTwoPuzzleComplete;
+    if (activeLevel === 1) return puzzleComplete;
+    return activeLevel === 2 && levelTwoPuzzleComplete;
+  }
+
+  function getActiveCrystalClusters() {
+    if (activeLevel === 1) return crystalClusters;
+    if (activeLevel === 2) return levelTwoCrystalClusters;
+    return levelThreeCrystalClusters.concat(
+      levelThreeHiddenCrystalClusters.filter((cluster) => discoveredLevelThreeSecrets.has(cluster.secretId)),
+    );
+  }
+
+  function getActiveCrystalDiscoveries() {
+    if (activeLevel === 1) return discoveredCrystals;
+    if (activeLevel === 2) return levelTwoDiscoveredCrystals;
+    return levelThreeDiscoveredCrystals;
+  }
+
+  function getLevelThreeProgressMessage() {
+    const found = discoveredLevelThreeSecrets.size;
+    return found === levelThreeSecretEntrances.length
+      ? 'All three hidden chambers are revealed. Explore their crystals and ancient symbols.'
+      : 'Look for faint glowing symbols to uncover the hidden cave passages.';
   }
 
   function getLevelTwoProgressMessage() {
@@ -361,6 +436,11 @@
 
     const levelOneCrystalIds = new Set(crystalClusters.map((cluster) => cluster.id));
     const levelTwoCrystalIds = new Set(levelTwoCrystalClusters.map((cluster) => cluster.id));
+    const levelThreeCrystalIds = new Set([
+      ...levelThreeCrystalClusters,
+      ...levelThreeHiddenCrystalClusters,
+    ].map((cluster) => cluster.id));
+    const levelThreeSecretIds = new Set(levelThreeSecretEntrances.map((entrance) => entrance.id));
     if (Array.isArray(progress.levelOneDiscoveries)) {
       progress.levelOneDiscoveries.forEach((id) => {
         if (levelOneCrystalIds.has(id)) discoveredCrystals.add(id);
@@ -397,7 +477,17 @@
     levelTwoComplete = progress.levelTwoComplete === true
       && levelTwoPuzzleComplete
       && openedLevelTwoBarriers.size === levelTwoBarriers.length;
-    levelThreeUnlocked = levelTwoComplete && progress.levelThreeUnlocked === true;
+    levelThreeUnlocked = levelTwoComplete;
+    if (levelThreeUnlocked && Array.isArray(progress.levelThreeDiscoveries)) {
+      progress.levelThreeDiscoveries.forEach((id) => {
+        if (levelThreeCrystalIds.has(id)) levelThreeDiscoveredCrystals.add(id);
+      });
+    }
+    if (levelThreeUnlocked && Array.isArray(progress.levelThreeSecrets)) {
+      progress.levelThreeSecrets.forEach((id) => {
+        if (levelThreeSecretIds.has(id)) discoveredLevelThreeSecrets.add(id);
+      });
+    }
   }
 
   function saveProgress() {
@@ -408,6 +498,8 @@
       levelTwoUnlocked,
       levelTwoNodes: Array.from(activatedLevelTwoNodes),
       levelTwoDiscoveries: Array.from(levelTwoDiscoveredCrystals),
+      levelThreeDiscoveries: Array.from(levelThreeDiscoveredCrystals),
+      levelThreeSecrets: Array.from(discoveredLevelThreeSecrets),
       openedBarriers: Array.from(openedLevelTwoBarriers),
       levelTwoComplete,
       levelThreeUnlocked,
@@ -465,6 +557,8 @@
   function drawBackground(time) {
     if (activeLevel === 2) {
       drawLevelTwoBackground(time);
+    } else if (activeLevel === 3) {
+      drawLevelThreeBackground(time);
     } else {
       drawLevelOneBackground(time);
     }
@@ -712,6 +806,238 @@
     context.stroke();
     context.setLineDash([]);
     context.restore();
+  }
+
+  function drawLevelThreeBackground(time) {
+    const stone = context.createLinearGradient(0, 0, 0, scene.height);
+    stone.addColorStop(0, '#100d1c');
+    stone.addColorStop(0.38, '#171426');
+    stone.addColorStop(0.72, '#111422');
+    stone.addColorStop(1, '#080b14');
+    context.fillStyle = stone;
+    context.fillRect(0, 0, scene.width, scene.height);
+
+    const geodeGlow = context.createRadialGradient(720, 470, 24, 720, 470, 590);
+    geodeGlow.addColorStop(0, 'rgba(147, 84, 157, 0.19)');
+    geodeGlow.addColorStop(0.48, 'rgba(74, 86, 139, 0.1)');
+    geodeGlow.addColorStop(1, 'rgba(9, 10, 21, 0)');
+    context.fillStyle = geodeGlow;
+    context.fillRect(0, 0, scene.width, scene.height);
+
+    drawLevelThreeCaveWalls();
+    drawLevelThreeTunnelFloors(time);
+    drawLevelThreeSecretEntrances(time);
+    drawLevelThreeGeodes(time);
+    drawCrystalClusters(time, getActiveCrystalClusters());
+    drawLevelThreeSymbols(time);
+    drawAtmosphere(time, levelThreeEnvironment.particles);
+  }
+
+  function drawLevelThreeCaveWalls() {
+    polygon(
+      [[0, 0], [1440, 0], [1440, 100], [1375, 135], [1312, 112], [1246, 164],
+        [1178, 118], [1117, 172], [1041, 126], [976, 173], [903, 127], [831, 180],
+        [757, 130], [685, 177], [611, 123], [542, 176], [466, 126], [392, 171],
+        [312, 121], [239, 167], [161, 119], [88, 153], [34, 121], [0, 146]],
+      '#191525',
+    );
+    polygon(
+      [[0, 86], [123, 123], [198, 208], [161, 290], [226, 376], [172, 460],
+        [239, 548], [184, 636], [240, 727], [171, 826], [130, 900], [0, 900]],
+      '#1a1725',
+    );
+    polygon(
+      [[1440, 90], [1320, 131], [1253, 216], [1304, 302], [1238, 385], [1292, 470],
+        [1222, 556], [1284, 646], [1218, 736], [1291, 829], [1355, 900], [1440, 900]],
+      '#191624',
+    );
+    polygon(
+      [[0, 0], [1440, 0], [1440, 77], [1347, 91], [1266, 62], [1171, 100], [1078, 61],
+        [981, 103], [886, 66], [792, 106], [698, 68], [600, 105], [503, 65],
+        [412, 102], [317, 61], [222, 98], [131, 57], [56, 90], [0, 67]],
+      '#0b0c18',
+    );
+    polygon(
+      [[0, 752], [106, 724], [208, 758], [318, 721], [431, 755], [547, 724],
+        [660, 760], [776, 724], [891, 760], [1004, 726], [1115, 758], [1236, 720],
+        [1347, 751], [1440, 728], [1440, 900], [0, 900]],
+      '#10121e',
+    );
+
+    const ridges = [
+      [[0, 208], [128, 164], [212, 247], [155, 332], [68, 356], [0, 322]],
+      [[0, 477], [164, 403], [231, 478], [166, 566], [67, 603], [0, 562]],
+      [[1440, 208], [1310, 163], [1239, 249], [1290, 332], [1378, 362], [1440, 324]],
+      [[1440, 484], [1280, 405], [1215, 488], [1272, 572], [1372, 609], [1440, 567]],
+      [[389, 100], [450, 122], [480, 211], [451, 283], [421, 216]],
+      [[1048, 91], [1113, 119], [1145, 210], [1114, 280], [1080, 210]],
+    ];
+    ridges.forEach((ridge, index) => {
+      polygon(ridge, index % 2 ? '#211e2c' : '#24202f', 'rgba(201, 168, 210, 0.1)', 1);
+    });
+
+    levelThreeEnvironment.rocks.forEach((rock) => {
+      context.save();
+      context.translate(rock.x, rock.y);
+      context.rotate(rock.angle);
+      const shades = ['#24202f', '#1d202c', '#302634'];
+      polygon(
+        [[-rock.size, 0], [-rock.size * 0.42, -rock.size * 0.74], [rock.size * 0.68, -rock.size * 0.55], [rock.size, rock.size * 0.14], [0, rock.size * 0.75]],
+        shades[rock.shade],
+      );
+      context.restore();
+    });
+  }
+
+  function drawLevelThreeTunnelFloors(time) {
+    const paths = [
+      { start: [720, 900], control1: [720, 790], control2: [720, 746], end: [720, 632] },
+      { start: [720, 675], control1: [573, 652], control2: [455, 591], end: [290, 590] },
+      { start: [720, 675], control1: [867, 652], control2: [985, 591], end: [1150, 590] },
+      { start: [720, 632], control1: [720, 532], control2: [720, 408], end: [720, 292] },
+    ];
+    paths.forEach((path, index) => {
+      context.save();
+      context.lineCap = 'round';
+      context.beginPath();
+      context.moveTo(path.start[0], path.start[1]);
+      context.bezierCurveTo(
+        path.control1[0], path.control1[1],
+        path.control2[0], path.control2[1],
+        path.end[0], path.end[1],
+      );
+      context.strokeStyle = '#090c17';
+      context.lineWidth = index === 0 ? 116 : 98;
+      context.stroke();
+      context.strokeStyle = index % 2 ? 'rgba(39, 31, 51, 0.96)' : 'rgba(29, 34, 49, 0.96)';
+      context.lineWidth = index === 0 ? 78 : 66;
+      context.stroke();
+      context.shadowColor = '#9876b2';
+      context.shadowBlur = 12;
+      context.strokeStyle = 'rgba(177, 139, 204, 0.24)';
+      context.lineWidth = 2;
+      context.setLineDash([6, 18]);
+      context.lineDashOffset = -time * 9;
+      context.stroke();
+      context.restore();
+    });
+
+    levelThreeSecretEntrances.forEach((entrance) => {
+      if (!discoveredLevelThreeSecrets.has(entrance.id)) return;
+      context.save();
+      context.beginPath();
+      context.moveTo(entrance.x, entrance.y);
+      if (entrance.id === 'rose-hollow') {
+        context.bezierCurveTo(entrance.x - 30, entrance.y - 42, entrance.chamberX + 80, entrance.chamberY + 45, entrance.chamberX, entrance.chamberY);
+      } else if (entrance.id === 'echo-vault') {
+        context.bezierCurveTo(entrance.x + 30, entrance.y - 42, entrance.chamberX - 80, entrance.chamberY + 45, entrance.chamberX, entrance.chamberY);
+      } else {
+        context.bezierCurveTo(entrance.x + 54, entrance.y - 40, entrance.chamberX + 56, entrance.chamberY + 58, entrance.chamberX, entrance.chamberY);
+      }
+      context.lineCap = 'round';
+      context.shadowColor = entrance.colors.shadow;
+      context.shadowBlur = 22;
+      context.strokeStyle = 'rgba(170, 127, 207, 0.28)';
+      context.lineWidth = 18;
+      context.stroke();
+      context.shadowBlur = 12;
+      context.strokeStyle = entrance.colors.main;
+      context.globalAlpha = 0.62;
+      context.lineWidth = 2;
+      context.setLineDash([8, 14]);
+      context.lineDashOffset = -time * 32;
+      context.stroke();
+      context.restore();
+    });
+  }
+
+  function drawLevelThreeSecretEntrances(time) {
+    levelThreeSecretEntrances.forEach((entrance) => {
+      const found = discoveredLevelThreeSecrets.has(entrance.id);
+      const nearby = nearbySecretEntrance && nearbySecretEntrance.id === entrance.id;
+      const alpha = found || nearby ? 0.92 : 0.34;
+      const pulse = 0.75 + (Math.sin(time * 2.2 + entrance.x) + 1) * 0.12;
+      context.save();
+      context.translate(entrance.x, entrance.y);
+      context.globalAlpha = alpha;
+      context.shadowColor = entrance.colors.shadow;
+      context.shadowBlur = found || nearby ? 23 : 8;
+      context.strokeStyle = entrance.colors.main;
+      context.lineWidth = found ? 5 : 3;
+      context.beginPath();
+      context.moveTo(-44, 26);
+      context.lineTo(-44, -7);
+      context.bezierCurveTo(-44, -49, 44, -49, 44, -7);
+      context.lineTo(44, 26);
+      context.stroke();
+      context.globalAlpha = alpha * 0.55;
+      context.fillStyle = entrance.colors.shadow;
+      context.beginPath();
+      context.ellipse(0, 20, 42 * pulse, 8 * pulse, 0, 0, Math.PI * 2);
+      context.fill();
+      context.restore();
+    });
+  }
+
+  function drawLevelThreeGeodes(time) {
+    levelThreeGeodeFormations.forEach((formation, index) => {
+      const pulse = 1 + Math.sin(time * 1.15 + index) * 0.025;
+      const size = formation.size * pulse;
+      const shards = [
+        [-0.31, 0.24, 0.64, -0.15],
+        [0, 0, 1, -0.02],
+        [0.29, 0.19, 0.78, 0.13],
+        [-0.58, 0.38, 0.45, -0.24],
+        [0.55, 0.42, 0.5, 0.22],
+      ];
+      shards.forEach(([x, y, height, tilt], shardIndex) => {
+        drawCrystal(
+          formation.x + x * size,
+          formation.y + y * size,
+          size * height,
+          formation.colors,
+          tilt,
+          time,
+          formation.seed + shardIndex,
+        );
+      });
+    });
+  }
+
+  function drawLevelThreeSymbols(time) {
+    levelThreeSecretEntrances.forEach((entrance, index) => {
+      const active = discoveredLevelThreeSecrets.has(entrance.id)
+        || (nearbySecretEntrance && nearbySecretEntrance.id === entrance.id);
+      const pulse = 0.68 + (Math.sin(time * 2.6 + index * 1.7) + 1) * 0.13;
+      context.save();
+      context.translate(entrance.x, entrance.y - 62);
+      context.globalAlpha = active ? pulse : pulse * 0.42;
+      context.strokeStyle = entrance.colors.light;
+      context.shadowColor = entrance.colors.shadow;
+      context.shadowBlur = active ? 16 : 6;
+      context.lineWidth = 1.6;
+      context.beginPath();
+      context.moveTo(0, -13);
+      context.lineTo(11, 0);
+      context.lineTo(0, 13);
+      context.lineTo(-11, 0);
+      context.closePath();
+      context.moveTo(0, -25);
+      context.lineTo(0, 25);
+      context.moveTo(-19, 0);
+      context.lineTo(19, 0);
+      context.moveTo(-8, -8);
+      context.lineTo(8, 8);
+      context.moveTo(8, -8);
+      context.lineTo(-8, 8);
+      context.stroke();
+      context.beginPath();
+      context.arc(0, 0, 30 + Math.sin(time * 1.9 + index) * 2, 0, Math.PI * 2);
+      context.strokeStyle = entrance.colors.main;
+      context.globalAlpha *= 0.42;
+      context.stroke();
+      context.restore();
+    });
   }
 
   function drawWallDetails() {
@@ -1620,10 +1946,11 @@
     if (horizontal) player.facing = horizontal < 0 ? -1 : 1;
 
     nearbyCrystal = null;
+    nearbySecretEntrance = null;
     nearbyLevelTwoExitGate = activeLevel === 2
       && Math.hypot(player.x - levelTwoExitGate.x, player.y - levelTwoExitGate.y) <= levelTwoExitGate.interactionRadius;
     let nearestDistance = 146;
-    const activeCrystalClusters = activeLevel === 1 ? crystalClusters : levelTwoCrystalClusters;
+    const activeCrystalClusters = getActiveCrystalClusters();
     activeCrystalClusters.forEach((cluster) => {
       const distance = Math.hypot(player.x - cluster.x, player.y - (cluster.y - 14));
       if (distance < nearestDistance) {
@@ -1654,6 +1981,16 @@
         }
       });
     }
+    if (activeLevel === 3) {
+      let nearestEntranceDistance = 82;
+      levelThreeSecretEntrances.forEach((entrance) => {
+        const distance = Math.hypot(player.x - entrance.x, player.y - entrance.y);
+        if (distance <= nearestEntranceDistance) {
+          nearestEntranceDistance = distance;
+          nearbySecretEntrance = entrance;
+        }
+      });
+    }
     if (
       activeLevel === 2
       && audioContext
@@ -1672,6 +2009,10 @@
       interactionMessage = getBarrierSwitchMessage(nearbyBarrierSwitch);
     } else if (elapsed >= messageUntil && nearbyLevelTwoExitGate) {
       interactionMessage = getLevelTwoExitMessage();
+    } else if (elapsed >= messageUntil && nearbySecretEntrance) {
+      interactionMessage = discoveredLevelThreeSecrets.has(nearbySecretEntrance.id)
+        ? `${nearbySecretEntrance.name} is open. Explore the hidden chamber.`
+        : `Press E - Discover the ${nearbySecretEntrance.name} entrance.`;
     } else if (elapsed >= messageUntil && nearbyNode) {
       const activeNodesSet = getActiveNodeSet();
       interactionMessage = activeNodesSet.has(nearbyNode.id)
@@ -1683,10 +2024,12 @@
         : `Press E - Activate Crystal: ${nearbyNode.name}.`;
     } else if (elapsed >= messageUntil && nearbyCrystal) {
       interactionMessage = `Press E to attune to the ${nearbyCrystal.name} crystal.`;
-    } else if (!nearbyBarrierSwitch && !nearbyLevelTwoExitGate && !nearbyNode && !nearbyCrystal && elapsed >= messageUntil) {
+    } else if (!nearbyBarrierSwitch && !nearbyLevelTwoExitGate && !nearbySecretEntrance && !nearbyNode && !nearbyCrystal && elapsed >= messageUntil) {
       interactionMessage = activeLevel === 1
         ? 'Approach a marked node or a glowing crystal.'
-        : getLevelTwoProgressMessage();
+        : activeLevel === 2
+          ? getLevelTwoProgressMessage()
+          : getLevelThreeProgressMessage();
     }
 
     interactionEffects = interactionEffects.filter((effect) => elapsed - effect.start < 1.15);
@@ -1695,68 +2038,90 @@
 
   function updateHud(isMoving) {
     const levelChanged = activeLevel !== lastActiveLevel;
-    const activeCrystalClusters = activeLevel === 1 ? crystalClusters : levelTwoCrystalClusters;
-    const activeDiscoveries = activeLevel === 1 ? discoveredCrystals : levelTwoDiscoveredCrystals;
+    const activeCrystalClusters = getActiveCrystalClusters();
+    const activeDiscoveries = getActiveCrystalDiscoveries();
     const activeNodes = getActivePantographNodes();
     const activeNodesSet = getActiveNodeSet();
     const nodeOrder = activeNodes.map((node) => node.name).join(' → ');
     const nodes = `${activeNodesSet.size} / ${activeNodes.length}`;
     const nodesComplete = isActivePantographComplete();
     const openedBarrierCount = openedLevelTwoBarriers.size;
-    const status = activeLevel === 2
-      ? levelTwoComplete
-        ? 'EXPLORER · LEVEL 2 COMPLETE'
-        : `EXPLORER · LEVEL 2 · ${isMoving ? 'WALKING' : 'IDLE'}`
-      : puzzleComplete
-        ? 'EXPLORER · LEVEL 1 COMPLETE'
-        : `EXPLORER · ${isMoving ? 'WALKING' : 'IDLE'}`;
-    const count = `${activeDiscoveries.size} / ${activeCrystalClusters.length}`;
-    const mechanism = activeLevel === 2 && levelTwoComplete
+    const foundSecretCount = discoveredLevelThreeSecrets.size;
+    const crystalTotal = activeLevel === 3
+      ? levelThreeCrystalClusters.length + levelThreeHiddenCrystalClusters.length
+      : activeCrystalClusters.length;
+    const status = activeLevel === 3
+      ? `EXPLORER · LEVEL 3 · ${isMoving ? 'WALKING' : 'IDLE'}`
+      : activeLevel === 2
+        ? levelTwoComplete
+          ? 'EXPLORER · LEVEL 2 COMPLETE'
+          : `EXPLORER · LEVEL 2 · ${isMoving ? 'WALKING' : 'IDLE'}`
+        : puzzleComplete
+          ? 'EXPLORER · LEVEL 1 COMPLETE'
+          : `EXPLORER · ${isMoving ? 'WALKING' : 'IDLE'}`;
+    const count = `${activeDiscoveries.size} / ${crystalTotal}`;
+    const mechanism = activeLevel === 3
+      ? `HIDDEN CHAMBERS · ${foundSecretCount} / ${levelThreeSecretEntrances.length} FOUND`
+      : activeLevel === 2 && levelTwoComplete
         ? 'LEVEL 2 · COMPLETE'
         : nodesComplete
-        ? activeLevel === 2 && openedBarrierCount === levelTwoBarriers.length
-          ? 'FINAL GATE · READY'
-          : 'PANTOGRAPH · CONNECTED'
-        : activeNodesSet.size
-          ? 'PANTOGRAPH · RESONATING'
-          : 'PANTOGRAPH · DORMANT';
-    const hint = activeLevel === 2
-      ? levelTwoComplete
-        ? 'Level 3 is unlocked. Continue to view the next expedition status.'
+          ? activeLevel === 2 && openedBarrierCount === levelTwoBarriers.length
+            ? 'FINAL GATE · READY'
+            : 'PANTOGRAPH · CONNECTED'
+          : activeNodesSet.size
+            ? 'PANTOGRAPH · RESONATING'
+            : 'PANTOGRAPH · DORMANT';
+    const hint = activeLevel === 3
+      ? getLevelThreeProgressMessage()
+      : activeLevel === 2
+        ? levelTwoComplete
+          ? 'Level 3 is unlocked. Continue to the Hidden Geode introduction.'
+          : nodesComplete
+            ? openedBarrierCount === levelTwoBarriers.length
+              ? 'Reach the final gate and press E to complete Level 2.'
+              : 'Open all four powered color switches to reach the final gate.'
+            : `Activation order: ${nodeOrder}.`
         : nodesComplete
-          ? openedBarrierCount === levelTwoBarriers.length
-            ? 'Reach the final gate and press E to complete Level 2.'
-            : 'Open all four powered color switches to reach the final gate.'
-          : `Activation order: ${nodeOrder}.`
-      : nodesComplete
-        ? 'All three nodes are connected. The exit gate is open.'
-        : `Sequence: ${nodeOrder}.`;
-    let topbarStatus = `NODES ${activeNodesSet.size}/${activeNodes.length} · CRYSTALS ${activeDiscoveries.size}/${activeCrystalClusters.length}`;
+          ? 'All three nodes are connected. The exit gate is open.'
+          : `Sequence: ${nodeOrder}.`;
+    let topbarStatus = activeLevel === 3
+      ? `HIDDEN AREAS ${foundSecretCount}/${levelThreeSecretEntrances.length}`
+      : `NODES ${activeNodesSet.size}/${activeNodes.length} · CRYSTALS ${activeDiscoveries.size}/${crystalTotal}`;
     if (activeLevel === 2 && levelTwoComplete) {
       topbarStatus = 'LEVEL 3 UNLOCKED';
     } else if (activeLevel === 1 && levelThreeUnlocked) {
       topbarStatus = 'LEVEL 3 UNLOCKED';
     } else if (activeLevel === 2 && nodesComplete && openedBarrierCount === levelTwoBarriers.length) {
       topbarStatus = 'FINAL GATE READY';
-    } else if (nodesComplete) {
+    } else if (activeLevel !== 3 && nodesComplete) {
       topbarStatus = 'PANTOGRAPH ONLINE';
     } else if (nearbyBarrierSwitch) {
       topbarStatus = 'BARRIER SWITCH NEARBY';
     } else if (nearbyLevelTwoExitGate) {
       topbarStatus = 'FINAL GATE NEARBY';
+    } else if (nearbySecretEntrance) {
+      topbarStatus = 'SECRET ENTRANCE NEARBY';
     } else if (nearbyNode) {
       topbarStatus = 'NODE NEARBY';
     } else if (nearbyCrystal) {
       topbarStatus = 'CRYSTAL NEARBY';
     }
-    nodeCountRow.hidden = false;
+    nodeCountRow.hidden = activeLevel === 3;
     nodeStatusList.hidden = activeLevel !== 2;
     barrierCountRow.hidden = activeLevel !== 2;
     barrierStatusList.hidden = activeLevel !== 2;
+    secretCountRow.hidden = activeLevel !== 3;
+    secretStatusList.hidden = activeLevel !== 3;
+    secretCount.textContent = `${foundSecretCount} / ${levelThreeSecretEntrances.length}`;
     barrierCount.textContent = `${openedBarrierCount} / ${levelTwoBarriers.length}`;
-    levelTwoControlHint.hidden = activeLevel !== 2;
+    levelTwoControlHint.hidden = activeLevel === 1;
+    levelTwoControlHint.textContent = activeLevel === 3
+      ? 'WASD / ARROWS MOVE · E EXPLORE'
+      : 'WASD / ARROWS MOVE · E INTERACT';
     enterLevelTwoButton.hidden = activeLevel !== 1 || !levelTwoUnlocked;
-    returnLevelOneButton.hidden = activeLevel !== 2;
+    enterLevelThreeButton.hidden = activeLevel !== 2 || !levelThreeUnlocked;
+    returnLevelOneButton.hidden = activeLevel === 1;
+    returnLevelOneButton.textContent = activeLevel === 3 ? 'RETURN TO LEVEL 2' : 'RETURN TO LEVEL 1';
     const nodeStatusText = activeLevel === 2
       ? activeNodes.map((node) => `${node.id}:${activeNodesSet.has(node.id) ? '1' : '0'}`).join('|')
       : '';
@@ -1795,28 +2160,63 @@
         : []));
       lastBarrierStatusText = barrierStatusText;
     }
+    const secretStatusText = activeLevel === 3
+      ? levelThreeSecretEntrances.map((entrance) => `${entrance.id}:${discoveredLevelThreeSecrets.has(entrance.id) ? '1' : '0'}`).join('|')
+      : '';
+    if (levelChanged || secretStatusText !== lastSecretStatusText) {
+      secretStatusList.replaceChildren(...(activeLevel === 3
+        ? levelThreeSecretEntrances.map((entrance) => {
+          const found = discoveredLevelThreeSecrets.has(entrance.id);
+          const item = document.createElement('span');
+          item.className = `secret-status-item${found ? ' is-found' : ''}`;
+          item.style.setProperty('--secret-color', entrance.colors.main);
+          item.textContent = `${entrance.name} · ${found ? 'FOUND' : 'HIDDEN'}`;
+          return item;
+        })
+        : []));
+      lastSecretStatusText = secretStatusText;
+    }
     if (levelChanged) {
-      footerLevelName.textContent = activeLevel === 2 ? 'CRYSTAL CHALLENGE' : 'CRYSTAL BEGINNING';
-      arrivalEyebrow.lastChild.textContent = activeLevel === 2
-        ? ' THE CRYSTAL CHALLENGE'
-        : ' THE CAVERN AWAKENS';
-      arrivalTitleLead.textContent = activeLevel === 2 ? 'Crystal' : 'A new world';
-      arrivalTitlePrefix.textContent = activeLevel === 2 ? 'cave ' : 'takes ';
-      arrivalTitleTail.textContent = activeLevel === 2 ? 'awakens.' : 'shape.';
-      arrivalCopy.textContent = activeLevel === 2
-        ? 'Activate all five nodes in order, open the four matching color barriers, avoid the cave crystals, then reach the final gate and press E.'
-        : 'Activate the nodes in order: Sapphire, Amethyst, then Jade. Approach each crystal and press E.';
-      panelLevelNumber.textContent = activeLevel === 2 ? 'LEVEL 2' : 'LEVEL 1';
-      panelLevelName.textContent = activeLevel === 2 ? 'CRYSTAL CHALLENGE' : 'CRYSTAL BEGINNING';
-      chapterNumber.textContent = activeLevel === 2 ? '02' : '01';
-      chapterName.textContent = activeLevel === 2 ? 'THE CRYSTAL CHALLENGE' : 'THE FIRST LIGHT';
-      restartButton.textContent = activeLevel === 2 ? '↻ RESTART LEVEL 2' : '↻ RESTART EXPEDITION';
-      canvas.setAttribute(
-        'aria-label',
-        activeLevel === 2
-          ? 'An animated cavern with crystal obstacles, a five-node pantograph, colored energy barriers, and a final exit gate'
-          : 'An animated underground crystal cavern with a pantograph mechanism',
-      );
+      const levelDetails = {
+        1: {
+          name: 'CRYSTAL BEGINNING',
+          eyebrow: ' THE CAVERN AWAKENS',
+          title: ['A new world', 'takes ', 'shape.'],
+          copy: 'Activate the nodes in order: Sapphire, Amethyst, then Jade. Approach each crystal and press E.',
+          chapter: 'THE FIRST LIGHT',
+          aria: 'An animated underground crystal cavern with a pantograph mechanism',
+        },
+        2: {
+          name: 'CRYSTAL CHALLENGE',
+          eyebrow: ' THE CRYSTAL CHALLENGE',
+          title: ['Crystal', 'cave ', 'awakens.'],
+          copy: 'Activate all five nodes in order, open the four matching color barriers, avoid the cave crystals, then reach the final gate and press E.',
+          chapter: 'THE CRYSTAL CHALLENGE',
+          aria: 'An animated cavern with crystal obstacles, a five-node pantograph, colored energy barriers, and a final exit gate',
+        },
+        3: {
+          name: 'HIDDEN GEODE',
+          eyebrow: ' THE HIDDEN GEODE',
+          title: ['Hidden', 'geode ', 'awaits.'],
+          copy: 'Explore the winding tunnels. Find glowing symbols and press E at each secret entrance to reveal hidden chambers.',
+          chapter: 'THE HIDDEN GEODE',
+          aria: 'A mysterious branching cave with huge glowing geodes, secret entrances, and hidden crystal chambers',
+        },
+      }[activeLevel];
+      footerLevelName.textContent = levelDetails.name;
+      arrivalEyebrow.lastChild.textContent = levelDetails.eyebrow;
+      arrivalTitleLead.textContent = levelDetails.title[0];
+      arrivalTitlePrefix.textContent = levelDetails.title[1];
+      arrivalTitleTail.textContent = levelDetails.title[2];
+      arrivalCopy.textContent = levelDetails.copy;
+      panelLevelNumber.textContent = `LEVEL ${activeLevel}`;
+      panelLevelName.textContent = levelDetails.name;
+      chapterNumber.textContent = String(activeLevel).padStart(2, '0');
+      chapterName.textContent = levelDetails.chapter;
+      restartButton.textContent = activeLevel === 1
+        ? '↻ RESTART EXPEDITION'
+        : `↻ RESTART LEVEL ${activeLevel}`;
+      canvas.setAttribute('aria-label', levelDetails.aria);
       lastActiveLevel = activeLevel;
     }
     if (status !== lastPlayerStatus) {
@@ -1932,7 +2332,7 @@
 
     context.restore();
 
-    if (nearbyBarrierSwitch || nearbyLevelTwoExitGate || nearbyNode || nearbyCrystal) {
+    if (nearbyBarrierSwitch || nearbyLevelTwoExitGate || nearbySecretEntrance || nearbyNode || nearbyCrystal) {
       const prompt = nearbyBarrierSwitch
         ? isLevelTwoBarrierPowered(nearbyBarrierSwitch)
           ? openedLevelTwoBarriers.has(nearbyBarrierSwitch.id)
@@ -1945,15 +2345,21 @@
             : levelTwoPuzzleComplete && openedLevelTwoBarriers.size === levelTwoBarriers.length
               ? 'E - OPEN FINAL GATE'
               : 'OPEN ALL PATHS FIRST'
-          : nearbyNode
-            ? getActiveNodeSet().has(nearbyNode.id)
-              ? 'NODE ACTIVE'
-              : activeLevel === 2 ? 'E - ACTIVATE CRYSTAL' : 'E  ACTIVATE NODE'
-            : 'E  ATTUNE TO CRYSTAL';
+          : nearbySecretEntrance
+            ? discoveredLevelThreeSecrets.has(nearbySecretEntrance.id)
+              ? 'PASSAGE OPEN'
+              : `E - REVEAL ${nearbySecretEntrance.name.toUpperCase()}`
+            : nearbyNode
+              ? getActiveNodeSet().has(nearbyNode.id)
+                ? 'NODE ACTIVE'
+                : activeLevel === 2 ? 'E - ACTIVATE CRYSTAL' : 'E  ACTIVATE NODE'
+              : 'E  ATTUNE TO CRYSTAL';
       const promptWidth = Math.max(166, prompt.length * 6.2 + 20);
       context.fillStyle = 'rgba(7, 13, 20, 0.88)';
       context.fillRect(player.x - promptWidth / 2, player.y - 128, promptWidth, 25);
-      context.strokeStyle = 'rgba(164, 243, 208, 0.6)';
+      context.strokeStyle = nearbySecretEntrance
+        ? nearbySecretEntrance.colors.main
+        : 'rgba(164, 243, 208, 0.6)';
       context.lineWidth = 1;
       context.strokeRect(player.x - promptWidth / 2, player.y - 128, promptWidth, 25);
       context.fillStyle = '#c6ffe7';
@@ -2104,6 +2510,27 @@
     continueToLevelThreeButton.focus();
   }
 
+  function interactWithLevelThreeSecretEntrance(entrance) {
+    const alreadyFound = discoveredLevelThreeSecrets.has(entrance.id);
+    if (!alreadyFound) {
+      discoveredLevelThreeSecrets.add(entrance.id);
+      interactionEffects.push({
+        x: entrance.x,
+        y: entrance.y - 20,
+        start: elapsed,
+        color: entrance.colors.light,
+      });
+      interactionMessage = `Hidden chamber discovered: ${entrance.name}. Its geodes are revealed.`;
+      playActivationSound();
+      saveProgress();
+    } else {
+      interactionMessage = `${entrance.name} is already open. Explore the hidden geode chamber.`;
+    }
+    messageUntil = elapsed + 4;
+    announcement.textContent = interactionMessage;
+    updateHud(Math.hypot(player.vx, player.vy) > 24);
+  }
+
   function interactWithCrystal() {
     if (!gameActive) return;
     if (activeLevel === 2 && nearbyBarrierSwitch) {
@@ -2112,6 +2539,10 @@
     }
     if (activeLevel === 2 && nearbyLevelTwoExitGate) {
       interactWithLevelTwoExitGate();
+      return;
+    }
+    if (activeLevel === 3 && nearbySecretEntrance) {
+      interactWithLevelThreeSecretEntrance(nearbySecretEntrance);
       return;
     }
     if (nearbyNode) {
@@ -2172,8 +2603,11 @@
       return;
     }
     if (!nearbyCrystal) return;
-    const activeDiscoveries = activeLevel === 1 ? discoveredCrystals : levelTwoDiscoveredCrystals;
-    const activeCrystalClusters = activeLevel === 1 ? crystalClusters : levelTwoCrystalClusters;
+    const activeDiscoveries = getActiveCrystalDiscoveries();
+    const activeCrystalClusters = getActiveCrystalClusters();
+    const crystalTotal = activeLevel === 3
+      ? levelThreeCrystalClusters.length + levelThreeHiddenCrystalClusters.length
+      : activeCrystalClusters.length;
     const isNewDiscovery = !activeDiscoveries.has(nearbyCrystal.id);
     activeDiscoveries.add(nearbyCrystal.id);
     interactionEffects.push({
@@ -2183,7 +2617,7 @@
       color: nearbyCrystal.colors.light,
     });
     interactionMessage = isNewDiscovery
-      ? `${nearbyCrystal.name} crystal attuned. ${activeDiscoveries.size} of ${activeCrystalClusters.length} discovered.`
+      ? `${nearbyCrystal.name} crystal attuned. ${activeDiscoveries.size} of ${crystalTotal} discovered.`
       : `The ${nearbyCrystal.name} crystal answers your touch.`;
     messageUntil = elapsed + 3.5;
     announcement.textContent = interactionMessage;
@@ -2209,6 +2643,7 @@
     if (!levelTwoUnlocked || !puzzleComplete) return;
     savedLevelOnePosition = { x: player.x, y: player.y, facing: player.facing };
     activeLevel = 2;
+    gameShell.classList.remove('level-three-active');
     gameActive = false;
     victoryVisible = false;
     pressedKeys.clear();
@@ -2216,7 +2651,7 @@
     arrivalScreen.hidden = true;
     victoryScreen.hidden = true;
     levelTwoVictoryScreen.hidden = true;
-    levelThreeUnlockScreen.hidden = true;
+    levelThreeIntroScreen.hidden = true;
     levelTwoIntroScreen.hidden = false;
     lastTopbarStatus = '';
     updateHud(false);
@@ -2226,21 +2661,44 @@
   }
 
   function continueToLevelThree() {
-    if (!levelThreeUnlocked) return;
+    openLevelThreeIntro();
+  }
+
+  function openLevelThreeIntro() {
+    if (!levelThreeUnlocked || !levelTwoComplete) return;
+    if (activeLevel === 2) {
+      savedLevelTwoPosition = { x: player.x, y: player.y, facing: player.facing };
+    }
+    activeLevel = 3;
+    gameShell.classList.remove('level-two-active', 'level-three-active');
     levelTwoVictoryScreen.hidden = true;
-    levelThreeUnlockScreen.hidden = false;
+    levelTwoIntroScreen.hidden = true;
+    levelThreeIntroScreen.hidden = false;
+    arrivalScreen.hidden = true;
+    homeScreen.hidden = true;
+    victoryScreen.hidden = true;
     victoryVisible = false;
     gameActive = false;
     saveProgress();
-    announcement.textContent = 'Level 3 is unlocked. Its cave environment is not part of this phase.';
-    returnFromLevelThreeButton.focus();
+    lastTopbarStatus = '';
+    updateHud(false);
+    statusLabel.textContent = 'LEVEL 3 UNLOCKED';
+    lastTopbarStatus = 'LEVEL 3 UNLOCKED';
+    announcement.textContent = 'Level 3: Hidden Geode is unlocked. Begin your expedition to explore its secret chambers.';
+    startLevelThreeButton.focus();
   }
 
   function returnToLevelTwo() {
     if (!levelTwoUnlocked) return;
     activeLevel = 2;
+    gameShell.classList.remove('level-three-active', 'level-three-entering');
     gameShell.classList.add('level-two-active');
-    levelThreeUnlockScreen.hidden = true;
+    if (savedLevelTwoPosition) {
+      player.x = savedLevelTwoPosition.x;
+      player.y = savedLevelTwoPosition.y;
+      player.facing = savedLevelTwoPosition.facing;
+    }
+    levelThreeIntroScreen.hidden = true;
     levelTwoVictoryScreen.hidden = true;
     levelTwoIntroScreen.hidden = true;
     victoryScreen.hidden = true;
@@ -2254,9 +2712,10 @@
     nearbyCrystal = null;
     nearbyNode = null;
     nearbyBarrierSwitch = null;
+    nearbySecretEntrance = null;
     nearbyLevelTwoExitGate = false;
     interactionMessage = levelTwoComplete
-      ? 'Level 2 is complete. Explore the cave or continue to the Level 3 unlock status.'
+      ? 'Level 2 is complete. Explore the cave or enter the Hidden Geode.'
       : getLevelTwoProgressMessage();
     messageUntil = elapsed + 4;
     lastPlayerStatus = '';
@@ -2271,6 +2730,7 @@
   function startLevelTwo() {
     if (!levelTwoUnlocked || !puzzleComplete) return;
     activeLevel = 2;
+    gameShell.classList.remove('level-three-active');
     gameShell.classList.add('level-two-entering');
     gameShell.classList.add('level-two-active');
     player.x = 720;
@@ -2282,6 +2742,7 @@
     nearbyCrystal = null;
     nearbyNode = null;
     nearbyBarrierSwitch = null;
+    nearbySecretEntrance = null;
     nearbyLevelTwoExitGate = false;
     interactionEffects = [];
     interactionMessage = getLevelTwoProgressMessage();
@@ -2291,7 +2752,7 @@
     arrivalScreen.hidden = false;
     victoryScreen.hidden = true;
     levelTwoVictoryScreen.hidden = true;
-    levelThreeUnlockScreen.hidden = true;
+    levelThreeIntroScreen.hidden = true;
     levelTwoIntroScreen.hidden = true;
     lastPlayerStatus = '';
     lastInteractionMessage = '';
@@ -2305,10 +2766,49 @@
     returnLevelOneButton.focus();
   }
 
+  function startLevelThree() {
+    if (!levelThreeUnlocked || !levelTwoComplete) return;
+    activeLevel = 3;
+    gameShell.classList.remove('level-two-active');
+    gameShell.classList.remove('level-three-entering');
+    gameShell.classList.add('level-three-entering', 'level-three-active');
+    player.x = 720;
+    player.y = 730;
+    player.vx = 0;
+    player.vy = 0;
+    player.facing = 1;
+    pressedKeys.clear();
+    nearbyCrystal = null;
+    nearbyNode = null;
+    nearbyBarrierSwitch = null;
+    nearbySecretEntrance = null;
+    nearbyLevelTwoExitGate = false;
+    interactionEffects = [];
+    interactionMessage = getLevelThreeProgressMessage();
+    messageUntil = 0;
+    gameActive = true;
+    homeScreen.hidden = true;
+    arrivalScreen.hidden = false;
+    victoryScreen.hidden = true;
+    levelTwoVictoryScreen.hidden = true;
+    levelTwoIntroScreen.hidden = true;
+    levelThreeIntroScreen.hidden = true;
+    lastPlayerStatus = '';
+    lastInteractionMessage = '';
+    lastCrystalCount = '';
+    lastNodeCount = '';
+    lastMechanismStatus = '';
+    lastMechanismHint = '';
+    lastTopbarStatus = '';
+    updateHud(false);
+    announcement.textContent = 'Level 3: Hidden Geode. Explore the branching tunnels, then press E near glowing symbols to uncover secret chambers.';
+    returnLevelOneButton.focus();
+  }
+
   function returnToLevelOne() {
     if (!levelTwoUnlocked) return;
     activeLevel = 1;
-    gameShell.classList.remove('level-two-active');
+    gameShell.classList.remove('level-two-active', 'level-three-active');
     if (savedLevelOnePosition) {
       player.x = savedLevelOnePosition.x;
       player.y = savedLevelOnePosition.y;
@@ -2320,6 +2820,7 @@
     nearbyCrystal = null;
     nearbyNode = null;
     nearbyBarrierSwitch = null;
+    nearbySecretEntrance = null;
     nearbyLevelTwoExitGate = false;
     gameActive = true;
     homeScreen.hidden = true;
@@ -2327,7 +2828,7 @@
     victoryScreen.hidden = true;
     levelTwoVictoryScreen.hidden = true;
     levelTwoIntroScreen.hidden = true;
-    levelThreeUnlockScreen.hidden = true;
+    levelThreeIntroScreen.hidden = true;
     interactionMessage = 'Level 1 is complete. Continue exploring the Crystal Beginning.';
     messageUntil = elapsed + 4;
     lastPlayerStatus = '';
@@ -2339,6 +2840,32 @@
   }
 
   function restartExpedition() {
+    if (activeLevel === 3) {
+      player.x = 720;
+      player.y = 730;
+      player.vx = 0;
+      player.vy = 0;
+      player.facing = 1;
+      pressedKeys.clear();
+      interactionEffects = [];
+      nearbyCrystal = null;
+      nearbyNode = null;
+      nearbyBarrierSwitch = null;
+      nearbySecretEntrance = null;
+      nearbyLevelTwoExitGate = false;
+      interactionMessage = getLevelThreeProgressMessage();
+      messageUntil = 0;
+      lastPlayerStatus = '';
+      lastInteractionMessage = '';
+      lastCrystalCount = '';
+      lastTopbarStatus = '';
+      saveProgress();
+      updateHud(false);
+      announcement.textContent = 'Level 3 restarted. Your discovered chambers and attuned crystals are saved.';
+      returnLevelOneButton.focus();
+      return;
+    }
+
     if (activeLevel === 2) {
       if (levelTwoComplete) {
         player.x = 720;
@@ -2368,6 +2895,7 @@
       nearbyCrystal = null;
       nearbyNode = null;
       nearbyBarrierSwitch = null;
+      nearbySecretEntrance = null;
       nearbyLevelTwoExitGate = false;
       interactionMessage = getLevelTwoProgressMessage();
       messageUntil = 0;
@@ -2390,6 +2918,8 @@
     pressedKeys.clear();
     discoveredCrystals.clear();
     levelTwoDiscoveredCrystals.clear();
+    levelThreeDiscoveredCrystals.clear();
+    discoveredLevelThreeSecrets.clear();
     activatedNodes.clear();
     activatedLevelTwoNodes.clear();
     openedLevelTwoBarriers.clear();
@@ -2399,16 +2929,18 @@
     levelTwoComplete = false;
     levelThreeUnlocked = false;
     savedLevelOnePosition = null;
+    savedLevelTwoPosition = null;
     victoryVisible = false;
     victoryScreen.hidden = true;
     levelTwoVictoryScreen.hidden = true;
     levelTwoIntroScreen.hidden = true;
-    levelThreeUnlockScreen.hidden = true;
+    levelThreeIntroScreen.hidden = true;
     arrivalScreen.hidden = false;
     interactionEffects = [];
     nearbyCrystal = null;
     nearbyNode = null;
     nearbyBarrierSwitch = null;
+    nearbySecretEntrance = null;
     interactionMessage = 'Approach a marked node or a glowing crystal.';
     messageUntil = 0;
     lastPlayerStatus = '';
@@ -2446,7 +2978,7 @@
         drawPantographConnections(elapsed);
         drawEnergySource(elapsed);
         drawPantographNodes(elapsed);
-      } else {
+      } else if (activeLevel === 2) {
         drawLevelTwoObstacles(elapsed);
         drawLevelTwoPantographConnections(elapsed);
         drawLevelTwoBarrierLinks(elapsed);
@@ -2463,12 +2995,12 @@
 
   function setScreen(showArrival) {
     activeLevel = 1;
-    gameShell.classList.remove('level-two-active');
+    gameShell.classList.remove('level-two-active', 'level-three-active');
     homeScreen.hidden = showArrival;
     arrivalScreen.hidden = !showArrival;
     victoryScreen.hidden = true;
     levelTwoVictoryScreen.hidden = true;
-    levelThreeUnlockScreen.hidden = true;
+    levelThreeIntroScreen.hidden = true;
     levelTwoIntroScreen.hidden = true;
     victoryVisible = false;
     gameActive = showArrival;
@@ -2476,6 +3008,7 @@
     nearbyCrystal = null;
     nearbyNode = null;
     nearbyBarrierSwitch = null;
+    nearbySecretEntrance = null;
     nearbyLevelTwoExitGate = false;
     lastTopbarStatus = '';
     if (showArrival) {
@@ -2499,11 +3032,19 @@
   returnFromLevelThreeButton.addEventListener('click', returnToLevelTwo);
   exploreLevelOneButton.addEventListener('click', continueExploring);
   startLevelTwoButton.addEventListener('click', startLevelTwo);
+  startLevelThreeButton.addEventListener('click', startLevelThree);
   returnFromLevelTwoButton.addEventListener('click', returnToLevelOne);
   enterLevelTwoButton.addEventListener('click', openLevelTwoIntro);
-  returnLevelOneButton.addEventListener('click', returnToLevelOne);
+  enterLevelThreeButton.addEventListener('click', openLevelThreeIntro);
+  returnLevelOneButton.addEventListener('click', () => {
+    if (activeLevel === 3) {
+      returnToLevelTwo();
+    } else {
+      returnToLevelOne();
+    }
+  });
   window.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !levelThreeUnlockScreen.hidden) {
+    if (event.key === 'Escape' && !levelThreeIntroScreen.hidden) {
       returnToLevelTwo();
       return;
     }
@@ -2513,6 +3054,10 @@
     }
     if (event.key === 'Escape' && !levelTwoIntroScreen.hidden) {
       returnToLevelOne();
+      return;
+    }
+    if (event.key === 'Escape' && gameActive && activeLevel === 3) {
+      returnToLevelTwo();
       return;
     }
     if (event.key === 'Escape' && gameActive && activeLevel === 2) {
@@ -2537,6 +3082,8 @@
   canvas.addEventListener('animationend', (event) => {
     if (event.animationName === 'level-two-reveal') {
       gameShell.classList.remove('level-two-entering');
+    } else if (event.animationName === 'level-three-reveal') {
+      gameShell.classList.remove('level-three-entering');
     }
   });
 

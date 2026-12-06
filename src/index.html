@@ -86,11 +86,14 @@
           <div class="node-status-list" id="node-status-list" aria-label="Level 2 crystal node statuses" hidden></div>
           <p class="barrier-count" id="barrier-count-row" hidden>PATHS OPEN <span id="barrier-count">0 / 4</span></p>
           <div class="barrier-status-list" id="barrier-status-list" aria-label="Level 2 color barrier statuses" hidden></div>
+          <p class="secret-count" id="secret-count-row" hidden>CHAMBERS FOUND <span id="secret-count">0 / 3</span></p>
+          <div class="secret-status-list" id="secret-status-list" aria-label="Level 3 hidden chamber statuses" hidden></div>
           <p class="mechanism-hint" id="mechanism-hint">Sequence: Sapphire → Amethyst → Jade.</p>
           <p class="level-two-control-hint" id="level-two-control-hint" hidden>WASD / ARROWS MOVE · E INTERACT</p>
           <p class="crystal-count">CRYSTALS <span id="crystal-count">0 / 6</span></p>
           <p class="interaction-message" id="interaction-message">Find a glowing crystal to begin.</p>
           <button class="panel-action" id="enter-level-two-button" type="button" hidden>ENTER LEVEL 2</button>
+          <button class="panel-action" id="enter-level-three-button" type="button" hidden>ENTER LEVEL 3</button>
           <button class="panel-action" id="return-level-one-button" type="button" hidden>RETURN TO LEVEL 1</button>
         </aside>
         <p class="chapter-mark">CHAPTER <span id="chapter-number">01</span><span class="chapter-divider"> / </span><span id="chapter-name">THE FIRST LIGHT</span></p>
@@ -159,18 +162,25 @@
         </div>
       </section>
 
-      <section class="screen screen-level-three-unlock" id="level-three-unlock-screen" aria-labelledby="level-three-unlock-title" hidden>
-        <div class="level-three-unlock-card">
-          <p class="eyebrow"><span class="eyebrow-line"></span> YOUR NEXT EXPEDITION AWAITS</p>
-          <h2 id="level-three-unlock-title">LEVEL 3<br><span>UNLOCKED</span></h2>
-          <p>
-            Your Level 2 completion is saved. Level 3 is unlocked; its cave
-            environment will be introduced in a future phase.
+      <section class="screen screen-level-three-intro" id="level-three-intro-screen" aria-labelledby="level-three-intro-title" hidden>
+        <div class="level-three-intro-card">
+          <p class="eyebrow"><span class="eyebrow-line"></span> A HIDDEN WORLD AWAKENS <span class="eyebrow-line"></span></p>
+          <h2 id="level-three-intro-title">LEVEL 3 <span class="level-three-dash">–</span><br><span>HIDDEN GEODE</span></h2>
+          <p class="level-three-copy">
+            Follow the branching tunnels into a forgotten geode cavern.
+            Seek the faint runes, press E at each secret entrance, and uncover
+            three crystal chambers hidden beyond the main passage.
           </p>
-          <button class="start-button" id="return-from-level-three-button" type="button">
-            <span>RETURN TO LEVEL 2</span>
-            <span class="button-arrow" aria-hidden="true">↗</span>
-          </button>
+          <div class="level-three-actions">
+            <button class="start-button" id="start-level-three-button" type="button">
+              <span>START LEVEL 3</span>
+              <span class="button-arrow" aria-hidden="true">↗</span>
+            </button>
+            <button class="text-button" id="return-from-level-three-button" type="button">
+              <span aria-hidden="true">←</span> RETURN TO LEVEL 2
+            </button>
+          </div>
+          <p class="button-caption">WASD / ARROWS TO MOVE · E TO REVEAL / ATTUNE</p>
         </div>
       </section>
 

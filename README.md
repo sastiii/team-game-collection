@@ -1,35 +1,38 @@
 # G1123: Geode Pantograph
 
-Phase 8 builds on the responsive, canvas-rendered Crystal Beginning game with
-the Level 1 puzzle, a new Level 2 cave, a five-node Level 2 pantograph, four
-matching color energy barriers, solid and moving crystal obstacles, and a
-final exit-gate challenge.
-Activate Sapphire, Amethyst, then Jade in Level 1 to unlock the Crystal
-Challenge. It runs without a build step or external JavaScript dependencies.
+Phase 9 continues the existing canvas game with the completed Level 1 Crystal
+Beginning, the Level 2 Crystal Challenge and final gate, and a new Level 3
+Hidden Geode cave with branching tunnels and discoverable secret chambers.
+The game runs without a build step or external JavaScript dependencies.
 
 ## Run locally
 
-Open `src/index.html` directly in a modern browser, or serve the project root
-with VS Code Live Server and open `src/index.html`.
+Open `src/index.html` in a modern browser, or serve the project root with VS
+Code Live Server.
 
 ## Project structure
 
-- `src/index.html` — title, exploration HUD, and Level 1 and Level 2 screens
-- `src/styles.css` — responsive layout, typography, and game interface
-- `src/game.js` — both canvas caves, explorer, and ordered pantograph puzzles
+- `src/index.html` - title, exploration HUD, and level introduction screens
+- `src/styles.css` - responsive layout, typography, and game interface
+- `src/game.js` - cave environments, explorer, puzzles, and progression
 
-Select **Enter the Cavern** to explore Level 1. Move with **WASD** or the
-**arrow keys**; press **E** near a marked node to activate it, or near another
-crystal to discover it. Activate the nodes in order **Sapphire → Amethyst →
-Jade** to open the exit and unlock the Level 2 introduction. Continue to the
-Crystal Challenge and select **Start Level 2** to explore its new cave and
-glowing streams. Activate the five nodes in order **Ruby → Tideglass →
-Duskstone → Sunshard → Viridian** to connect their colored energy beams to the
-central crystal. Each node powers a matching barrier switch: Ruby / red,
-Tideglass / blue, Viridian / green, and Duskstone / purple. Approach each
-powered switch and press **E** to open its path. Navigate around solid geodes,
-crystal spikes, and a drifting crystal. After all four paths are open, reach
-the northern exit gate and press **E** to complete Level 2. Completion unlocks
-Level 3's progression status only; its environment is not included. Progress
-is saved in this browser. Use **Restart Level 2** to reset an unfinished
-challenge, or **Restart Expedition** from Level 1 to clear all saved progress.
+## Controls and progression
+
+Move with **WASD** or the **arrow keys**. Press **E** near a marked node to
+activate it, a discovered crystal to attune to it, or a secret entrance to
+reveal its chamber.
+
+In Level 1, activate **Sapphire -> Amethyst -> Jade** to open the exit and
+unlock Level 2. In Level 2, activate **Ruby -> Tideglass -> Duskstone ->
+Sunshard -> Viridian**, open each matching color barrier, then reach the
+northern exit gate and press **E**. Level 2 completion unlocks the Level 3
+introduction.
+
+In Level 3, explore the branching tunnels and approach faint glowing runes.
+Press **E** at each of the three secret entrances to reveal a hidden chamber
+and its crystals. Attune to crystals with **E**. The Level 3 HUD tracks
+discovered chambers and crystals.
+
+Progress is saved in this browser. **Restart Level 3** returns the explorer to
+the cave entrance while keeping discoveries. **Restart Expedition** from
+Level 1 clears saved progress.
