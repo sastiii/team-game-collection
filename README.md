@@ -1,10 +1,9 @@
 # G1123: Geode Pantograph
 
-Phase 5 builds on the responsive, canvas-rendered Crystal Beginning game with
-a playable Level 1 pantograph puzzle and the newly unlocked Level 2 cave.
-Activate Sapphire, Amethyst, then Jade in Level 1 to open the crystal exit and
-unlock the Crystal Challenge. It runs without a build step or external
-JavaScript dependencies.
+Phase 6 builds on the responsive, canvas-rendered Crystal Beginning game with
+the Level 1 puzzle, a new Level 2 cave, and a five-node Level 2 pantograph.
+Activate Sapphire, Amethyst, then Jade in Level 1 to unlock the Crystal
+Challenge. It runs without a build step or external JavaScript dependencies.
 
 ## Run locally
 
@@ -15,13 +14,15 @@ with VS Code Live Server and open `src/index.html`.
 
 - `src/index.html` — title, exploration HUD, and Level 1 and Level 2 screens
 - `src/styles.css` — responsive layout, typography, and game interface
-- `src/game.js` — both canvas caves, animated explorer, Level 1 puzzle, and exploration
+- `src/game.js` — both canvas caves, explorer, and ordered pantograph puzzles
 
 Select **Enter the Cavern** to explore Level 1. Move with **WASD** or the
 **arrow keys**; press **E** near a marked node to activate it, or near another
 crystal to discover it. Activate the nodes in order **Sapphire → Amethyst →
 Jade** to open the exit and unlock the Level 2 introduction. Continue to the
-Crystal Challenge and select **Start Level 2** to explore its new cave, glowing
-energy streams, and red, cyan, violet, and golden crystals. Press **E** near a
-crystal formation to attune to it. Return to Level 1 at any time using the
-in-game button. Level 2 puzzles and later levels are not part of this phase.
+Crystal Challenge and select **Start Level 2** to explore its new cave and
+glowing streams. Activate the five nodes in order **Ruby → Tideglass →
+Duskstone → Sunshard → Viridian** to connect their colored energy beams to the
+central crystal. Press **E** near other crystal formations to attune to them.
+Use **Restart Level 2** to reset its node sequence, or return to Level 1 at any
+time. Color barriers and later levels are not part of this phase.

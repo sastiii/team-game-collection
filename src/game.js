@@ -30,7 +30,9 @@
   const chapterNumber = document.getElementById('chapter-number');
   const chapterName = document.getElementById('chapter-name');
   const nodeCount = document.getElementById('node-count');
+  const nodeStatusList = document.getElementById('node-status-list');
   const mechanismHint = document.getElementById('mechanism-hint');
+  const levelTwoControlHint = document.getElementById('level-two-control-hint');
   const crystalCount = document.getElementById('crystal-count');
   const nodeCountRow = document.querySelector('.node-count');
   const interactionMessageLabel = document.getElementById('interaction-message');
@@ -48,6 +50,7 @@
     cyan: { main: '#70e9f4', light: '#d5ffff', dark: '#207b8c', shadow: '#43d9f0' },
     violet: { main: '#c994ff', light: '#f1dfff', dark: '#68459a', shadow: '#ae72ff' },
     gold: { main: '#ffc86b', light: '#fff0bd', dark: '#95602e', shadow: '#ffb84d' },
+    viridian: { main: '#86edbb', light: '#e0ffec', dark: '#35785b', shadow: '#59d99d' },
   };
   const crystalClusters = [
     { id: 'blue-west', name: 'Azure', x: 144, y: 785, scale: 1.24, colors: palette.blue, seed: 1 },
@@ -70,7 +73,15 @@
     { id: 'amethyst-node', name: 'Amethyst', x: 720, y: 620, radius: 52, colors: palette.purple },
     { id: 'jade-node', name: 'Jade', x: 880, y: 780, radius: 110, colors: palette.green },
   ];
+  const levelTwoPantographNodes = [
+    { id: 'ruby-node', name: 'Ruby', x: 335, y: 520, radius: 94, colors: levelTwoPalette.red },
+    { id: 'tideglass-node', name: 'Tideglass', x: 720, y: 310, radius: 90, colors: levelTwoPalette.cyan },
+    { id: 'duskstone-node', name: 'Duskstone', x: 1105, y: 520, radius: 94, colors: levelTwoPalette.violet },
+    { id: 'sunshard-node', name: 'Sunshard', x: 1005, y: 620, radius: 94, colors: levelTwoPalette.gold },
+    { id: 'viridian-node', name: 'Viridian', x: 435, y: 620, radius: 94, colors: levelTwoPalette.viridian },
+  ];
   const energySource = { x: 720, y: 730 };
+  const levelTwoEnergyCore = { x: 720, y: 500 };
   const exitGate = { x: 850, base: 660 };
   const movementCodes = new Set([
     'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown',
@@ -81,11 +92,13 @@
   const discoveredCrystals = new Set();
   const levelTwoDiscoveredCrystals = new Set();
   const activatedNodes = new Set();
+  const activatedLevelTwoNodes = new Set();
   let interactionEffects = [];
   let nearbyCrystal = null;
   let nearbyNode = null;
   let gameActive = false;
   let puzzleComplete = false;
+  let levelTwoPuzzleComplete = false;
   let levelTwoUnlocked = false;
   let activeLevel = 1;
   let savedLevelOnePosition = null;
@@ -101,6 +114,7 @@
   let lastMechanismHint = '';
   let lastTopbarStatus = '';
   let lastActiveLevel = 0;
+  let lastNodeStatusText = '';
   let lastFrame = 0;
   let elapsed = 0;
   let running = true;
@@ -199,6 +213,24 @@
     0.31,
     ['#ff9b9f', '#72ecf7', '#d2a4ff', '#ffd17d'],
   );
+
+  function getActivePantographNodes() {
+    return activeLevel === 1 ? pantographNodes : levelTwoPantographNodes;
+  }
+
+  function getActiveNodeSet() {
+    return activeLevel === 1 ? activatedNodes : activatedLevelTwoNodes;
+  }
+
+  function isActivePantographComplete() {
+    return activeLevel === 1 ? puzzleComplete : levelTwoPuzzleComplete;
+  }
+
+  function getLevelTwoProgressMessage() {
+    if (levelTwoPuzzleComplete) return 'All five nodes are connected. Restart Level 2 to reset the pantograph.';
+    const nextNode = levelTwoPantographNodes[activatedLevelTwoNodes.size];
+    return `Find the ${nextNode.name} node and press E to activate it.`;
+  }
 
   function resizeCanvas() {
     pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
@@ -674,17 +706,17 @@
     context.globalAlpha = 1;
   }
 
-  function drawEnergyLink(start, end, time, offset) {
+  function drawEnergyLink(start, end, time, offset, connectionColors) {
     const energy = context.createLinearGradient(start.x, start.y, end.x, end.y);
-    energy.addColorStop(0, '#58ddff');
-    energy.addColorStop(0.52, '#a9a7ff');
-    energy.addColorStop(1, '#c58aff');
+    energy.addColorStop(0, connectionColors ? connectionColors.shadow : '#58ddff');
+    energy.addColorStop(0.52, connectionColors ? connectionColors.light : '#a9a7ff');
+    energy.addColorStop(1, connectionColors ? connectionColors.main : '#c58aff');
     context.save();
     context.globalCompositeOperation = 'lighter';
     context.lineCap = 'round';
     context.globalAlpha = 0.38;
     context.strokeStyle = energy;
-    context.shadowColor = '#91baff';
+    context.shadowColor = connectionColors ? connectionColors.shadow : '#91baff';
     context.shadowBlur = 19;
     context.lineWidth = 9;
     context.beginPath();
@@ -704,7 +736,9 @@
 
     const flow = (time * 0.32 + offset * 0.27) % 1;
     context.globalAlpha = 1;
-    context.fillStyle = flow < 0.5 ? '#d9fbff' : '#f0d8ff';
+    context.fillStyle = connectionColors
+      ? flow < 0.5 ? connectionColors.light : '#ffffff'
+      : flow < 0.5 ? '#d9fbff' : '#f0d8ff';
     context.shadowBlur = 16;
     context.beginPath();
     context.arc(
@@ -804,6 +838,79 @@
     context.textAlign = 'start';
   }
 
+  function drawLevelTwoPantographConnections(time) {
+    levelTwoPantographNodes.forEach((node, index) => {
+      if (activatedLevelTwoNodes.has(node.id)) {
+        drawEnergyLink(levelTwoEnergyCore, node, time, index + 6, node.colors);
+      } else {
+        context.save();
+        context.globalAlpha = 0.18;
+        context.strokeStyle = node.colors.main;
+        context.lineWidth = 1;
+        context.setLineDash([3, 10]);
+        context.beginPath();
+        context.moveTo(levelTwoEnergyCore.x, levelTwoEnergyCore.y);
+        context.lineTo(node.x, node.y);
+        context.stroke();
+        context.restore();
+      }
+    });
+  }
+
+  function drawLevelTwoEnergyCore(time) {
+    const charge = activatedLevelTwoNodes.size / levelTwoPantographNodes.length;
+    const pulse = (Math.sin(time * 2.1) + 1) * 0.5;
+    const { x, y } = levelTwoEnergyCore;
+    const aura = context.createRadialGradient(x, y, 4, x, y, 158);
+    aura.addColorStop(0, `rgba(144, 222, 255, ${0.23 + charge * 0.31 + pulse * 0.07})`);
+    aura.addColorStop(0.44, `rgba(164, 119, 222, ${0.14 + charge * 0.18})`);
+    aura.addColorStop(1, 'rgba(80, 83, 150, 0)');
+    context.fillStyle = aura;
+    context.fillRect(x - 165, y - 165, 330, 330);
+
+    context.save();
+    context.globalCompositeOperation = 'lighter';
+    context.lineWidth = 1.5 + charge;
+    context.strokeStyle = levelTwoPuzzleComplete ? '#e5fff4' : '#9feaff';
+    context.shadowColor = levelTwoPuzzleComplete ? '#9aebca' : '#76baff';
+    context.shadowBlur = 16 + charge * 19;
+    context.beginPath();
+    context.ellipse(x, y, 42 + pulse * 5, 15 + pulse * 2, 0, 0, Math.PI * 2);
+    context.stroke();
+    context.beginPath();
+    context.ellipse(x, y, 30, 10, time * 0.34, 0, Math.PI * 2);
+    context.stroke();
+
+    const core = context.createLinearGradient(x - 24, y - 38, x + 24, y + 38);
+    core.addColorStop(0, '#f2ffff');
+    core.addColorStop(0.42, '#75e8f4');
+    core.addColorStop(1, levelTwoPuzzleComplete ? '#bdffd9' : '#c994ff');
+    polygon(
+      [
+        [x, y - 40 - charge * 7],
+        [x + 25, y - 6],
+        [x + 16, y + 30],
+        [x, y + 40 + charge * 7],
+        [x - 16, y + 30],
+        [x - 25, y - 6],
+      ],
+      core,
+      '#e2ffff',
+      1.5,
+    );
+    context.restore();
+
+    context.fillStyle = 'rgba(230, 239, 255, 0.82)';
+    context.font = '9px Consolas, monospace';
+    context.textAlign = 'center';
+    context.fillText(
+      levelTwoPuzzleComplete ? 'PANTOGRAPH · RESONANT' : 'CENTRAL ENERGY CRYSTAL',
+      x,
+      y + 62,
+    );
+    context.textAlign = 'start';
+  }
+
   function drawExitGate(time) {
     const x = exitGate.x;
     const base = exitGate.base;
@@ -885,19 +992,20 @@
     context.textAlign = 'start';
   }
 
-  function drawPantographNodes(time) {
-    pantographNodes.forEach((node, index) => {
-      const active = activatedNodes.has(node.id);
+  function drawPantographNodes(time, nodes = pantographNodes, activeNodeSet = activatedNodes) {
+    nodes.forEach((node, index) => {
+      const active = activeNodeSet.has(node.id);
+      const nearby = nearbyNode && nearbyNode.id === node.id;
       const pulse = (Math.sin(time * 2.4 + index * 1.7) + 1) * 0.5;
       drawCrystal(node.x, node.y + 54, 54, node.colors, index === 1 ? 0 : (index - 1) * 0.08, time, index + 13);
 
       context.save();
       context.globalCompositeOperation = 'lighter';
-      context.globalAlpha = active ? 0.7 + pulse * 0.28 : 0.38 + pulse * 0.22;
-      context.strokeStyle = active ? node.colors.light : node.colors.main;
+      context.globalAlpha = nearby ? 0.8 + pulse * 0.2 : active ? 0.7 + pulse * 0.28 : 0.38 + pulse * 0.22;
+      context.strokeStyle = active || nearby ? node.colors.light : node.colors.main;
       context.shadowColor = node.colors.shadow;
-      context.shadowBlur = active ? 20 : 10;
-      context.lineWidth = active ? 2 : 1.2;
+      context.shadowBlur = active || nearby ? 20 : 10;
+      context.lineWidth = active || nearby ? 2 : 1.2;
       context.beginPath();
       context.arc(node.x, node.y, 21 + pulse * (active ? 5 : 2), 0, Math.PI * 2);
       context.stroke();
@@ -986,7 +1094,7 @@
 
     nearbyNode = null;
     let nearestNodeDistance = Infinity;
-    const activeNodes = activeLevel === 1 ? pantographNodes : [];
+    const activeNodes = getActivePantographNodes();
     activeNodes.forEach((node) => {
       const distance = Math.hypot(player.x - node.x, player.y - node.y);
       if (distance <= node.radius && distance < nearestNodeDistance) {
@@ -996,17 +1104,18 @@
     });
 
     if (elapsed >= messageUntil && nearbyNode) {
-      interactionMessage = activatedNodes.has(nearbyNode.id)
-        ? activatedNodes.size === pantographNodes.length
-          ? 'Pantograph connected. Explore the chamber.'
-          : 'Node active. Awaken the remaining marked crystals.'
-        : `Press E to activate the ${nearbyNode.name} node.`;
+      const activeNodesSet = getActiveNodeSet();
+      interactionMessage = activeNodesSet.has(nearbyNode.id)
+        ? isActivePantographComplete()
+          ? 'Pantograph connected. Explore the cave or restart the level.'
+          : `Node active. Activate the next crystal in order.`
+        : `Press E - Activate Crystal: ${nearbyNode.name}.`;
     } else if (elapsed >= messageUntil && nearbyCrystal) {
       interactionMessage = `Press E to attune to the ${nearbyCrystal.name} crystal.`;
     } else if (!nearbyNode && !nearbyCrystal && elapsed >= messageUntil) {
       interactionMessage = activeLevel === 1
         ? 'Approach a marked node or a glowing crystal.'
-        : 'Explore the glowing crystal formations.';
+        : getLevelTwoProgressMessage();
     }
 
     interactionEffects = interactionEffects.filter((effect) => elapsed - effect.start < 1.15);
@@ -1014,41 +1123,62 @@
   }
 
   function updateHud(isMoving) {
+    const levelChanged = activeLevel !== lastActiveLevel;
     const activeCrystalClusters = activeLevel === 1 ? crystalClusters : levelTwoCrystalClusters;
     const activeDiscoveries = activeLevel === 1 ? discoveredCrystals : levelTwoDiscoveredCrystals;
+    const activeNodes = getActivePantographNodes();
+    const activeNodesSet = getActiveNodeSet();
+    const nodeOrder = activeNodes.map((node) => node.name).join(' → ');
+    const nodes = `${activeNodesSet.size} / ${activeNodes.length}`;
+    const nodesComplete = isActivePantographComplete();
     const status = activeLevel === 2
       ? `EXPLORER · LEVEL 2 · ${isMoving ? 'WALKING' : 'IDLE'}`
       : puzzleComplete
         ? 'EXPLORER · LEVEL 1 COMPLETE'
         : `EXPLORER · ${isMoving ? 'WALKING' : 'IDLE'}`;
     const count = `${activeDiscoveries.size} / ${activeCrystalClusters.length}`;
-    const nodes = `${activatedNodes.size} / ${pantographNodes.length}`;
-    const mechanism = activeLevel === 2
-      ? 'CAVE · EXPLORATION'
-      : activatedNodes.size === pantographNodes.length
+    const mechanism = nodesComplete
         ? 'PANTOGRAPH · CONNECTED'
-        : activatedNodes.size
+        : activeNodesSet.size
           ? 'PANTOGRAPH · RESONATING'
           : 'PANTOGRAPH · DORMANT';
     const hint = activeLevel === 2
-      ? 'Explore the colored formations and glowing energy streams.'
-      : activatedNodes.size === pantographNodes.length
+      ? nodesComplete
+        ? 'All five nodes are connected through the central crystal.'
+        : `Activation order: ${nodeOrder}.`
+      : nodesComplete
         ? 'All three nodes are connected. The exit gate is open.'
-        : `Sequence: ${pantographNodes.map((node) => node.name).join(' → ')}.`;
-    let topbarStatus = activeLevel === 2
-      ? `LEVEL 2 · CRYSTALS ${activeDiscoveries.size}/${activeCrystalClusters.length}`
-      : `NODES ${activatedNodes.size}/${pantographNodes.length} · CRYSTALS ${activeDiscoveries.size}/${activeCrystalClusters.length}`;
-    if (activeLevel === 1 && activatedNodes.size === pantographNodes.length) {
+        : `Sequence: ${nodeOrder}.`;
+    let topbarStatus = `NODES ${activeNodesSet.size}/${activeNodes.length} · CRYSTALS ${activeDiscoveries.size}/${activeCrystalClusters.length}`;
+    if (nodesComplete) {
       topbarStatus = 'PANTOGRAPH ONLINE';
-    } else if (activeLevel === 1 && nearbyNode) {
+    } else if (nearbyNode) {
       topbarStatus = 'NODE NEARBY';
     } else if (nearbyCrystal) {
       topbarStatus = 'CRYSTAL NEARBY';
     }
-    nodeCountRow.hidden = activeLevel === 2;
+    nodeCountRow.hidden = false;
+    nodeStatusList.hidden = activeLevel !== 2;
+    levelTwoControlHint.hidden = activeLevel !== 2;
     enterLevelTwoButton.hidden = activeLevel !== 1 || !levelTwoUnlocked;
     returnLevelOneButton.hidden = activeLevel !== 2;
-    if (activeLevel !== lastActiveLevel) {
+    const nodeStatusText = activeLevel === 2
+      ? activeNodes.map((node) => `${node.id}:${activeNodesSet.has(node.id) ? '1' : '0'}`).join('|')
+      : '';
+    if (levelChanged || nodeStatusText !== lastNodeStatusText) {
+      nodeStatusList.replaceChildren(...(activeLevel === 2
+        ? activeNodes.map((node, index) => {
+          const item = document.createElement('span');
+          const isActive = activeNodesSet.has(node.id);
+          item.className = `node-status-item${isActive ? ' is-active' : ''}`;
+          item.style.setProperty('--node-color', node.colors.main);
+          item.textContent = `${String(index + 1).padStart(2, '0')} ${node.name} · ${isActive ? 'ACTIVE' : 'DORMANT'}`;
+          return item;
+        })
+        : []));
+      lastNodeStatusText = nodeStatusText;
+    }
+    if (levelChanged) {
       footerLevelName.textContent = activeLevel === 2 ? 'CRYSTAL CHALLENGE' : 'CRYSTAL BEGINNING';
       arrivalEyebrow.lastChild.textContent = activeLevel === 2
         ? ' THE CRYSTAL CHALLENGE'
@@ -1057,7 +1187,7 @@
       arrivalTitlePrefix.textContent = activeLevel === 2 ? 'cave ' : 'takes ';
       arrivalTitleTail.textContent = activeLevel === 2 ? 'awakens.' : 'shape.';
       arrivalCopy.textContent = activeLevel === 2
-        ? 'Explore red, cyan, violet, and golden crystals. Approach a formation and press E to attune.'
+        ? 'Activate the five nodes in order: Ruby, Tideglass, Duskstone, Sunshard, then Viridian. Approach a marked crystal and press E; other crystals can also be attuned.'
         : 'Activate the nodes in order: Sapphire, Amethyst, then Jade. Approach each crystal and press E.';
       panelLevelNumber.textContent = activeLevel === 2 ? 'LEVEL 2' : 'LEVEL 1';
       panelLevelName.textContent = activeLevel === 2 ? 'CRYSTAL CHALLENGE' : 'CRYSTAL BEGINNING';
@@ -1067,7 +1197,7 @@
       canvas.setAttribute(
         'aria-label',
         activeLevel === 2
-          ? 'An animated cavern with red, cyan, violet, and golden crystals and glowing energy streams'
+          ? 'An animated cavern with a five-node pantograph, glowing energy streams, and colored crystals'
           : 'An animated underground crystal cavern with a pantograph mechanism',
       );
       lastActiveLevel = activeLevel;
@@ -1196,7 +1326,9 @@
       context.textAlign = 'center';
       context.fillText(
         nearbyNode
-          ? activatedNodes.has(nearbyNode.id) ? 'NODE ACTIVE' : 'E  ACTIVATE NODE'
+          ? getActiveNodeSet().has(nearbyNode.id)
+            ? 'NODE ACTIVE'
+            : activeLevel === 2 ? 'E - ACTIVATE CRYSTAL' : 'E  ACTIVATE NODE'
           : 'E  ATTUNE TO CRYSTAL',
         player.x,
         player.y - 112,
@@ -1234,9 +1366,60 @@
     });
   }
 
+  function interactWithLevelTwoNode(node) {
+    if (levelTwoPuzzleComplete) {
+      interactionMessage = 'The five-node pantograph is complete. Restart Level 2 to reset it.';
+      messageUntil = elapsed + 3.5;
+      announcement.textContent = interactionMessage;
+      updateHud(Math.hypot(player.vx, player.vy) > 24);
+      return;
+    }
+
+    const expectedNode = levelTwoPantographNodes[activatedLevelTwoNodes.size];
+    if (node.id !== expectedNode.id) {
+      interactionEffects.push({
+        x: node.x,
+        y: node.y,
+        start: elapsed,
+        color: '#ff718d',
+      });
+      interactionMessage = `Out of sequence. Activate ${expectedNode.name} first.`;
+      messageUntil = elapsed + 3.5;
+      announcement.textContent = interactionMessage;
+      playErrorSound();
+      updateHud(Math.hypot(player.vx, player.vy) > 24);
+      return;
+    }
+
+    activatedLevelTwoNodes.add(node.id);
+    interactionEffects.push({
+      x: node.x,
+      y: node.y,
+      start: elapsed,
+      color: node.colors.light,
+    });
+    if (activatedLevelTwoNodes.size === levelTwoPantographNodes.length) {
+      levelTwoPuzzleComplete = true;
+      interactionMessage = 'Level 2 pantograph complete! All five crystal nodes are connected.';
+      announcement.textContent = interactionMessage;
+      playVictorySound();
+    } else {
+      interactionMessage = `${node.name} connected. ${activatedLevelTwoNodes.size} of ${levelTwoPantographNodes.length} nodes active.`;
+      announcement.textContent = interactionMessage;
+      playActivationSound();
+    }
+    messageUntil = elapsed + 3.5;
+    updateHud(Math.hypot(player.vx, player.vy) > 24);
+  }
+
   function interactWithCrystal() {
     if (!gameActive) return;
     if (nearbyNode) {
+      if (activeLevel === 2) {
+        interactWithLevelTwoNode(nearbyNode);
+        return;
+      }
+
       if (puzzleComplete) {
         interactionMessage = 'Level 1 is complete. The crystal exit is open.';
         messageUntil = elapsed + 3.5;
@@ -1342,6 +1525,7 @@
     if (!levelTwoUnlocked || !puzzleComplete) return;
     activeLevel = 2;
     gameShell.classList.add('level-two-entering');
+    gameShell.classList.add('level-two-active');
     player.x = Math.min(scene.visibleBounds.right, Math.max(scene.visibleBounds.left, 720));
     player.y = Math.min(scene.visibleBounds.bottom, Math.max(scene.visibleBounds.top, 730));
     player.vx = 0;
@@ -1351,7 +1535,7 @@
     nearbyCrystal = null;
     nearbyNode = null;
     interactionEffects = [];
-    interactionMessage = 'Explore the glowing crystal formations.';
+    interactionMessage = getLevelTwoProgressMessage();
     messageUntil = 0;
     gameActive = true;
     homeScreen.hidden = true;
@@ -1366,13 +1550,14 @@
     lastMechanismHint = '';
     lastTopbarStatus = '';
     updateHud(false);
-    announcement.textContent = 'Level 2: Crystal Challenge. Explore the new cave with WASD or the arrow keys, and press E near a crystal.';
+    announcement.textContent = 'Level 2: Crystal Challenge. Use WASD or the arrow keys, then press E near each node in order. Other cave crystals can also be attuned.';
     returnLevelOneButton.focus();
   }
 
   function returnToLevelOne() {
     if (!levelTwoUnlocked) return;
     activeLevel = 1;
+    gameShell.classList.remove('level-two-active');
     if (savedLevelOnePosition) {
       player.x = Math.min(scene.visibleBounds.right, Math.max(scene.visibleBounds.left, savedLevelOnePosition.x));
       player.y = Math.min(scene.visibleBounds.bottom, Math.max(scene.visibleBounds.top, savedLevelOnePosition.y));
@@ -1407,17 +1592,19 @@
       player.facing = 1;
       pressedKeys.clear();
       levelTwoDiscoveredCrystals.clear();
+      activatedLevelTwoNodes.clear();
+      levelTwoPuzzleComplete = false;
       interactionEffects = [];
       nearbyCrystal = null;
       nearbyNode = null;
-      interactionMessage = 'Explore the glowing crystal formations.';
+      interactionMessage = getLevelTwoProgressMessage();
       messageUntil = 0;
       lastPlayerStatus = '';
       lastInteractionMessage = '';
       lastCrystalCount = '';
       lastTopbarStatus = '';
       updateHud(false);
-      announcement.textContent = 'Level 2 expedition restarted. Explore the Crystal Challenge cave.';
+      announcement.textContent = 'Level 2 restarted. Activate the five nodes in order to reconnect the pantograph.';
       returnLevelOneButton.focus();
       return;
     }
@@ -1431,7 +1618,9 @@
     discoveredCrystals.clear();
     levelTwoDiscoveredCrystals.clear();
     activatedNodes.clear();
+    activatedLevelTwoNodes.clear();
     puzzleComplete = false;
+    levelTwoPuzzleComplete = false;
     levelTwoUnlocked = false;
     savedLevelOnePosition = null;
     victoryVisible = false;
@@ -1476,6 +1665,10 @@
         drawPantographConnections(elapsed);
         drawEnergySource(elapsed);
         drawPantographNodes(elapsed);
+      } else {
+        drawLevelTwoPantographConnections(elapsed);
+        drawLevelTwoEnergyCore(elapsed);
+        drawPantographNodes(elapsed, levelTwoPantographNodes, activatedLevelTwoNodes);
       }
       drawInteractionEffects(elapsed);
       drawExplorer(elapsed);
@@ -1485,6 +1678,7 @@
 
   function setScreen(showArrival) {
     activeLevel = 1;
+    gameShell.classList.remove('level-two-active');
     homeScreen.hidden = showArrival;
     arrivalScreen.hidden = !showArrival;
     victoryScreen.hidden = true;

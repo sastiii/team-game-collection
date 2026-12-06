@@ -322,6 +322,29 @@ h2 span {
   animation: reveal 650ms ease both;
 }
 
+.game-shell.level-two-active .arrival-card {
+  position: absolute;
+  bottom: 18px;
+  left: clamp(24px, 6vw, 82px);
+  width: auto;
+  z-index: 1;
+}
+
+.game-shell.level-two-active .arrival-card > :not(.game-actions),
+.game-shell.level-two-active .chapter-mark {
+  display: none;
+}
+
+.game-shell.level-two-active .game-actions {
+  gap: 8px 16px;
+  margin-top: 0;
+}
+
+.game-shell.level-two-active .text-button {
+  margin-top: 0;
+  font-size: 8px;
+}
+
 .screen-arrival h2 #arrival-title-lead,
 .screen-arrival h2 #arrival-title-prefix {
   color: inherit;
@@ -557,12 +580,60 @@ h2 span {
   color: #d4cbff;
 }
 
+.node-status-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 9px;
+}
+
+.node-status-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 5px 6px;
+  border: 1px solid rgba(220, 224, 240, 0.13);
+  color: rgba(224, 227, 233, 0.58);
+  font-family: var(--mono);
+  font-size: 7px;
+  letter-spacing: 0.04em;
+  line-height: 1.25;
+}
+
+.node-status-item::before {
+  flex: 0 0 5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #505365;
+  content: '';
+}
+
+.node-status-item.is-active {
+  border-color: var(--node-color);
+  color: #f0eff5;
+}
+
+.node-status-item.is-active::before {
+  background: var(--node-color);
+  box-shadow: 0 0 8px var(--node-color);
+}
+
 .mechanism-hint {
   margin: 9px 0 0;
   color: rgba(224, 227, 233, 0.74);
   font-family: var(--mono);
   font-size: 10px;
   line-height: 1.55;
+}
+
+.level-two-control-hint {
+  margin: 8px 0 0;
+  color: var(--mint);
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.08em;
 }
 
 .crystal-count {
@@ -878,6 +949,16 @@ h2 {
 
   .screen-arrival .arrival-card {
     margin-top: 170px;
+  }
+
+  .game-shell.level-two-active .arrival-card {
+    bottom: 12px;
+    left: 22px;
+    margin-top: 0;
+  }
+
+  .game-shell.level-two-active .text-button {
+    font-size: 7px;
   }
 
   .victory-card {

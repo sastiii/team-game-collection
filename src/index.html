@@ -83,7 +83,9 @@
           <p class="player-status" id="player-status">EXPLORER <span>·</span> IDLE</p>
           <p class="mechanism-status" id="mechanism-status">PANTOGRAPH <span>·</span> DORMANT</p>
           <p class="node-count">NODES <span id="node-count">0 / 3</span></p>
+          <div class="node-status-list" id="node-status-list" aria-label="Level 2 crystal node statuses" hidden></div>
           <p class="mechanism-hint" id="mechanism-hint">Sequence: Sapphire → Amethyst → Jade.</p>
+          <p class="level-two-control-hint" id="level-two-control-hint" hidden>WASD / ARROWS MOVE · E ACTIVATE NODE</p>
           <p class="crystal-count">CRYSTALS <span id="crystal-count">0 / 6</span></p>
           <p class="interaction-message" id="interaction-message">Find a glowing crystal to begin.</p>
           <button class="panel-action" id="enter-level-two-button" type="button" hidden>ENTER LEVEL 2</button>
@@ -117,9 +119,10 @@
           <p class="eyebrow"><span class="eyebrow-line"></span> A NEW CAVERN AWAITS <span class="eyebrow-line"></span></p>
           <h2 id="level-two-intro-title">LEVEL 2 <span class="level-two-dash">–</span><br><span>CRYSTAL CHALLENGE</span></h2>
           <p class="level-two-copy">
-            The trail leads into a deeper cavern, where colored crystal
-            formations glow beside ancient streams of energy. Explore at your
-            own pace; a new challenge awaits in the next phase.
+            Attune the five marked nodes in order: Ruby, Tideglass, Duskstone,
+            Sunshard, then Viridian. Approach each and press E to route its
+            color into the central energy crystal. Other cave crystals can
+            also be explored.
           </p>
           <div class="level-two-actions">
             <button class="start-button" id="start-level-two-button" type="button">
@@ -130,7 +133,7 @@
               <span aria-hidden="true">←</span> RETURN TO LEVEL 1
             </button>
           </div>
-          <p class="button-caption">WASD / ARROWS TO MOVE · E TO EXPLORE CRYSTALS</p>
+          <p class="button-caption">WASD / ARROWS TO MOVE · E TO ACTIVATE / ATTUNE</p>
         </div>
       </section>
 
