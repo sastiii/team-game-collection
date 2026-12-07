@@ -237,9 +237,11 @@
             Attune the eight-node pantograph in the Crown Arc, then the Root
             Arc. Four nodes consume carried pink, blue, purple, and gold
             crystals; return to the Hidden Geode to collect any that are missing.
+            Finish before time runs out, then reach the awakened Crystal Gate
+            and press E to complete Level 4.
           </p>
           <p class="level-four-objective">
-            OBJECTIVE <span>Complete both patterns to awaken the central Master Crystal.</span>
+            OBJECTIVE <span>Complete both patterns, awaken the Master Crystal, and enter the final gate.</span>
           </p>
           <div class="level-four-actions">
             <button class="start-button" id="start-level-four-button" type="button">
@@ -285,7 +287,27 @@
               <span aria-hidden="true">←</span> RETURN TO LEVEL 3
             </button>
           </div>
-          <p class="button-caption">LEVEL 4 REMAINS OPEN · NO NEW LEVEL UNLOCKED</p>
+          <p class="button-caption" id="level-four-results-caption">MASTER CRYSTAL AWAKENED · FIND THE FINAL GATE</p>
+        </div>
+      </section>
+
+      <section class="screen screen-victory screen-level-four-victory" id="level-four-victory-screen" aria-labelledby="level-four-victory-title" hidden>
+        <div class="victory-card level-four-victory-card">
+          <p class="eyebrow"><span class="eyebrow-line"></span> THE CRYSTAL MASTER GATE OPENS <span class="eyebrow-line"></span></p>
+          <h2 id="level-four-victory-title">LEVEL 4<br><span>COMPLETED!</span></h2>
+          <p class="victory-copy">
+            The Master Crystal's final resonance opens the vault. Your Crystal
+            Master expedition is complete.
+          </p>
+          <p class="victory-status" id="level-four-victory-status">LEVEL 5 UNLOCKED · FUTURE EXPEDITION</p>
+          <p class="level-four-victory-score">FINAL SCORE <span id="level-four-victory-score">0</span></p>
+          <p class="level-four-victory-score">TIME BONUS <span id="level-four-victory-time-bonus">+0</span></p>
+          <p class="level-four-victory-score">CRYSTALS <span id="level-four-victory-crystal-summary">0 collected · 0 rare · 0 offered</span></p>
+          <button class="start-button continue-button" id="continue-after-level-four-victory-button" type="button">
+            <span>CONTINUE EXPLORING LEVEL 4</span>
+            <span class="button-arrow" aria-hidden="true">↗</span>
+          </button>
+          <p class="victory-caption">LEVEL 5 IS UNLOCKED · ITS WORLD WILL ARRIVE IN A FUTURE PHASE</p>
         </div>
       </section>
 

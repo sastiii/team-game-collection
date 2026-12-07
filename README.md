@@ -9,7 +9,9 @@ eight-node Crystal Master pantograph, two ordered connection patterns, and
 pink, blue, purple, and gold crystal offerings. Phase 15 adds a three-minute
 timed Level 4 challenge, pause and retry controls, challenge scoring, completion
 bonuses, and a saved personal best. The game runs without a build step or
-external JavaScript dependencies.
+external JavaScript dependencies. Phase 16 adds the awakened Master Crystal
+gate, a final Level 4 completion screen, and a saved Level 5 unlock marker
+without adding a Level 5 environment.
 
 ## Run locally
 
@@ -58,9 +60,12 @@ Attuned nodes award 100 points, each new connection awards 40, rare offered
 shards award 150, and completing the pattern awards 500 plus 5 points per
 remaining second. The HUD shows the challenge score and personal best. Retry
 starts a fresh attempt and returns offered crystals; the best score is retained.
-The results screen lets you continue exploring, retry, or return to Level 3.
-Level 4 remains open after the challenge; this phase does not unlock another
-level.
+After the challenge, continue to the newly opened central Crystal Gate and
+press **E** to complete Level 4. The victory screen shows the final score,
+time bonus, and collected/rare/offered crystal totals. Completing Level 4
+unlocks Level 5 progression, but its environment is intentionally not present
+yet. The victory screen's Continue button returns to the completed Level 4
+vault.
 
 Progress is saved in this browser. **Restart Level 3** returns the explorer to
 the cave entrance while keeping discoveries, collected crystals, spent

@@ -403,6 +403,75 @@ h2 span {
   backdrop-filter: blur(5px);
 }
 
+.screen-level-four-victory {
+  z-index: 5;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(119, 208, 235, 0.3), transparent 56%),
+    radial-gradient(ellipse at 50% 68%, rgba(255, 207, 117, 0.12), transparent 48%),
+    rgba(5, 8, 15, 0.84);
+}
+
+.screen-level-four-victory .level-four-victory-card {
+  max-height: 100%;
+  overflow-y: auto;
+  border-color: rgba(167, 229, 255, 0.64);
+  box-shadow: 0 0 92px rgba(109, 207, 255, 0.27), 0 24px 80px rgba(0, 0, 0, 0.52);
+  animation: level-four-victory-arrive 900ms cubic-bezier(0.18, 0.78, 0.24, 1) both;
+}
+
+.screen-level-four-victory .level-four-victory-card .eyebrow {
+  color: #d7f6ff;
+}
+
+.screen-level-four-victory .level-four-victory-card .eyebrow-line {
+  background: #9cecff;
+  box-shadow: 0 0 14px rgba(137, 226, 255, 0.9);
+}
+
+.screen-level-four-victory .level-four-victory-card h2 span {
+  color: #b6eaff;
+  text-shadow: 0 0 24px rgba(107, 210, 255, 0.45);
+}
+
+.level-four-victory-score {
+  display: flex;
+  justify-content: space-between;
+  max-width: 390px;
+  margin: 14px auto 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(207, 230, 250, 0.16);
+  color: rgba(224, 235, 244, 0.66);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+}
+
+.level-four-victory-score span {
+  color: #dcf7ff;
+  text-align: right;
+}
+
+.screen-level-four-victory .level-four-victory-card .continue-button {
+  margin-top: 24px;
+}
+
+@keyframes level-four-victory-arrive {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.94);
+    box-shadow: 0 0 0 rgba(109, 207, 255, 0);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    box-shadow: 0 0 92px rgba(109, 207, 255, 0.27), 0 24px 80px rgba(0, 0, 0, 0.52);
+  }
+}
+
 .screen-level-two-intro,
 .screen-level-three-intro,
 .screen-level-four-intro {
