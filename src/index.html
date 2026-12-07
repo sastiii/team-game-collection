@@ -352,6 +352,71 @@
         </div>
       </section>
 
+      <section class="screen screen-final-result screen-final-win" id="final-win-screen" aria-labelledby="final-win-title" hidden>
+        <div class="final-result-particles" aria-hidden="true"></div>
+        <div class="final-geode-art" aria-hidden="true">
+          <span class="final-geode-halo"></span>
+          <span class="final-geode-crystal"></span>
+          <span class="final-geode-shard final-geode-shard-left"></span>
+          <span class="final-geode-shard final-geode-shard-right"></span>
+        </div>
+        <div class="final-result-card">
+          <p class="eyebrow"><span class="eyebrow-line"></span> THE MASTER GEODE IS AWAKENED <span class="eyebrow-line"></span></p>
+          <h2 id="final-win-title">CONGRATULATIONS!<br><span>YOU COMPLETED G1123: GEODE PANTOGRAPH!</span></h2>
+          <p class="final-result-copy">Every cavern resonates. Your expedition has reached its final light.</p>
+          <ol class="final-level-list" aria-label="Completed levels">
+            <li><span>LEVEL 1 · CRYSTAL BEGINNING</span><strong>COMPLETE</strong></li>
+            <li><span>LEVEL 2 · CRYSTAL CHALLENGE</span><strong>COMPLETE</strong></li>
+            <li><span>LEVEL 3 · HIDDEN GEODE</span><strong>COMPLETE</strong></li>
+            <li><span>LEVEL 4 · CRYSTAL MASTER</span><strong>COMPLETE</strong></li>
+            <li><span>LEVEL 5 · GEODE FINAL CHALLENGE</span><strong>COMPLETE</strong></li>
+          </ol>
+          <div class="final-score-grid" aria-label="Final expedition results">
+            <p><span>FINAL SCORE</span><strong id="final-win-score">0</strong></p>
+            <p><span>LEVEL 5 SCORE</span><strong id="final-win-level-five-score">0</strong></p>
+            <p><span>CRYSTALS COLLECTED</span><strong id="final-win-crystal-total">0 / 11</strong></p>
+            <p><span>HIGHEST SCORE</span><strong id="final-win-high-score">0</strong></p>
+          </div>
+          <div class="final-result-actions">
+            <button class="start-button" id="play-again-button" type="button">
+              <span>PLAY AGAIN</span><span class="button-arrow" aria-hidden="true">↗</span>
+            </button>
+            <button class="restart-button" id="final-win-main-menu-button" type="button">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen screen-final-result screen-final-lose" id="final-lose-screen" aria-labelledby="final-lose-title" hidden>
+        <div class="final-result-particles" aria-hidden="true"></div>
+        <div class="final-geode-art final-geode-art-dim" aria-hidden="true">
+          <span class="final-geode-halo"></span>
+          <span class="final-geode-crystal"></span>
+          <span class="final-geode-shard final-geode-shard-left"></span>
+          <span class="final-geode-shard final-geode-shard-right"></span>
+        </div>
+        <div class="final-result-card">
+          <p class="eyebrow"><span class="eyebrow-line"></span> THE FINAL RESONANCE FADES <span class="eyebrow-line"></span></p>
+          <h2 id="final-lose-title">CHALLENGE FAILED!<br><span>THE CAVERN STILL AWAITS.</span></h2>
+          <p class="final-result-copy">The countdown expired before the master geode could awaken.</p>
+          <div class="final-failure-status">
+            <span>FAILED AT</span><strong id="final-lose-level">LEVEL 5 · GEODE FINAL CHALLENGE</strong>
+            <span>CHALLENGE RESULT</span><strong id="final-lose-challenge-result">TIME EXPIRED · 0 / 12 NODES</strong>
+          </div>
+          <div class="final-score-grid" aria-label="Final challenge results">
+            <p><span>FINAL SCORE</span><strong id="final-lose-score">0</strong></p>
+            <p><span>LEVEL 5 SCORE</span><strong id="final-lose-level-five-score">0</strong></p>
+            <p><span>CRYSTALS COLLECTED</span><strong id="final-lose-crystal-total">0 / 11</strong></p>
+            <p><span>HIGHEST SCORE</span><strong id="final-lose-high-score">0</strong></p>
+          </div>
+          <div class="final-result-actions">
+            <button class="start-button" id="retry-final-challenge-button" type="button">
+              <span>RETRY LEVEL 5</span><span class="button-arrow" aria-hidden="true">↻</span>
+            </button>
+            <button class="restart-button" id="final-lose-main-menu-button" type="button">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
       <footer class="footer">
         <span>G1123 <span class="footer-dot">·</span> <span id="footer-level-name">CRYSTAL BEGINNING</span></span>
         <span class="footer-coordinates">BENEATH THE SURFACE <span>✦</span></span>

@@ -16,6 +16,8 @@
   const levelFourResultsScreen = document.getElementById('level-four-results-screen');
   const levelFourVictoryScreen = document.getElementById('level-four-victory-screen');
   const levelFiveIntroScreen = document.getElementById('level-five-intro-screen');
+  const finalWinScreen = document.getElementById('final-win-screen');
+  const finalLoseScreen = document.getElementById('final-lose-screen');
   const startButton = document.getElementById('start-button');
   const returnButton = document.getElementById('return-button');
   const restartButton = document.getElementById('restart-button');
@@ -36,6 +38,10 @@
   const enterLevelFiveFromVictoryButton = document.getElementById('enter-level-five-from-victory-button');
   const startLevelFiveButton = document.getElementById('start-level-five-button');
   const returnFromLevelFiveButton = document.getElementById('return-from-level-five-button');
+  const playAgainButton = document.getElementById('play-again-button');
+  const finalWinMainMenuButton = document.getElementById('final-win-main-menu-button');
+  const retryFinalChallengeButton = document.getElementById('retry-final-challenge-button');
+  const finalLoseMainMenuButton = document.getElementById('final-lose-main-menu-button');
   const levelFourPauseTitle = document.getElementById('level-four-pause-title');
   const levelFourResultsTitle = document.getElementById('level-four-results-title');
   const levelFourResultsCopy = document.getElementById('level-four-results-copy');
@@ -53,6 +59,16 @@
   const levelFourVictoryTimeBonus = document.getElementById('level-four-victory-time-bonus');
   const levelFourVictoryCrystalSummary = document.getElementById('level-four-victory-crystal-summary');
   const levelFourVictoryStatus = document.getElementById('level-four-victory-status');
+  const finalWinScore = document.getElementById('final-win-score');
+  const finalWinLevelFiveScore = document.getElementById('final-win-level-five-score');
+  const finalWinCrystalTotal = document.getElementById('final-win-crystal-total');
+  const finalWinHighScore = document.getElementById('final-win-high-score');
+  const finalLoseLevel = document.getElementById('final-lose-level');
+  const finalLoseChallengeResult = document.getElementById('final-lose-challenge-result');
+  const finalLoseScore = document.getElementById('final-lose-score');
+  const finalLoseLevelFiveScore = document.getElementById('final-lose-level-five-score');
+  const finalLoseCrystalTotal = document.getElementById('final-lose-crystal-total');
+  const finalLoseHighScore = document.getElementById('final-lose-high-score');
   const exploreLevelOneButton = document.getElementById('explore-level-one-button');
   const startLevelTwoButton = document.getElementById('start-level-two-button');
   const enterLevelThreeButton = document.getElementById('enter-level-three-button');
@@ -480,6 +496,12 @@
   let levelFiveScore = 0;
   let levelFiveHighScore = 0;
   let levelFiveTimeBonus = 0;
+  let levelFiveFailedNodeCount = 0;
+  let finalGameResult = null;
+  let finalGameScore = 0;
+  let finalGameHighScore = 0;
+  let finalResultDismissed = false;
+  let finalResultActionInProgress = false;
   let levelFiveTimerSaveElapsed = 0;
   let levelFourChallengeStarted = false;
   let levelFourChallengeFinished = false;
@@ -1007,6 +1029,8 @@
       : 'LEVEL 5 REMAINS LOCKED';
     levelFourVictoryScreen.hidden = false;
     levelFourResultsScreen.hidden = true;
+    finalWinScreen.hidden = true;
+    finalLoseScreen.hidden = true;
     levelFourPauseScreen.hidden = true;
     arrivalScreen.hidden = true;
     gameActive = false;
@@ -1015,6 +1039,97 @@
     pressedKeys.clear();
     updateHud(false);
     continueAfterLevelFourVictoryButton.focus();
+  }
+
+  function getFinalGameScore() {
+    return levelThreeScore + levelFourScore + levelFiveScore;
+  }
+
+  function setFinalResultButtonsDisabled(disabled) {
+    [
+      playAgainButton,
+      finalWinMainMenuButton,
+      retryFinalChallengeButton,
+      finalLoseMainMenuButton,
+    ].forEach((button) => {
+      button.disabled = disabled;
+    });
+  }
+
+  function showFinalGameResult(result) {
+    if (result !== 'win' && result !== 'lose') return;
+    const won = result === 'win';
+    const totalCrystals = levelThreeCrystalClusters.length + levelThreeHiddenCrystalClusters.length;
+    const crystalSummary = `${levelThreeCollectedCrystals.size} / ${totalCrystals}`;
+
+    activeLevel = 5;
+    gameShell.classList.remove('level-four-active', 'level-four-entering', 'level-five-entering');
+    gameShell.classList.add('level-five-active');
+    homeScreen.hidden = true;
+    arrivalScreen.hidden = true;
+    victoryScreen.hidden = true;
+    levelTwoVictoryScreen.hidden = true;
+    finalWinScreen.hidden = true;
+    finalLoseScreen.hidden = true;
+    levelThreeVictoryScreen.hidden = true;
+    levelFourIntroScreen.hidden = true;
+    levelFourPauseScreen.hidden = true;
+    levelFourResultsScreen.hidden = true;
+    levelFourVictoryScreen.hidden = true;
+    levelTwoIntroScreen.hidden = true;
+    levelThreeIntroScreen.hidden = true;
+    levelFiveIntroScreen.hidden = true;
+    finalWinScreen.hidden = !won;
+    finalLoseScreen.hidden = won;
+    gameActive = false;
+    gamePaused = false;
+    victoryVisible = false;
+    pressedKeys.clear();
+    setFinalResultButtonsDisabled(false);
+    finalResultActionInProgress = false;
+    finalWinScore.textContent = String(finalGameScore);
+    finalWinLevelFiveScore.textContent = String(levelFiveScore);
+    finalWinCrystalTotal.textContent = crystalSummary;
+    finalWinHighScore.textContent = String(finalGameHighScore);
+    finalLoseLevel.textContent = 'LEVEL 5 · GEODE FINAL CHALLENGE';
+    finalLoseChallengeResult.textContent =
+      `TIME EXPIRED · ${levelFiveFailedNodeCount} / ${levelFivePantographNodes.length} NODES`;
+    finalLoseScore.textContent = String(finalGameScore);
+    finalLoseLevelFiveScore.textContent = String(levelFiveScore);
+    finalLoseCrystalTotal.textContent = crystalSummary;
+    finalLoseHighScore.textContent = String(finalGameHighScore);
+    updateHud(false);
+    statusLabel.textContent = won ? 'EXPEDITION COMPLETE' : 'CHALLENGE FAILED';
+    lastTopbarStatus = statusLabel.textContent;
+    announcement.textContent = won
+      ? 'Congratulations! You completed G1123: Geode Pantograph. All five levels are complete.'
+      : `Challenge failed in Level 5. Time expired after ${levelFiveFailedNodeCount} of ${levelFivePantographNodes.length} pantograph nodes.`;
+    (won ? playAgainButton : retryFinalChallengeButton).focus();
+  }
+
+  function performFinalResultAction(action) {
+    if (finalResultActionInProgress) return;
+    finalResultActionInProgress = true;
+    setFinalResultButtonsDisabled(true);
+    action();
+  }
+
+  function playAgainFromFinalResult() {
+    const previousBestScore = finalGameHighScore;
+    activeLevel = 1;
+    restartExpedition();
+    finalGameHighScore = previousBestScore;
+    saveProgress();
+    setScreen(true);
+  }
+
+  function returnToMainMenuFromFinalResult() {
+    finalResultDismissed = true;
+    setScreen(false);
+  }
+
+  function retryFinalChallengeFromResult() {
+    restartLevelFiveChallenge();
   }
 
   function completeLevelFour() {
@@ -1075,6 +1190,7 @@
     levelFivePuzzleComplete = true;
     levelFiveChallengeFinished = true;
     levelFiveChallengeFailed = false;
+    levelFiveFailedNodeCount = 0;
     levelFiveTimeBonus = Math.floor(levelFiveTimeRemaining) * levelFiveTimeBonusPerSecond;
     const completionReward = levelFiveCompletionPoints + levelFiveTimeBonus;
     const bonusText = levelFiveTimeBonus
@@ -1099,12 +1215,18 @@
     messageUntil = elapsed + 7;
     playCentralCrystalSound();
     playVictorySound();
+    finalGameResult = 'win';
+    finalGameScore = getFinalGameScore();
+    finalGameHighScore = Math.max(finalGameHighScore, finalGameScore);
+    finalResultDismissed = false;
     saveProgress();
     updateHud(false);
+    showFinalGameResult('win');
   }
 
   function expireLevelFiveChallenge() {
     if (levelFiveChallengeFinished) return;
+    levelFiveFailedNodeCount = activatedLevelFiveNodes.size;
     levelFiveTimeRemaining = 0;
     levelFiveChallengeFinished = true;
     levelFiveChallengeFailed = true;
@@ -1126,8 +1248,13 @@
     announcement.textContent = interactionMessage;
     messageUntil = elapsed + 6;
     playErrorSound();
+    finalGameResult = 'lose';
+    finalGameScore = getFinalGameScore();
+    finalGameHighScore = Math.max(finalGameHighScore, finalGameScore);
+    finalResultDismissed = false;
     saveProgress();
     updateHud(false);
+    showFinalGameResult('lose');
   }
 
   function updateLevelFiveTimer(delta) {
@@ -1283,6 +1410,10 @@
     levelFiveTimeRemaining = levelFiveTimeLimitSeconds;
     levelFiveScore = 0;
     levelFiveTimeBonus = 0;
+    levelFiveFailedNodeCount = 0;
+    finalGameResult = null;
+    finalGameScore = 0;
+    finalResultDismissed = false;
     lastLevelFourWarningSecond = 31;
     levelFiveTimerSaveElapsed = 0;
     levelFourPausedByVisibility = false;
@@ -1298,6 +1429,8 @@
     nearbyNode = null;
     nearbyLevelFiveExitGate = false;
     levelFourPauseScreen.hidden = true;
+    finalWinScreen.hidden = true;
+    finalLoseScreen.hidden = true;
     interactionEffects = [];
     interactionMessage = 'Challenge reset: 05:00. Offered crystals have been returned.';
     announcement.textContent = 'The final pantograph challenge has restarted. Your Level 5 best score is preserved.';
@@ -1694,6 +1827,11 @@
       ? progress.levelFiveTimeRemaining
       : levelFiveTimeLimitSeconds;
     if (levelFiveChallengeFailed) levelFiveTimeRemaining = 0;
+    levelFiveFailedNodeCount = Number.isInteger(progress.levelFiveFailedNodeCount)
+      && progress.levelFiveFailedNodeCount >= 0
+      && progress.levelFiveFailedNodeCount <= levelFivePantographNodes.length
+      ? progress.levelFiveFailedNodeCount
+      : 0;
     levelFiveScore = Number.isSafeInteger(progress.levelFiveScore) && progress.levelFiveScore >= 0
       ? progress.levelFiveScore
       : 0;
@@ -1732,6 +1870,24 @@
       && progress.levelThreeScore === restoredScore
       ? progress.levelThreeScore
       : restoredScore;
+    const savedFinalGameResult = progress.finalGameResult;
+    finalGameResult = savedFinalGameResult === 'win' && levelFivePuzzleComplete
+      ? 'win'
+      : savedFinalGameResult === 'lose' && levelFiveChallengeFailed
+        ? 'lose'
+        : levelFivePuzzleComplete
+          ? 'win'
+          : levelFiveChallengeFailed
+            ? 'lose'
+            : null;
+    finalGameScore = Number.isSafeInteger(progress.finalGameScore) && progress.finalGameScore >= 0
+      ? progress.finalGameScore
+      : getFinalGameScore();
+    finalGameHighScore = Number.isSafeInteger(progress.finalGameHighScore)
+      && progress.finalGameHighScore >= 0
+      ? Math.max(progress.finalGameHighScore, finalGameResult ? finalGameScore : 0)
+      : finalGameResult ? finalGameScore : 0;
+    finalResultDismissed = finalGameResult !== null && progress.finalResultDismissed === true;
   }
 
   function saveProgress() {
@@ -1771,9 +1927,14 @@
       levelFiveScore,
       levelFiveHighScore,
       levelFiveTimeBonus,
+      levelFiveFailedNodeCount,
       levelFiveRewardedNodes: Array.from(rewardedLevelFiveNodes),
       levelFiveRewardedRareCrystals: Array.from(rewardedLevelFiveRareCrystals),
       levelFiveRewardedStages: Array.from(rewardedLevelFiveStages),
+      finalGameResult,
+      finalGameScore,
+      finalGameHighScore,
+      finalResultDismissed,
       openedBarriers: Array.from(openedLevelTwoBarriers),
       levelTwoComplete,
       levelThreeUnlocked,
@@ -6128,6 +6289,8 @@
     levelFourPauseScreen.hidden = true;
     levelFourResultsScreen.hidden = true;
     levelFiveIntroScreen.hidden = false;
+    finalWinScreen.hidden = true;
+    finalLoseScreen.hidden = true;
     gameActive = false;
     gamePaused = false;
     victoryVisible = false;
@@ -6195,6 +6358,8 @@
     levelFourPauseScreen.hidden = true;
     levelFourResultsScreen.hidden = true;
     levelFiveIntroScreen.hidden = true;
+    finalWinScreen.hidden = true;
+    finalLoseScreen.hidden = true;
     lastPlayerStatus = '';
     lastInteractionMessage = '';
     lastCrystalCount = '';
@@ -6511,6 +6676,11 @@
     levelFiveScore = 0;
     levelFiveHighScore = 0;
     levelFiveTimeBonus = 0;
+    levelFiveFailedNodeCount = 0;
+    finalGameResult = null;
+    finalGameScore = 0;
+    finalGameHighScore = 0;
+    finalResultDismissed = false;
     levelFiveTimerSaveElapsed = 0;
     gamePaused = false;
     levelFourPausedByVisibility = false;
@@ -6534,6 +6704,8 @@
     victoryVisible = false;
     victoryScreen.hidden = true;
     levelTwoVictoryScreen.hidden = true;
+    finalWinScreen.hidden = true;
+    finalLoseScreen.hidden = true;
     levelTwoIntroScreen.hidden = true;
     levelThreeIntroScreen.hidden = true;
     levelFourIntroScreen.hidden = true;
@@ -6637,6 +6809,8 @@
     levelFourVictoryScreen.hidden = true;
     levelFourPauseScreen.hidden = true;
     levelFourResultsScreen.hidden = true;
+    finalWinScreen.hidden = true;
+    finalLoseScreen.hidden = true;
     victoryVisible = false;
     gamePaused = false;
     levelFourPausedByVisibility = false;
@@ -6683,6 +6857,18 @@
   enterLevelFiveFromVictoryButton.addEventListener('click', openLevelFiveIntro);
   startLevelFiveButton.addEventListener('click', startLevelFive);
   returnFromLevelFiveButton.addEventListener('click', returnToLevelFour);
+  playAgainButton.addEventListener('click', () => {
+    performFinalResultAction(playAgainFromFinalResult);
+  });
+  finalWinMainMenuButton.addEventListener('click', () => {
+    performFinalResultAction(returnToMainMenuFromFinalResult);
+  });
+  retryFinalChallengeButton.addEventListener('click', () => {
+    performFinalResultAction(retryFinalChallengeFromResult);
+  });
+  finalLoseMainMenuButton.addEventListener('click', () => {
+    performFinalResultAction(returnToMainMenuFromFinalResult);
+  });
   retryLevelFourButton.addEventListener('click', restartLevelFourChallenge);
   returnFromLevelFourResultsButton.addEventListener('click', returnToLevelThree);
   resetLevelFourPuzzleButton.addEventListener('click', resetLevelFourPuzzle);
@@ -6814,6 +7000,7 @@
   });
 
   loadProgress();
+  if (finalGameResult && !finalResultDismissed) showFinalGameResult(finalGameResult);
   resizeCanvas();
   frameId = requestAnimationFrame(render);
 })();

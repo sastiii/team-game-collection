@@ -15,6 +15,8 @@ that leads into Phase 17's unlocked Level 5 introduction and final cave
 environment. Phase 17 adds the branching Geode Final Challenge cavern. Phase
 18 adds its timed, three-stage final pantograph, crystal offerings, scoring,
 retry and save support, master geode activation, and openable final gate.
+Phase 19 adds saved final win and timeout screens with campaign score and
+crystal summaries, retry, full replay, and main-menu actions.
 
 ## Run locally
 
@@ -86,8 +88,11 @@ offered crystals and starts a fresh attempt while preserving the Level 5
 personal best; progress and remaining time are saved. If a required gold or
 purple shard is missing, return to Level 3 to collect another. Completing all
 three stages awakens the central geode, opens the northern crystal gate, and
-displays **FINAL CHALLENGE COMPLETED!** in the cave. This is the Level 5
-challenge completion only; the final win/lose screens remain for Phase 19.
+displays **FINAL CHALLENGE COMPLETED!** in the cave, then opens the final
+victory screen. If the timer expires, the game-over screen reports the failed
+Level 5 challenge and its score. Both results are saved; retry returns offered
+crystals and restarts Level 5, **Play Again** resets the complete expedition,
+and **Main Menu** returns to the title without deleting saved progress.
 
 Progress is saved in this browser. **Restart Level 3** returns the explorer to
 the cave entrance while keeping discoveries, collected crystals, spent
