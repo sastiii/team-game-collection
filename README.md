@@ -12,9 +12,9 @@ bonuses, and a saved personal best. The game runs without a build step or
 external JavaScript dependencies. Phase 16 adds the awakened Master Crystal
 gate, a final Level 4 completion screen, and a saved Level 5 unlock marker
 that leads into Phase 17's unlocked Level 5 introduction and final cave
-environment. Phase 17 adds the branching Geode Final Challenge cavern and its
-exploration-only opening; the final pantograph challenge is reserved for
-Phase 18.
+environment. Phase 17 adds the branching Geode Final Challenge cavern. Phase
+18 adds its timed, three-stage final pantograph, crystal offerings, scoring,
+retry and save support, master geode activation, and openable final gate.
 
 ## Run locally
 
@@ -70,11 +70,24 @@ unlocks Level 5. The victory screen's Continue button returns to the completed
 Level 4 vault, while **Enter Level 5** opens the final-level introduction.
 
 After completing Level 4, enter **Level 5 – Geode Final Challenge** from the
-victory screen or the Level 4 HUD. Explore the branching galleries, follow
-their glowing crystal seams through the ancient halls, and approach the giant
-multicolored geode. The familiar crystal inventory and expedition score remain
-visible. This phase contains no Level 5 pantograph puzzle or completion gate;
-those are reserved for Phase 18.
+victory screen or the Level 4 HUD. The five-minute timer starts when you begin
+the level. Activate **Ember -> Verdant -> Tide -> Violet**, then **Sun ->
+Emberglass -> Mirror -> Echo**, then **West Anchor -> North Anchor -> East
+Anchor -> Master Heart**. Offer one available gold crystal at Sun and one
+purple crystal at Echo; rare offered crystals earn extra points. Incorrect
+nodes give a sequence hint and do not consume shards. Node activations,
+connections, rare crystal offerings, stage clears, completion, and remaining
+time all contribute to the Level 5 score. The HUD shows the current stage,
+full sequence, node progress, score, timer, and personal best.
+
+Press **P** or use the pause button to pause the timer. Leaving Level 5 or
+switching browser tabs pauses countdown progress. The reset button returns
+offered crystals and starts a fresh attempt while preserving the Level 5
+personal best; progress and remaining time are saved. If a required gold or
+purple shard is missing, return to Level 3 to collect another. Completing all
+three stages awakens the central geode, opens the northern crystal gate, and
+displays **FINAL CHALLENGE COMPLETED!** in the cave. This is the Level 5
+challenge completion only; the final win/lose screens remain for Phase 19.
 
 Progress is saved in this browser. **Restart Level 3** returns the explorer to
 the cave entrance while keeping discoveries, collected crystals, spent

@@ -44,6 +44,11 @@
   const levelFourTimeBonusLabel = document.getElementById('level-four-time-bonus');
   const levelFourResultBestScore = document.getElementById('level-four-result-best-score');
   const levelFourPausedTime = document.getElementById('level-four-paused-time');
+  const levelFiveStageStatus = document.getElementById('level-five-stage-status');
+  const levelFiveSequence = document.getElementById('level-five-sequence');
+  const levelFiveRequirementStatus = document.getElementById('level-five-requirement-status');
+  const levelFivePuzzleDetails = document.getElementById('level-five-puzzle-details');
+  const resetLevelFivePuzzleButton = document.getElementById('reset-level-five-puzzle-button');
   const levelFourVictoryScore = document.getElementById('level-four-victory-score');
   const levelFourVictoryTimeBonus = document.getElementById('level-four-victory-time-bonus');
   const levelFourVictoryCrystalSummary = document.getElementById('level-four-victory-crystal-summary');
@@ -90,6 +95,7 @@
   const levelFourTimer = document.getElementById('level-four-timer');
   const levelFourHighScoreRow = document.getElementById('level-four-high-score-row');
   const levelFourHighScoreLabel = document.getElementById('level-four-high-score');
+  const levelFourHighScoreName = document.getElementById('level-four-high-score-name');
   const levelFourScoreFlash = document.getElementById('level-four-score-flash');
   const rareCrystalCountRow = document.getElementById('rare-crystal-count-row');
   const rareCrystalCount = document.getElementById('rare-crystal-count');
@@ -233,6 +239,27 @@
     { x: 548, y: 632, scale: 0.44, colors: levelFivePalette.white, seed: 110 },
     { x: 874, y: 632, scale: 0.48, colors: levelFivePalette.red, seed: 111 },
   ];
+  const levelFivePantographNodes = [
+    { id: 'geode-ember', name: 'Ember', x: 720, y: 730, radius: 78, colors: levelFivePalette.red },
+    { id: 'geode-verdant', name: 'Verdant', x: 720, y: 430, radius: 78, colors: levelThreePalette.green },
+    { id: 'geode-tide', name: 'Tide', x: 380, y: 500, radius: 78, colors: levelFivePalette.blue },
+    { id: 'geode-violet', name: 'Violet', x: 1060, y: 500, radius: 78, colors: levelFivePalette.purple },
+    { id: 'geode-sun', name: 'Sun', x: 1120, y: 390, radius: 74, colors: levelFivePalette.gold, crystalType: 'gold' },
+    { id: 'geode-emberglass', name: 'Emberglass', x: 930, y: 300, radius: 74, colors: levelFivePalette.red },
+    { id: 'geode-mirror', name: 'Mirror', x: 510, y: 300, radius: 74, colors: levelFivePalette.blue },
+    { id: 'geode-echo', name: 'Echo', x: 300, y: 420, radius: 74, colors: levelFivePalette.purple, crystalType: 'purple' },
+    { id: 'geode-west-anchor', name: 'West Anchor', x: 460, y: 600, radius: 72, colors: levelFivePalette.blue },
+    { id: 'geode-north-anchor', name: 'North Anchor', x: 720, y: 250, radius: 72, colors: levelFivePalette.white },
+    { id: 'geode-east-anchor', name: 'East Anchor', x: 980, y: 460, radius: 72, colors: levelFivePalette.red },
+    { id: 'geode-heart', name: 'Master Heart', x: 720, y: 600, radius: 72, colors: levelFivePalette.gold },
+  ];
+  const levelFiveStageNames = ['CROWN CIRCUIT', 'RELIC RESONANCE', 'MASTER CONVERGENCE'];
+  const levelFiveStageSequences = [
+    'EMBER → VERDANT → TIDE → VIOLET',
+    'SUN → EMBERGLASS → MIRROR → ECHO',
+    'WEST ANCHOR → NORTH ANCHOR → EAST ANCHOR → MASTER HEART',
+  ];
+  const levelFiveExitGate = { x: 720, y: 112, interactionRadius: 76 };
   const levelFourAncientDoors = [
     { x: 284, y: 421, width: 112, height: 164, color: levelFourPalette.red, symbol: 'ᚱ' },
     { x: 1156, y: 420, width: 112, height: 164, color: levelFourPalette.cyan, symbol: 'ᚲ' },
@@ -383,11 +410,18 @@
   ];
   const progressStorageKey = 'g1123-geode-pantograph-progress-v1';
   const levelFourTimeLimitSeconds = 180;
+  const levelFiveTimeLimitSeconds = 300;
   const levelFourNodePoints = 100;
   const levelFourConnectionPoints = 40;
   const levelFourRareCrystalPoints = 150;
   const levelFourCompletionPoints = 500;
   const levelFourTimeBonusPerSecond = 5;
+  const levelFiveNodePoints = 120;
+  const levelFiveConnectionPoints = 50;
+  const levelFiveRareCrystalPoints = 200;
+  const levelFiveStagePoints = 300;
+  const levelFiveCompletionPoints = 750;
+  const levelFiveTimeBonusPerSecond = 5;
   const movementCodes = new Set([
     'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown',
     'KeyA', 'KeyD', 'KeyW', 'KeyS',
@@ -400,12 +434,18 @@
   const levelThreeCollectedCrystals = new Set();
   const usedLevelThreeCrystals = new Set();
   const usedLevelFourCrystals = new Set();
+  const usedLevelFiveCrystals = new Set();
   const rewardedLevelFourNodes = new Set();
   const rewardedLevelFourRareCrystals = new Set();
+  const rewardedLevelFiveNodes = new Set();
+  const rewardedLevelFiveRareCrystals = new Set();
+  const rewardedLevelFiveStages = new Set();
   const levelThreePuzzleCrystalUsage = new Map();
   const levelFourPuzzleCrystalUsage = new Map();
+  const levelFivePuzzleCrystalUsage = new Map();
   const activatedLevelThreeNodes = new Set();
   const activatedLevelFourNodes = new Set();
+  const activatedLevelFiveNodes = new Set();
   const discoveredLevelThreeSecrets = new Set();
   const activatedNodes = new Set();
   const activatedLevelTwoNodes = new Set();
@@ -417,6 +457,7 @@
   let nearbySecretEntrance = null;
   let nearbyLevelThreeObstacle = null;
   let nearbyLevelFourExitGate = false;
+  let nearbyLevelFiveExitGate = false;
   let nearbyLevelThreeExitGate = false;
   let nearbyLevelTwoExitGate = false;
   let gameActive = false;
@@ -431,6 +472,15 @@
   let levelFourPuzzleComplete = false;
   let levelFourComplete = false;
   let levelFiveUnlocked = false;
+  let levelFiveChallengeStarted = false;
+  let levelFiveChallengeFinished = false;
+  let levelFiveChallengeFailed = false;
+  let levelFivePuzzleComplete = false;
+  let levelFiveTimeRemaining = levelFiveTimeLimitSeconds;
+  let levelFiveScore = 0;
+  let levelFiveHighScore = 0;
+  let levelFiveTimeBonus = 0;
+  let levelFiveTimerSaveElapsed = 0;
   let levelFourChallengeStarted = false;
   let levelFourChallengeFinished = false;
   let levelFourChallengeFailed = false;
@@ -670,21 +720,24 @@
     if (activeLevel === 1) return pantographNodes;
     if (activeLevel === 2) return levelTwoPantographNodes;
     if (activeLevel === 3) return levelThreePantographNodes;
-    return activeLevel === 4 ? levelFourPantographNodes : [];
+    if (activeLevel === 4) return levelFourPantographNodes;
+    return activeLevel === 5 ? levelFivePantographNodes : [];
   }
 
   function getActiveNodeSet() {
     if (activeLevel === 1) return activatedNodes;
     if (activeLevel === 2) return activatedLevelTwoNodes;
     if (activeLevel === 3) return activatedLevelThreeNodes;
-    return activeLevel === 4 ? activatedLevelFourNodes : new Set();
+    if (activeLevel === 4) return activatedLevelFourNodes;
+    return activeLevel === 5 ? activatedLevelFiveNodes : new Set();
   }
 
   function isActivePantographComplete() {
     if (activeLevel === 1) return puzzleComplete;
     if (activeLevel === 2) return levelTwoPuzzleComplete;
     if (activeLevel === 3) return levelThreePuzzleComplete;
-    return activeLevel === 4 && levelFourPuzzleComplete;
+    if (activeLevel === 4) return levelFourPuzzleComplete;
+    return activeLevel === 5 && levelFivePuzzleComplete;
   }
 
   function getActiveCrystalClusters() {
@@ -718,20 +771,23 @@
   function getLevelThreeInventoryCounts() {
     const counts = { pink: 0, blue: 0, purple: 0, green: 0, gold: 0 };
     levelThreeCollectedCrystals.forEach((id) => {
-      if (usedLevelThreeCrystals.has(id) || usedLevelFourCrystals.has(id)) return;
+      if (usedLevelThreeCrystals.has(id) || usedLevelFourCrystals.has(id) || usedLevelFiveCrystals.has(id)) return;
       const cluster = getLevelThreeCrystalById(id);
       if (cluster) counts[cluster.type] += 1;
     });
     return counts;
   }
 
-  function getAvailableLevelThreeCrystal(type) {
+  function getAvailableLevelThreeCrystal(type, requireRare = false, preferRare = false) {
+    let availableCrystal = null;
     for (const id of levelThreeCollectedCrystals) {
-      if (usedLevelThreeCrystals.has(id) || usedLevelFourCrystals.has(id)) continue;
+      if (usedLevelThreeCrystals.has(id) || usedLevelFourCrystals.has(id) || usedLevelFiveCrystals.has(id)) continue;
       const cluster = getLevelThreeCrystalById(id);
-      if (cluster && cluster.type === type) return cluster;
+      if (!cluster || cluster.type !== type || (requireRare && !cluster.rare)) continue;
+      if (cluster.rare || !preferRare) return cluster;
+      if (!availableCrystal) availableCrystal = cluster;
     }
-    return null;
+    return availableCrystal;
   }
 
   function getLevelFourCrystalLabel(type) {
@@ -810,22 +866,47 @@
     return `E - ACTIVATE ${node.name.toUpperCase()}`;
   }
 
+  function getLevelFiveNodeMessage(node) {
+    if (levelFiveChallengeFailed) return 'Time expired. Reset the final challenge to retry.';
+    if (levelFivePuzzleComplete) return 'The master geode is awake. The northern crystal gate is open.';
+    if (activatedLevelFiveNodes.has(node.id)) return `${node.name} is already resonating. ${getLevelFiveProgressMessage()}`;
+    const expectedNode = levelFivePantographNodes[activatedLevelFiveNodes.size];
+    if (!expectedNode || expectedNode.id !== node.id) {
+      return `Out of sequence. Activate ${expectedNode ? expectedNode.name : 'the master heart'} next.`;
+    }
+    if (node.crystalType && !getAvailableLevelThreeCrystal(node.crystalType)) {
+      return `Missing ${getLevelFourCrystalLabel(node.crystalType)} crystal. Return to Level 3 to collect another.`;
+    }
+    return `Press E to activate ${node.name}${node.crystalType ? ` with a ${getLevelFourCrystalLabel(node.crystalType)} crystal` : ''}.`;
+  }
+
+  function getLevelFivePrompt(node) {
+    const expectedNode = levelFivePantographNodes[activatedLevelFiveNodes.size];
+    if (expectedNode && expectedNode.id !== node.id) return `NEXT: ${expectedNode.name.toUpperCase()}`;
+    if (node.crystalType && !getAvailableLevelThreeCrystal(node.crystalType)) {
+      return `NEED ${getLevelFourCrystalLabel(node.crystalType).toUpperCase()}`;
+    }
+    return `E - ACTIVATE ${node.name.toUpperCase()}`;
+  }
+
   function getNearbyNodeMessage(node) {
     if (getActiveNodeSet().has(node.id)) {
       if (isActivePantographComplete()) {
         if (activeLevel === 3) return 'Pantograph complete. Reach the final exit gate and press E.';
         if (activeLevel === 2) return 'Pantograph connected. Use a matching color switch to open a barrier.';
         if (activeLevel === 4) return getLevelFourProgressMessage();
+        if (activeLevel === 5) return getLevelFiveProgressMessage();
         return 'Pantograph connected. Explore the cave or restart the level.';
       }
-      return activeLevel === 4
-        ? getLevelFourProgressMessage()
-        : 'Node active. Activate the next crystal in order.';
+      if (activeLevel === 4) return getLevelFourProgressMessage();
+      if (activeLevel === 5) return getLevelFiveProgressMessage();
+      return 'Node active. Activate the next crystal in order.';
     }
     if (activeLevel === 3) {
       return `Press E to offer a ${node.crystalType} crystal at the ${node.name} node.`;
     }
     if (activeLevel === 4) return getLevelFourNodeMessage(node);
+    if (activeLevel === 5) return getLevelFiveNodeMessage(node);
     return `Press E - Activate Crystal: ${node.name}.`;
   }
 
@@ -839,6 +920,19 @@
   function awardLevelFourPoints(points, reason) {
     levelFourScore += points;
     levelFourHighScore = Math.max(levelFourHighScore, levelFourScore);
+    levelFourScoreFlash.textContent = `+${points} · ${reason}`;
+    levelFourScoreFlash.hidden = false;
+    levelFourScoreFlash.classList.remove('is-awarding');
+    void levelFourScoreFlash.offsetWidth;
+    levelFourScoreFlash.classList.add('is-awarding');
+    playEnergyFlowSound();
+    saveProgress();
+    updateHud(false);
+  }
+
+  function awardLevelFivePoints(points, reason) {
+    if (points <= 0) return;
+    levelFiveScore += points;
     levelFourScoreFlash.textContent = `+${points} · ${reason}`;
     levelFourScoreFlash.hidden = false;
     levelFourScoreFlash.classList.remove('is-awarding');
@@ -976,7 +1070,102 @@
     showLevelFourResults();
   }
 
+  function completeLevelFiveChallenge() {
+    if (levelFiveChallengeFinished) return;
+    levelFivePuzzleComplete = true;
+    levelFiveChallengeFinished = true;
+    levelFiveChallengeFailed = false;
+    levelFiveTimeBonus = Math.floor(levelFiveTimeRemaining) * levelFiveTimeBonusPerSecond;
+    const completionReward = levelFiveCompletionPoints + levelFiveTimeBonus;
+    const bonusText = levelFiveTimeBonus
+      ? `MASTER +${levelFiveCompletionPoints} · TIME +${levelFiveTimeBonus}`
+      : `MASTER +${levelFiveCompletionPoints}`;
+    awardLevelFivePoints(completionReward, bonusText);
+    levelFiveHighScore = Math.max(levelFiveHighScore, levelFiveScore);
+    interactionEffects.push({
+      x: 720,
+      y: 470,
+      start: elapsed,
+      color: levelFivePalette.white.light,
+    });
+    interactionEffects.push({
+      x: levelFiveExitGate.x,
+      y: levelFiveExitGate.y,
+      start: elapsed,
+      color: levelFivePalette.gold.light,
+    });
+    interactionMessage = `FINAL CHALLENGE COMPLETED! Master geode awakened. Final score ${levelFiveScore}; time bonus +${levelFiveTimeBonus}.`;
+    announcement.textContent = interactionMessage;
+    messageUntil = elapsed + 7;
+    playCentralCrystalSound();
+    playVictorySound();
+    saveProgress();
+    updateHud(false);
+  }
+
+  function expireLevelFiveChallenge() {
+    if (levelFiveChallengeFinished) return;
+    levelFiveTimeRemaining = 0;
+    levelFiveChallengeFinished = true;
+    levelFiveChallengeFailed = true;
+    levelFivePuzzleComplete = false;
+    levelFiveTimeBonus = 0;
+    activatedLevelFiveNodes.clear();
+    usedLevelFiveCrystals.clear();
+    levelFivePuzzleCrystalUsage.clear();
+    rewardedLevelFiveNodes.clear();
+    rewardedLevelFiveRareCrystals.clear();
+    rewardedLevelFiveStages.clear();
+    interactionEffects.push({
+      x: 720,
+      y: 470,
+      start: elapsed,
+      color: '#ff718d',
+    });
+    interactionMessage = 'Time is up. Offered crystals are returned; reset the final challenge to try again.';
+    announcement.textContent = interactionMessage;
+    messageUntil = elapsed + 6;
+    playErrorSound();
+    saveProgress();
+    updateHud(false);
+  }
+
+  function updateLevelFiveTimer(delta) {
+    if (
+      activeLevel !== 5
+      || !gameActive
+      || gamePaused
+      || !levelFiveChallengeStarted
+      || levelFiveChallengeFinished
+    ) return;
+    const previousSecond = Math.ceil(levelFiveTimeRemaining);
+    levelFiveTimeRemaining = Math.max(0, levelFiveTimeRemaining - delta);
+    levelFiveTimerSaveElapsed += delta;
+    if (levelFiveTimerSaveElapsed >= 1) {
+      levelFiveTimerSaveElapsed = 0;
+      saveProgress();
+    }
+    const remainingSecond = Math.ceil(levelFiveTimeRemaining);
+    if (previousSecond > 30 && remainingSecond <= 30) {
+      playErrorSound();
+      lastLevelFourWarningSecond = remainingSecond;
+    } else if (
+      remainingSecond <= 10
+      && remainingSecond > 0
+      && remainingSecond !== lastLevelFourWarningSecond
+      && remainingSecond % 5 === 0
+    ) {
+      playErrorSound();
+      lastLevelFourWarningSecond = remainingSecond;
+    }
+    if (levelFiveTimeRemaining <= 0) expireLevelFiveChallenge();
+  }
+
   function updateLevelFourTimer(delta) {
+    if (activeLevel === 5) {
+      updateLevelFiveTimer(delta);
+      return;
+    }
     if (
       activeLevel !== 4
       || !gameActive
@@ -1009,17 +1198,20 @@
   }
 
   function toggleLevelFourPause() {
+    const timedChallengeCanPause = activeLevel === 4
+      ? levelFourChallengeStarted && !levelFourChallengeFinished
+      : activeLevel === 5 && levelFiveChallengeStarted && !levelFiveChallengeFinished;
     if (
-      activeLevel !== 4
+      !timedChallengeCanPause
       || !gameActive
-      || !levelFourChallengeStarted
-      || levelFourChallengeFinished
     ) return;
     gamePaused = !gamePaused;
     pressedKeys.clear();
     levelFourPauseScreen.hidden = !gamePaused;
     if (gamePaused) {
-      levelFourPausedTime.textContent = formatLevelFourTime(levelFourTimeRemaining);
+      levelFourPausedTime.textContent = formatLevelFourTime(
+        activeLevel === 5 ? levelFiveTimeRemaining : levelFourTimeRemaining,
+      );
       saveProgress();
       resumeLevelFourButton.focus();
     } else {
@@ -1074,6 +1266,51 @@
     saveProgress();
     updateHud(false);
     pauseLevelFourButton.focus();
+  }
+
+  function restartLevelFiveChallenge() {
+    if (activeLevel !== 5 || !levelFiveUnlocked) return;
+    activatedLevelFiveNodes.clear();
+    usedLevelFiveCrystals.clear();
+    levelFivePuzzleCrystalUsage.clear();
+    rewardedLevelFiveNodes.clear();
+    rewardedLevelFiveRareCrystals.clear();
+    rewardedLevelFiveStages.clear();
+    levelFivePuzzleComplete = false;
+    levelFiveChallengeStarted = true;
+    levelFiveChallengeFinished = false;
+    levelFiveChallengeFailed = false;
+    levelFiveTimeRemaining = levelFiveTimeLimitSeconds;
+    levelFiveScore = 0;
+    levelFiveTimeBonus = 0;
+    lastLevelFourWarningSecond = 31;
+    levelFiveTimerSaveElapsed = 0;
+    levelFourPausedByVisibility = false;
+    gamePaused = false;
+    gameActive = true;
+    pressedKeys.clear();
+    player.x = 720;
+    player.y = 804;
+    player.vx = 0;
+    player.vy = 0;
+    player.facing = 1;
+    nearbyCrystal = null;
+    nearbyNode = null;
+    nearbyLevelFiveExitGate = false;
+    levelFourPauseScreen.hidden = true;
+    interactionEffects = [];
+    interactionMessage = 'Challenge reset: 05:00. Offered crystals have been returned.';
+    announcement.textContent = 'The final pantograph challenge has restarted. Your Level 5 best score is preserved.';
+    messageUntil = elapsed + 5;
+    lastLevelFourTimerText = '';
+    saveProgress();
+    updateHud(false);
+    pauseLevelFourButton.focus();
+  }
+
+  function resetLevelFivePuzzle() {
+    if (activeLevel !== 5 || !gameActive) return;
+    restartLevelFiveChallenge();
   }
 
   function continueLevelFourExploration() {
@@ -1184,11 +1421,22 @@
   }
 
   function getLevelFiveProgressMessage() {
-    return 'Explore the branching galleries, follow the glowing seams, and approach the giant geode.';
+    if (!levelFiveChallengeStarted) return 'Begin the final pantograph challenge from the Level 5 introduction.';
+    if (levelFiveChallengeFailed) return 'Time expired. Reset the final challenge to return offered crystals and try again.';
+    if (levelFivePuzzleComplete) return 'Final challenge complete. The master geode is awake and the northern crystal gate is open.';
+    const nextNode = levelFivePantographNodes[activatedLevelFiveNodes.size];
+    if (!nextNode) return 'Follow the numbered sequence to awaken the master geode.';
+    const stage = Math.floor(activatedLevelFiveNodes.size / 4);
+    const requirement = nextNode.crystalType
+      ? ` Offer an available ${getLevelFourCrystalLabel(nextNode.crystalType)} crystal${nextNode.crystalType === 'gold' ? ' (rare shards earn a bonus)' : ''}.`
+      : '';
+    return `Stage ${stage + 1}/3 · ${levelFiveStageNames[stage]}. Next: ${nextNode.name}.${requirement}`;
   }
 
   function getLevelFiveInteractionMessage() {
-    return 'The ancient arches open onto the western and eastern crystal halls.';
+    if (levelFiveChallengeFailed) return 'Time expired. Use RESET FINAL CHALLENGE to try the pantograph again.';
+    if (levelFivePuzzleComplete) return 'FINAL CHALLENGE COMPLETED! The master geode shines; the northern crystal gate is open.';
+    return getLevelFiveProgressMessage();
   }
 
   function isLevelTwoBarrierPowered(barrier) {
@@ -1400,6 +1648,85 @@
         }
       });
     }
+    const savedLevelFiveUsage = new Map(
+      Array.isArray(progress.levelFivePuzzleCrystalUsage)
+        ? progress.levelFivePuzzleCrystalUsage.filter(
+          (entry) => Array.isArray(entry) && entry.length === 2,
+        )
+        : [],
+    );
+    if (
+      levelFiveUnlocked
+      && progress.levelFiveChallengeStarted === true
+      && Array.isArray(progress.levelFiveNodes)
+    ) {
+      for (let index = 0; index < levelFivePantographNodes.length; index += 1) {
+        const node = levelFivePantographNodes[index];
+        if (!progress.levelFiveNodes.includes(node.id)) break;
+        if (node.crystalType) {
+          const crystalId = savedLevelFiveUsage.get(node.id);
+          const crystal = getLevelThreeCrystalById(crystalId);
+          if (
+            !crystal
+            || crystal.type !== node.crystalType
+            || !levelThreeCollectedCrystals.has(crystal.id)
+            || usedLevelThreeCrystals.has(crystal.id)
+            || usedLevelFourCrystals.has(crystal.id)
+            || usedLevelFiveCrystals.has(crystal.id)
+          ) break;
+          usedLevelFiveCrystals.add(crystal.id);
+          levelFivePuzzleCrystalUsage.set(node.id, crystal.id);
+        }
+        activatedLevelFiveNodes.add(node.id);
+      }
+    }
+    levelFiveChallengeStarted = levelFiveUnlocked && progress.levelFiveChallengeStarted === true;
+    levelFiveChallengeFailed = levelFiveChallengeStarted
+      && progress.levelFiveChallengeFailed === true;
+    levelFivePuzzleComplete = levelFiveChallengeStarted
+      && !levelFiveChallengeFailed
+      && progress.levelFivePuzzleComplete === true
+      && activatedLevelFiveNodes.size === levelFivePantographNodes.length;
+    levelFiveChallengeFinished = levelFivePuzzleComplete || levelFiveChallengeFailed;
+    levelFiveTimeRemaining = Number.isFinite(progress.levelFiveTimeRemaining)
+      && progress.levelFiveTimeRemaining >= 0
+      && progress.levelFiveTimeRemaining <= levelFiveTimeLimitSeconds
+      ? progress.levelFiveTimeRemaining
+      : levelFiveTimeLimitSeconds;
+    if (levelFiveChallengeFailed) levelFiveTimeRemaining = 0;
+    levelFiveScore = Number.isSafeInteger(progress.levelFiveScore) && progress.levelFiveScore >= 0
+      ? progress.levelFiveScore
+      : 0;
+    levelFiveHighScore = Number.isSafeInteger(progress.levelFiveHighScore)
+      && progress.levelFiveHighScore >= 0
+      ? progress.levelFiveHighScore
+      : 0;
+    if (levelFivePuzzleComplete) levelFiveHighScore = Math.max(levelFiveHighScore, levelFiveScore);
+    levelFiveTimeBonus = Number.isSafeInteger(progress.levelFiveTimeBonus)
+      && progress.levelFiveTimeBonus >= 0
+      && progress.levelFiveTimeBonus <= levelFiveTimeLimitSeconds * levelFiveTimeBonusPerSecond
+      ? progress.levelFiveTimeBonus
+      : 0;
+    if (Array.isArray(progress.levelFiveRewardedNodes)) {
+      progress.levelFiveRewardedNodes.forEach((id) => {
+        if (activatedLevelFiveNodes.has(id)) rewardedLevelFiveNodes.add(id);
+      });
+    }
+    if (Array.isArray(progress.levelFiveRewardedRareCrystals)) {
+      progress.levelFiveRewardedRareCrystals.forEach((id) => {
+        const crystal = getLevelThreeCrystalById(id);
+        if (crystal && crystal.rare && usedLevelFiveCrystals.has(id)) {
+          rewardedLevelFiveRareCrystals.add(id);
+        }
+      });
+    }
+    if (Array.isArray(progress.levelFiveRewardedStages)) {
+      progress.levelFiveRewardedStages.forEach((stage) => {
+        if (Number.isInteger(stage) && stage >= 0 && stage < 3 && activatedLevelFiveNodes.size >= (stage + 1) * 4) {
+          rewardedLevelFiveStages.add(stage);
+        }
+      });
+    }
     const restoredScore = getLevelThreeScoreFromCollections();
     levelThreeScore = Number.isSafeInteger(progress.levelThreeScore)
       && progress.levelThreeScore === restoredScore
@@ -1434,6 +1761,19 @@
       levelFourTimeBonus,
       levelFourRewardedNodes: Array.from(rewardedLevelFourNodes),
       levelFourRewardedRareCrystals: Array.from(rewardedLevelFourRareCrystals),
+      levelFiveNodes: Array.from(activatedLevelFiveNodes),
+      levelFivePuzzleCrystalUsage: Array.from(levelFivePuzzleCrystalUsage),
+      levelFiveChallengeStarted,
+      levelFiveChallengeFinished,
+      levelFiveChallengeFailed,
+      levelFivePuzzleComplete,
+      levelFiveTimeRemaining,
+      levelFiveScore,
+      levelFiveHighScore,
+      levelFiveTimeBonus,
+      levelFiveRewardedNodes: Array.from(rewardedLevelFiveNodes),
+      levelFiveRewardedRareCrystals: Array.from(rewardedLevelFiveRareCrystals),
+      levelFiveRewardedStages: Array.from(rewardedLevelFiveStages),
       openedBarriers: Array.from(openedLevelTwoBarriers),
       levelTwoComplete,
       levelThreeUnlocked,
@@ -1821,10 +2161,42 @@
     drawLevelFiveCaveWalls();
     drawLevelFiveCavePaths(time);
     drawLevelFiveAncientStructures(time);
+    drawLevelFiveFinalGate(time);
     drawLevelFiveGrandGeode(time);
     drawCrystalClusters(time, levelFiveCrystalClusters);
     drawLevelFiveWallSymbols(time);
     drawAtmosphere(time, levelFiveEnvironment.particles);
+  }
+
+  function drawLevelFiveFinalGate(time) {
+    const open = levelFivePuzzleComplete;
+    const pulse = (Math.sin(time * 2.2) + 1) * 0.5;
+    const shift = open ? 38 + pulse * 7 : 0;
+    context.save();
+    context.globalCompositeOperation = 'lighter';
+    context.strokeStyle = open ? levelFivePalette.gold.light : levelFivePalette.purple.main;
+    context.shadowColor = open ? levelFivePalette.gold.shadow : levelFivePalette.purple.shadow;
+    context.shadowBlur = open ? 28 : 12;
+    context.lineWidth = 5;
+    context.beginPath();
+    context.arc(levelFiveExitGate.x, levelFiveExitGate.y + 32, 79, Math.PI, 0);
+    context.lineTo(levelFiveExitGate.x + 79, levelFiveExitGate.y + 83);
+    context.moveTo(levelFiveExitGate.x - 79, levelFiveExitGate.y + 83);
+    context.lineTo(levelFiveExitGate.x - 79, levelFiveExitGate.y + 32);
+    context.stroke();
+
+    context.fillStyle = 'rgba(27, 21, 39, 0.92)';
+    context.fillRect(levelFiveExitGate.x - 68 - shift, levelFiveExitGate.y + 30, 55, 60);
+    context.fillRect(levelFiveExitGate.x + 13 + shift, levelFiveExitGate.y + 30, 55, 60);
+    context.strokeStyle = open ? levelFivePalette.gold.light : levelFivePalette.purple.main;
+    context.lineWidth = 2;
+    context.strokeRect(levelFiveExitGate.x - 68 - shift, levelFiveExitGate.y + 30, 55, 60);
+    context.strokeRect(levelFiveExitGate.x + 13 + shift, levelFiveExitGate.y + 30, 55, 60);
+    context.fillStyle = open ? levelFivePalette.gold.light : levelFivePalette.purple.light;
+    context.font = 'bold 9px Consolas, monospace';
+    context.textAlign = 'center';
+    context.fillText(open ? 'EXIT · OPEN' : 'FINAL GATE · SEALED', levelFiveExitGate.x, levelFiveExitGate.y + 108);
+    context.restore();
   }
 
   function drawLevelFiveCaveWalls() {
@@ -2020,18 +2392,19 @@
   function drawLevelFiveGrandGeode(time) {
     const center = { x: 720, y: 470 };
     const pulse = (Math.sin(time * 1.1) + 1) * 0.5;
+    const awakened = levelFivePuzzleComplete;
     const halo = context.createRadialGradient(center.x, center.y, 36, center.x, center.y, 352);
-    halo.addColorStop(0, `rgba(255, 197, 123, ${0.19 + pulse * 0.09})`);
-    halo.addColorStop(0.42, `rgba(158, 95, 183, ${0.16 + pulse * 0.05})`);
+    halo.addColorStop(0, `rgba(255, 220, 147, ${awakened ? 0.38 + pulse * 0.12 : 0.19 + pulse * 0.09})`);
+    halo.addColorStop(0.42, `rgba(158, 95, 183, ${awakened ? 0.24 + pulse * 0.08 : 0.16 + pulse * 0.05})`);
     halo.addColorStop(1, 'rgba(34, 24, 47, 0)');
     context.fillStyle = halo;
     context.fillRect(center.x - 370, center.y - 330, 740, 670);
 
     context.save();
-    context.globalAlpha = 0.44 + pulse * 0.12;
-    context.strokeStyle = '#d6a8ff';
-    context.shadowColor = '#b676ff';
-    context.shadowBlur = 24;
+    context.globalAlpha = awakened ? 0.8 + pulse * 0.15 : 0.44 + pulse * 0.12;
+    context.strokeStyle = awakened ? '#ffe5a7' : '#d6a8ff';
+    context.shadowColor = awakened ? '#ffce67' : '#b676ff';
+    context.shadowBlur = awakened ? 36 : 24;
     context.lineWidth = 2;
     context.setLineDash([14, 11]);
     context.lineDashOffset = -time * 12;
@@ -2935,6 +3308,31 @@
       for (let index = 0; index < nodes.length / 2; index += 1) {
         drawEnergyLink(nodes[index], nodes[index + nodes.length / 2], time, index + 20, levelFourPalette.white);
       }
+    }
+  }
+
+  function drawLevelFivePantographConnections(time) {
+    const center = { x: 720, y: 470 };
+    levelFivePantographNodes.forEach((node, index) => {
+      const start = index === 0 ? center : levelFivePantographNodes[index - 1];
+      context.save();
+      context.globalAlpha = activatedLevelFiveNodes.has(node.id) ? 0.18 : 0.08;
+      context.strokeStyle = node.colors.main;
+      context.lineWidth = 1;
+      context.setLineDash([4, 12]);
+      context.beginPath();
+      context.moveTo(start.x, start.y);
+      context.lineTo(node.x, node.y);
+      context.stroke();
+      context.restore();
+      if (activatedLevelFiveNodes.has(node.id)) {
+        drawEnergyLink(start, node, time, index, node.colors);
+      }
+    });
+
+    if (levelFivePuzzleComplete) {
+      const lastNode = levelFivePantographNodes[levelFivePantographNodes.length - 1];
+      drawEnergyLink(lastNode, center, time, levelFivePantographNodes.length, levelFivePalette.gold);
     }
   }
 
@@ -4041,6 +4439,9 @@
     nearbyLevelFourExitGate = activeLevel === 4
       && isLevelFourFinalGateOpen()
       && Math.hypot(player.x - levelFourExitGate.x, player.y - levelFourExitGate.y) <= levelFourExitGate.interactionRadius;
+    nearbyLevelFiveExitGate = activeLevel === 5
+      && levelFivePuzzleComplete
+      && Math.hypot(player.x - levelFiveExitGate.x, player.y - levelFiveExitGate.y) <= levelFiveExitGate.interactionRadius;
     let nearestDistance = activeLevel === 3 ? 92 : 146;
     const activeCrystalClusters = getVisibleCrystalClusters();
     activeCrystalClusters.forEach((cluster) => {
@@ -4119,6 +4520,8 @@
       interactionMessage = levelFourComplete
         ? 'Level 4 is complete. Press E to revisit the Crystal Master victory.'
         : 'The final Crystal Gate is open. Press E to complete Level 4.';
+    } else if (elapsed >= messageUntil && nearbyLevelFiveExitGate) {
+      interactionMessage = 'The final crystal gate is open. Press E to view the completion message.';
     } else if (elapsed >= messageUntil && nearbySecretEntrance) {
       interactionMessage = discoveredLevelThreeSecrets.has(nearbySecretEntrance.id)
         ? `${nearbySecretEntrance.name} is open. Explore the hidden chamber.`
@@ -4131,7 +4534,7 @@
       interactionMessage = activeLevel === 3
         ? `Press E to collect the ${nearbyCrystal.rare ? 'rare ' : ''}${nearbyCrystal.name} crystal.`
         : `Press E to attune to the ${nearbyCrystal.name} crystal.`;
-    } else if (!nearbyBarrierSwitch && !nearbyLevelTwoExitGate && !nearbyLevelThreeExitGate && !nearbyLevelFourExitGate && !nearbySecretEntrance && !nearbyLevelThreeObstacle && !nearbyNode && !nearbyCrystal && elapsed >= messageUntil) {
+    } else if (!nearbyBarrierSwitch && !nearbyLevelTwoExitGate && !nearbyLevelThreeExitGate && !nearbyLevelFourExitGate && !nearbyLevelFiveExitGate && !nearbySecretEntrance && !nearbyLevelThreeObstacle && !nearbyNode && !nearbyCrystal && elapsed >= messageUntil) {
       interactionMessage = activeLevel === 1
         ? 'Approach a marked node or a glowing crystal.'
         : activeLevel === 2
@@ -4165,7 +4568,9 @@
         ? 'EXPLORER · LEVEL 4 COMPLETE'
         : `EXPLORER · LEVEL 4 · ${isMoving ? 'WALKING' : 'IDLE'}`
       : activeLevel === 5
-      ? `EXPLORER · LEVEL 5 · ${isMoving ? 'WALKING' : 'IDLE'}`
+      ? levelFivePuzzleComplete
+        ? 'EXPLORER · FINAL CHALLENGE COMPLETE'
+        : `EXPLORER · LEVEL 5 · ${isMoving ? 'WALKING' : 'IDLE'}`
       : activeLevel === 3
       ? levelThreeComplete
         ? 'EXPLORER · LEVEL 3 COMPLETE'
@@ -4184,7 +4589,7 @@
       : { pink: 0, blue: 0, purple: 0, green: 0, gold: 0 };
     const rareCount = hasCollectionInventory ? getLevelThreeRareCount() : 0;
     const inventoryStatus = hasCollectionInventory
-      ? `${inventoryCounts.pink}:${inventoryCounts.blue}:${inventoryCounts.purple}:${inventoryCounts.green}:${inventoryCounts.gold}:${rareCount}:${usedLevelThreeCrystals.size}:${levelThreeScore}:${levelFourScore}:${levelThreeDiscoveredCrystals.size}:${activatedLevelThreeNodes.size}`
+      ? `${inventoryCounts.pink}:${inventoryCounts.blue}:${inventoryCounts.purple}:${inventoryCounts.green}:${inventoryCounts.gold}:${rareCount}:${usedLevelThreeCrystals.size}:${usedLevelFourCrystals.size}:${usedLevelFiveCrystals.size}:${levelThreeScore}:${levelFourScore}:${levelFiveScore}:${levelThreeDiscoveredCrystals.size}:${activatedLevelThreeNodes.size}`
       : '';
     const mechanism = activeLevel === 4
       ? levelFourComplete
@@ -4197,7 +4602,11 @@
           ? `CROWN ARC · ${activatedLevelFourNodes.size} / 4`
           : `ROOT ARC · ${activatedLevelFourNodes.size} / ${levelFourPantographNodes.length}`
       : activeLevel === 5
-      ? 'THE FINAL GEODE · UNCHARTED'
+      ? levelFivePuzzleComplete
+        ? 'MASTER GEODE · AWAKENED'
+        : levelFiveChallengeFailed
+          ? 'FINAL PANTOGRAPH · TIME UP'
+          : `STAGE ${Math.min(3, Math.floor(activatedLevelFiveNodes.size / 4) + 1)} · ${levelFiveStageNames[Math.min(2, Math.floor(activatedLevelFiveNodes.size / 4))]}`
       : activeLevel === 3
       ? levelThreeComplete
         ? 'LEVEL 3 · COMPLETE'
@@ -4239,7 +4648,11 @@
             ? 'MASTER CRYSTAL AWAKENED'
         : `MASTER NODES ${activeNodesSet.size}/${activeNodes.length}`
       : activeLevel === 5
-      ? 'FINAL GEODE CAVE'
+      ? levelFivePuzzleComplete
+        ? 'FINAL CHALLENGE COMPLETED'
+        : levelFiveChallengeFailed
+          ? 'TIME UP · RESET TO RETRY'
+          : `STAGE ${Math.min(3, Math.floor(activatedLevelFiveNodes.size / 4) + 1)} · NODES ${activatedLevelFiveNodes.size}/12`
       : activeLevel === 3
       ? levelFourUnlocked ? 'LEVEL 4 UNLOCKED' : `HIDDEN AREAS ${foundSecretCount}/${levelThreeSecretEntrances.length}`
       : `NODES ${activeNodesSet.size}/${activeNodes.length} · CRYSTALS ${activeDiscoveries.size}/${crystalTotal}`;
@@ -4253,6 +4666,8 @@
       topbarStatus = levelThreePuzzleComplete ? 'FINAL GATE OPEN' : 'FINAL GATE SEALED';
     } else if (activeLevel === 4 && nearbyLevelFourExitGate) {
       topbarStatus = levelFourComplete ? 'LEVEL 5 UNLOCKED' : 'FINAL GATE NEARBY';
+    } else if (activeLevel === 5 && nearbyLevelFiveExitGate) {
+      topbarStatus = 'FINAL CRYSTAL GATE OPEN';
     } else if ((activeLevel === 1 || activeLevel === 2) && nodesComplete) {
       topbarStatus = 'PANTOGRAPH ONLINE';
     } else if (nearbyBarrierSwitch) {
@@ -4268,11 +4683,14 @@
     } else if (nearbyCrystal) {
       topbarStatus = 'CRYSTAL NEARBY';
     }
-    nodeCountRow.hidden = activeLevel === 5;
+    nodeCountRow.hidden = activeLevel === 5 && !levelFiveChallengeStarted;
     nodeCountLabel.textContent = activeLevel === 3
       ? 'PANTOGRAPH NODES'
-      : activeLevel === 4 ? 'MASTER NODES' : 'NODES';
-    nodeStatusList.hidden = activeLevel !== 2 && activeLevel !== 3 && activeLevel !== 4;
+      : activeLevel === 4 ? 'MASTER NODES' : activeLevel === 5 ? 'FINAL NODES' : 'NODES';
+    nodeStatusList.hidden = activeLevel !== 2
+      && activeLevel !== 3
+      && activeLevel !== 4
+      && (activeLevel !== 5 || !levelFiveChallengeStarted);
     barrierCountRow.hidden = activeLevel !== 2;
     barrierStatusList.hidden = activeLevel !== 2;
     secretCountRow.hidden = activeLevel !== 3;
@@ -4284,39 +4702,66 @@
       : activeLevel === 4 || activeLevel === 5 ? 'CRYSTALS FOUND' : 'CRYSTALS';
     collectionScoreLabel.textContent = activeLevel === 4
       ? 'LEVEL 4 SCORE'
-      : activeLevel === 5 ? 'EXPEDITION SCORE' : 'SCORE';
+      : activeLevel === 5 ? 'LEVEL 5 SCORE' : 'SCORE';
     attunedCrystalCountRow.hidden = !hasCollectionInventory;
     crystalInventory.hidden = !hasCollectionInventory;
     collectionScoreRow.hidden = !hasCollectionInventory;
     rareCrystalCountRow.hidden = !hasCollectionInventory;
     usedCrystalCountRow.hidden = !hasCollectionInventory;
-    levelFourTimerRow.hidden = activeLevel !== 4 || !levelFourChallengeStarted;
-    levelFourHighScoreRow.hidden = activeLevel !== 4;
-    pauseLevelFourButton.hidden = activeLevel !== 4
-      || !levelFourChallengeStarted
-      || levelFourChallengeFinished;
+    const levelFiveTimedChallenge = activeLevel === 5 && levelFiveChallengeStarted;
+    levelFourTimerRow.hidden = !(activeLevel === 4 && levelFourChallengeStarted) && !levelFiveTimedChallenge;
+    levelFourHighScoreRow.hidden = activeLevel !== 4 && !levelFiveTimedChallenge;
+    pauseLevelFourButton.hidden = !(
+      (activeLevel === 4 && levelFourChallengeStarted && !levelFourChallengeFinished)
+      || (levelFiveTimedChallenge && !levelFiveChallengeFinished)
+    );
     levelFourTimerRow.classList.toggle(
       'is-low-time',
-      activeLevel === 4 && levelFourTimeRemaining <= 30 && levelFourTimeRemaining > 0 && !levelFourChallengeFinished,
+      (activeLevel === 4 && levelFourTimeRemaining <= 30 && levelFourTimeRemaining > 0 && !levelFourChallengeFinished)
+      || (levelFiveTimedChallenge && levelFiveTimeRemaining <= 30 && levelFiveTimeRemaining > 0 && !levelFiveChallengeFinished),
     );
     pauseLevelFourButton.textContent = gamePaused ? '▶ RESUME · P' : 'Ⅱ PAUSE · P';
-    const timerText = formatLevelFourTime(levelFourTimeRemaining);
+    const timerValue = activeLevel === 5 ? levelFiveTimeRemaining : levelFourTimeRemaining;
+    const timerText = formatLevelFourTime(timerValue);
     if (timerText !== lastLevelFourTimerText) {
       levelFourTimer.textContent = timerText;
-      levelFourTimerRow.setAttribute('aria-valuetext', `${timerText} remaining`);
       lastLevelFourTimerText = timerText;
     }
+    levelFourTimerRow.setAttribute('aria-label', activeLevel === 5 ? 'Level 5 final challenge countdown' : 'Level 4 challenge countdown');
+    levelFourTimerRow.setAttribute('aria-valuetext', `${timerText} remaining`);
     attunedCrystalCount.textContent = `${levelThreeDiscoveredCrystals.size} / ${crystalTotal}`;
     attunedCrystalCountLabel.textContent = activeLevel === 5 ? 'RESONANT' : 'ATTUNED';
     levelFourPuzzleDetails.hidden = activeLevel !== 4 || !gameActive;
     resetLevelFourPuzzleButton.hidden = activeLevel !== 4 || !gameActive || levelFourComplete;
+    levelFivePuzzleDetails.hidden = activeLevel !== 5 || !gameActive;
+    resetLevelFivePuzzleButton.hidden = activeLevel !== 5 || !gameActive;
+    resetLevelFivePuzzleButton.textContent = levelFiveChallengeFailed
+      ? '↻ RETRY FINAL CHALLENGE'
+      : '↻ RESET FINAL CHALLENGE · REFUND SHARDS';
+    if (activeLevel === 5) {
+      const stageIndex = Math.min(2, Math.floor(activatedLevelFiveNodes.size / 4));
+      levelFiveStageStatus.textContent = levelFivePuzzleComplete
+        ? 'MASTER GEODE AWAKENED · GATE OPEN'
+        : levelFiveChallengeFailed
+          ? 'TIME EXPIRED · RESET TO RETRY'
+          : `STAGE ${stageIndex + 1} / 3 · ${levelFiveStageNames[stageIndex]}`;
+      levelFiveSequence.textContent = levelFiveStageSequences.join('\n');
+      const nextNode = levelFivePantographNodes[activatedLevelFiveNodes.size];
+      levelFiveRequirementStatus.textContent = levelFivePuzzleComplete
+        ? `FINAL SCORE ${levelFiveScore} · TIME BONUS +${levelFiveTimeBonus} · BEST ${levelFiveHighScore}`
+        : levelFiveChallengeFailed
+          ? `ATTEMPT SCORE ${levelFiveScore} · PERSONAL BEST ${levelFiveHighScore}`
+          : nextNode && nextNode.crystalType
+            ? `NEXT: ${nextNode.name.toUpperCase()} · ${getLevelFourCrystalLabel(nextNode.crystalType).toUpperCase()} CRYSTAL · RARE SHARD BONUS`
+            : nextNode ? `NEXT: ${nextNode.name.toUpperCase()} · APPROACH AND PRESS E` : 'FOLLOW THE GLOWING ENERGY LINKS';
+    }
     usedCrystalCountLabel.textContent = activeLevel === 4
       ? 'LEVEL 4 CRYSTALS OFFERED'
       : activeLevel === 5 ? 'OFFERED TO PANTOGRAPHS' : 'USED IN PANTOGRAPH';
     usedCrystalCount.textContent = activeLevel === 4
       ? `${usedLevelFourCrystals.size} / ${levelFourPantographNodes.filter((node) => node.crystalType).length}`
       : activeLevel === 5
-        ? `${usedLevelThreeCrystals.size + usedLevelFourCrystals.size} / ${levelThreePantographNodes.length + levelFourPantographNodes.filter((node) => node.crystalType).length}`
+        ? `${usedLevelThreeCrystals.size + usedLevelFourCrystals.size + usedLevelFiveCrystals.size} / ${levelThreePantographNodes.length + levelFourPantographNodes.filter((node) => node.crystalType).length + levelFivePantographNodes.filter((node) => node.crystalType).length}`
         : `${usedLevelThreeCrystals.size} / ${levelThreePantographNodes.length}`;
     levelFourRequirementStatus.textContent = getLevelFourCrystalStatusText();
     levelTwoControlHint.hidden = activeLevel === 1;
@@ -4324,7 +4769,7 @@
       ? 'WASD / ARROWS MOVE · E COLLECT / ATTUNE'
       : activeLevel === 4
         ? 'WASD / ARROWS MOVE · E ATTUNE · P PAUSE'
-        : activeLevel === 5 ? 'WASD / ARROWS MOVE · EXPLORE THE CAVE' : 'WASD / ARROWS MOVE · E INTERACT';
+        : activeLevel === 5 ? 'WASD / ARROWS MOVE · E ATTUNE · P PAUSE · RESET BUTTON' : 'WASD / ARROWS MOVE · E INTERACT';
     enterLevelTwoButton.hidden = activeLevel !== 1 || !levelTwoUnlocked;
     enterLevelThreeButton.hidden = activeLevel !== 2 || !levelThreeUnlocked;
     enterLevelFourButton.hidden = activeLevel !== 3 || !levelFourUnlocked;
@@ -4337,6 +4782,8 @@
         : activeLevel === 3 ? 'RETURN TO LEVEL 2' : 'RETURN TO LEVEL 1';
     const nodeStatusText = activeLevel === 4
       ? `${activeNodes.map((node) => `${node.id}:${activeNodesSet.has(node.id) ? '1' : '0'}`).join('|')}:${inventoryStatus}`
+      : activeLevel === 5
+        ? `${activeNodes.map((node) => `${node.id}:${activeNodesSet.has(node.id) ? '1' : '0'}`).join('|')}:${inventoryStatus}:${levelFiveChallengeFailed}:${levelFivePuzzleComplete}`
       : activeLevel === 3
       ? `${activeNodes.map((node) => `${node.id}:${activeNodesSet.has(node.id) ? '1' : '0'}`).join('|')}:${hasLevelThreePuzzleRequirements()}`
       : activeLevel === 2
@@ -4345,11 +4792,13 @@
     if (levelChanged || nodeStatusText !== lastNodeStatusText) {
       nodeStatusList.setAttribute(
         'aria-label',
-        activeLevel === 4
-          ? 'Level 4 advanced pantograph node statuses'
-          : activeLevel === 3 ? 'Level 3 ordered pantograph node statuses' : 'Level 2 pantograph node statuses',
+        activeLevel === 5
+          ? 'Level 5 final pantograph node statuses'
+          : activeLevel === 4
+            ? 'Level 4 advanced pantograph node statuses'
+            : activeLevel === 3 ? 'Level 3 ordered pantograph node statuses' : 'Level 2 pantograph node statuses',
       );
-      nodeStatusList.replaceChildren(...(activeLevel === 2 || activeLevel === 3 || activeLevel === 4
+      nodeStatusList.replaceChildren(...(activeLevel === 2 || activeLevel === 3 || activeLevel === 4 || activeLevel === 5
         ? activeNodes.map((node, index) => {
           const item = document.createElement('span');
           const isActive = activeNodesSet.has(node.id);
@@ -4359,20 +4808,26 @@
               ? !isActive
                 && index === activeNodesSet.size
                 && (!node.crystalType || Boolean(getAvailableLevelThreeCrystal(node.crystalType)))
+              : activeLevel === 5
+                ? !isActive
+                  && index === activeNodesSet.size
+                  && (!node.crystalType || Boolean(getAvailableLevelThreeCrystal(node.crystalType)))
               : false;
           const typeLabel = activeLevel === 3
             ? ` · ${levelThreeCollectionTypes.find((type) => type.id === node.crystalType).label}`
             : activeLevel === 4 && node.crystalType
               ? ` · ${getLevelFourCrystalLabel(node.crystalType)}`
+              : activeLevel === 5 && node.crystalType
+                ? ` · ${getLevelFourCrystalLabel(node.crystalType)}`
               : '';
-          const missingType = activeLevel === 4
+          const missingType = (activeLevel === 4 || activeLevel === 5)
             && !isActive
             && index === activeNodesSet.size
             && node.crystalType
             && !getAvailableLevelThreeCrystal(node.crystalType);
           item.className = `node-status-item${isActive ? ' is-active' : ''}`;
           item.style.setProperty('--node-color', node.colors.main);
-          item.textContent = `${String(index + 1).padStart(2, '0')} ${node.name}${typeLabel} · ${isActive ? 'ACTIVE' : missingType ? `NEEDS ${getLevelFourCrystalLabel(node.crystalType).toUpperCase()}` : isReady ? 'READY' : activeLevel === 3 ? 'WAITING' : activeLevel === 4 ? 'LOCKED' : 'DORMANT'}`;
+          item.textContent = `${String(index + 1).padStart(2, '0')} ${node.name}${typeLabel} · ${isActive ? 'ACTIVE' : missingType ? `NEEDS ${getLevelFourCrystalLabel(node.crystalType).toUpperCase()}` : isReady ? 'READY' : activeLevel === 3 ? 'WAITING' : activeLevel === 4 || activeLevel === 5 ? 'LOCKED' : 'DORMANT'}`;
           return item;
         })
         : []));
@@ -4454,9 +4909,9 @@
           name: 'GEODE FINAL CHALLENGE',
           eyebrow: ' THE FINAL GEODE CAVE',
           title: ['The final', 'geode ', 'awaits.'],
-          copy: 'Explore the branching galleries around the colossal geode. Follow the glowing paths through ancient halls and hidden crystal chambers.',
+          copy: 'Activate all twelve nodes in three ordered stages before the five-minute timer expires. Offer gold and purple crystals at the marked nodes; rare shards earn bonus points.',
           chapter: 'THE LAST LIGHT BELOW',
-          aria: 'A vast final geode cave with branching crystal-lit paths, ancient arches, and a colossal multicolored geode',
+          aria: 'A vast final geode cave with a timed twelve-node pantograph, branching crystal-lit paths, ancient arches, and a colossal multicolored geode',
         },
       }[activeLevel];
       footerLevelName.textContent = levelDetails.name;
@@ -4502,14 +4957,16 @@
       collectionScore.textContent = String(
         activeLevel === 4
           ? levelFourScore
-          : activeLevel === 5 ? levelThreeScore + levelFourScore : levelThreeScore,
+          : activeLevel === 5 ? levelFiveScore : levelThreeScore,
       );
       rareCrystalCount.textContent = String(rareCount);
       lastCollectionInventory = inventoryStatus;
     }
-    if (levelFourHighScore !== lastLevelFourHighScore) {
-      levelFourHighScoreLabel.textContent = String(levelFourHighScore);
-      lastLevelFourHighScore = levelFourHighScore;
+    const activeHighScore = activeLevel === 5 ? levelFiveHighScore : levelFourHighScore;
+    if (activeHighScore !== lastLevelFourHighScore || levelChanged) {
+      levelFourHighScoreLabel.textContent = String(activeHighScore);
+      levelFourHighScoreName.textContent = activeLevel === 5 ? 'LEVEL 5 BEST' : 'LEVEL 4 BEST';
+      lastLevelFourHighScore = activeHighScore;
     }
     if (interactionMessage !== lastInteractionMessage) {
       interactionMessageLabel.textContent = interactionMessage;
@@ -4604,7 +5061,7 @@
 
     context.restore();
 
-    if (nearbyBarrierSwitch || nearbyLevelTwoExitGate || nearbyLevelThreeExitGate || nearbySecretEntrance || nearbyNode || nearbyCrystal) {
+    if (nearbyBarrierSwitch || nearbyLevelTwoExitGate || nearbyLevelThreeExitGate || nearbyLevelFiveExitGate || nearbySecretEntrance || nearbyNode || nearbyCrystal) {
       const prompt = nearbyBarrierSwitch
         ? isLevelTwoBarrierPowered(nearbyBarrierSwitch)
           ? openedLevelTwoBarriers.has(nearbyBarrierSwitch.id)
@@ -4623,6 +5080,8 @@
               : levelThreePuzzleComplete
                 ? 'E - COMPLETE LEVEL 3'
                 : 'ACTIVATE FIVE NODES FIRST'
+            : nearbyLevelFiveExitGate
+              ? 'E - FINAL CHALLENGE COMPLETE'
             : nearbySecretEntrance
             ? discoveredLevelThreeSecrets.has(nearbySecretEntrance.id)
               ? 'PASSAGE OPEN'
@@ -4634,18 +5093,22 @@
                   ? `E - OFFER ${nearbyNode.crystalType.toUpperCase()}`
                   : activeLevel === 4
                     ? getLevelFourPrompt(nearbyNode)
-                    : activeLevel === 2 ? 'E - ACTIVATE CRYSTAL' : 'E  ACTIVATE NODE'
+                    : activeLevel === 5
+                      ? getLevelFivePrompt(nearbyNode)
+                      : activeLevel === 2 ? 'E - ACTIVATE CRYSTAL' : 'E  ACTIVATE NODE'
               : activeLevel === 3
                 ? `E - COLLECT ${nearbyCrystal.rare ? 'RARE ' : ''}${nearbyCrystal.name.toUpperCase()}`
                 : 'E  ATTUNE TO CRYSTAL';
       const promptWidth = Math.max(166, prompt.length * 6.2 + 20);
       context.fillStyle = 'rgba(7, 13, 20, 0.88)';
       context.fillRect(player.x - promptWidth / 2, player.y - 128, promptWidth, 25);
-      context.strokeStyle = nearbyLevelThreeExitGate
+      context.strokeStyle = nearbyLevelFiveExitGate
+        ? levelFivePalette.gold.light
+        : nearbyLevelThreeExitGate
         ? levelThreePuzzleComplete ? '#aef7ff' : '#9d84be'
         : nearbySecretEntrance
           ? nearbySecretEntrance.colors.main
-          : (activeLevel === 3 || activeLevel === 4) && nearbyNode
+          : (activeLevel === 3 || activeLevel === 4 || activeLevel === 5) && nearbyNode
             ? nearbyNode.colors.main
             : activeLevel === 3 && nearbyCrystal
               ? nearbyCrystal.colors.main
@@ -4816,6 +5279,111 @@
       color: '#ff718d',
     });
     playErrorSound();
+  }
+
+  function interactWithLevelFiveNode(node) {
+    if (levelFiveChallengeFailed) {
+      interactionMessage = 'Time expired. Reset the final challenge to activate the master pantograph.';
+    } else if (levelFivePuzzleComplete || levelFiveChallengeFinished) {
+      interactionMessage = 'The master geode is awake. The northern crystal gate is open.';
+    } else if (activatedLevelFiveNodes.has(node.id)) {
+      interactionMessage = `${node.name} is already resonating. ${getLevelFiveProgressMessage()}`;
+    } else {
+      const expectedNode = levelFivePantographNodes[activatedLevelFiveNodes.size];
+      if (!expectedNode || node.id !== expectedNode.id) {
+        interactionMessage = `Out of sequence. Activate ${expectedNode ? expectedNode.name : 'the master heart'} next.`;
+        interactionEffects.push({
+          x: node.x,
+          y: node.y,
+          start: elapsed,
+          color: '#ff718d',
+        });
+        playErrorSound();
+      } else {
+        const crystal = node.crystalType
+          ? getAvailableLevelThreeCrystal(node.crystalType, false, true)
+          : null;
+        if (node.crystalType && !crystal) {
+          interactionMessage = `The ${getLevelFourCrystalLabel(node.crystalType)} crystal is missing. Return to Level 3 to collect another.`;
+          interactionEffects.push({
+            x: node.x,
+            y: node.y,
+            start: elapsed,
+            color: '#ff718d',
+          });
+          playErrorSound();
+        } else {
+          if (crystal) {
+            usedLevelFiveCrystals.add(crystal.id);
+            levelFivePuzzleCrystalUsage.set(node.id, crystal.id);
+          }
+          const rewards = [];
+          let points = 0;
+          if (!rewardedLevelFiveNodes.has(node.id)) {
+            rewardedLevelFiveNodes.add(node.id);
+            points += levelFiveNodePoints;
+            rewards.push(`NODE +${levelFiveNodePoints}`);
+            if (activatedLevelFiveNodes.size > 0) {
+              points += levelFiveConnectionPoints;
+              rewards.push(`LINK +${levelFiveConnectionPoints}`);
+            }
+          }
+          if (crystal && crystal.rare && !rewardedLevelFiveRareCrystals.has(crystal.id)) {
+            rewardedLevelFiveRareCrystals.add(crystal.id);
+            points += levelFiveRareCrystalPoints;
+            rewards.push(`RARE +${levelFiveRareCrystalPoints}`);
+          }
+          activatedLevelFiveNodes.add(node.id);
+          interactionEffects.push({
+            x: node.x,
+            y: node.y,
+            start: elapsed,
+            color: node.colors.light,
+            rare: crystal && crystal.rare === true,
+            points: crystal && crystal.rare ? levelFiveRareCrystalPoints : 0,
+          });
+          if (activatedLevelFiveNodes.size % 4 === 0) {
+            const stageIndex = Math.floor(activatedLevelFiveNodes.size / 4) - 1;
+            if (!rewardedLevelFiveStages.has(stageIndex)) {
+              rewardedLevelFiveStages.add(stageIndex);
+              points += levelFiveStagePoints;
+              rewards.push(`STAGE +${levelFiveStagePoints}`);
+            }
+          }
+          awardLevelFivePoints(points, rewards.join(' · '));
+          if (activatedLevelFiveNodes.size === levelFivePantographNodes.length) {
+            completeLevelFiveChallenge();
+            return;
+          }
+          const completedStage = activatedLevelFiveNodes.size % 4 === 0;
+          interactionMessage = completedStage
+            ? `${levelFiveStageNames[Math.floor(activatedLevelFiveNodes.size / 4) - 1]} aligned. ${getLevelFiveProgressMessage()}`
+            : `${node.name} connected. ${activatedLevelFiveNodes.size} of ${levelFivePantographNodes.length} nodes aligned.`;
+          playActivationSound();
+          playEnergyFlowSound();
+        }
+      }
+    }
+
+    messageUntil = elapsed + 5;
+    announcement.textContent = interactionMessage;
+    saveProgress();
+    updateHud(Math.hypot(player.vx, player.vy) > 24);
+  }
+
+  function interactWithLevelFiveExitGate() {
+    if (!nearbyLevelFiveExitGate || !levelFivePuzzleComplete) return;
+    interactionMessage = 'FINAL CHALLENGE COMPLETED! The master geode gate is open; the next chapter awaits.';
+    announcement.textContent = interactionMessage;
+    messageUntil = elapsed + 6;
+    interactionEffects.push({
+      x: levelFiveExitGate.x,
+      y: levelFiveExitGate.y,
+      start: elapsed,
+      color: levelFivePalette.gold.light,
+    });
+    playActivationSound();
+    updateHud(false);
   }
 
   function interactWithLevelThreeNode(node) {
@@ -5094,12 +5662,20 @@
       interactWithLevelFourExitGate();
       return;
     }
+    if (activeLevel === 5 && nearbyLevelFiveExitGate) {
+      interactWithLevelFiveExitGate();
+      return;
+    }
     if (activeLevel === 3 && nearbyNode) {
       interactWithLevelThreeNode(nearbyNode);
       return;
     }
     if (activeLevel === 4 && nearbyNode) {
       interactWithLevelFourNode(nearbyNode);
+      return;
+    }
+    if (activeLevel === 5 && nearbyNode) {
+      interactWithLevelFiveNode(nearbyNode);
       return;
     }
     if (nearbyNode) {
@@ -5558,6 +6134,7 @@
     pressedKeys.clear();
     nearbyCrystal = null;
     nearbyNode = null;
+    nearbyLevelFiveExitGate = false;
     saveProgress();
     lastTopbarStatus = '';
     updateHud(false);
@@ -5568,6 +6145,14 @@
 
   function startLevelFive() {
     if (!levelFiveUnlocked || !levelFourComplete) return;
+    if (!levelFiveChallengeStarted) {
+      levelFiveChallengeStarted = true;
+      levelFiveTimeRemaining = levelFiveTimeLimitSeconds;
+      levelFiveScore = 0;
+      levelFiveTimeBonus = 0;
+      lastLevelFourWarningSecond = 31;
+      levelFiveTimerSaveElapsed = 0;
+    }
     activeLevel = 5;
     gameShell.classList.remove('level-four-active', 'level-four-entering');
     gameShell.classList.add('level-five-active', 'level-five-entering');
@@ -5591,6 +6176,7 @@
     nearbyLevelThreeExitGate = false;
     nearbyLevelTwoExitGate = false;
     nearbyLevelFourExitGate = false;
+    nearbyLevelFiveExitGate = false;
     interactionEffects = [];
     interactionMessage = getLevelFiveInteractionMessage();
     messageUntil = 0;
@@ -5615,7 +6201,11 @@
     lastTopbarStatus = '';
     saveProgress();
     updateHud(false);
-    announcement.textContent = 'Level 5: Geode Final Challenge. Explore the branching galleries and the colossal central geode.';
+    announcement.textContent = levelFiveChallengeFailed
+      ? 'Level 5: time expired. Reset the final challenge when you are ready to retry.'
+      : levelFivePuzzleComplete
+        ? 'Level 5: final pantograph completed. The master geode is awake and its gate is open.'
+        : 'Level 5: final pantograph challenge. Activate 12 nodes in three stages before the five-minute timer expires.';
     playCrystalMasterArrivalSound();
     returnLevelOneButton.focus();
   }
@@ -5648,6 +6238,7 @@
     nearbyLevelThreeExitGate = false;
     nearbyLevelTwoExitGate = false;
     nearbyLevelFourExitGate = false;
+    nearbyLevelFiveExitGate = false;
     levelFiveIntroScreen.hidden = true;
     arrivalScreen.hidden = false;
     homeScreen.hidden = true;
@@ -5912,6 +6503,15 @@
     levelFourScore = 0;
     levelFourTimeBonus = 0;
     levelFourTimerSaveElapsed = 0;
+    levelFiveChallengeStarted = false;
+    levelFiveChallengeFinished = false;
+    levelFiveChallengeFailed = false;
+    levelFivePuzzleComplete = false;
+    levelFiveTimeRemaining = levelFiveTimeLimitSeconds;
+    levelFiveScore = 0;
+    levelFiveHighScore = 0;
+    levelFiveTimeBonus = 0;
+    levelFiveTimerSaveElapsed = 0;
     gamePaused = false;
     levelFourPausedByVisibility = false;
     activatedLevelFourNodes.clear();
@@ -5919,12 +6519,18 @@
     levelFourPuzzleCrystalUsage.clear();
     rewardedLevelFourNodes.clear();
     rewardedLevelFourRareCrystals.clear();
+    activatedLevelFiveNodes.clear();
+    usedLevelFiveCrystals.clear();
+    levelFivePuzzleCrystalUsage.clear();
+    rewardedLevelFiveNodes.clear();
+    rewardedLevelFiveRareCrystals.clear();
+    rewardedLevelFiveStages.clear();
     savedLevelOnePosition = null;
     savedLevelTwoPosition = null;
     savedLevelThreePosition = null;
     savedLevelFourPosition = null;
     savedLevelFivePosition = null;
-    gameShell.classList.remove('level-four-active', 'level-four-entering');
+    gameShell.classList.remove('level-four-active', 'level-four-entering', 'level-five-active', 'level-five-entering');
     victoryVisible = false;
     victoryScreen.hidden = true;
     levelTwoVictoryScreen.hidden = true;
@@ -5941,6 +6547,7 @@
     nearbySecretEntrance = null;
     nearbyLevelThreeObstacle = null;
     nearbyLevelThreeExitGate = false;
+    nearbyLevelFiveExitGate = false;
     interactionMessage = 'Approach a marked node or a glowing crystal.';
     messageUntil = 0;
     lastPlayerStatus = '';
@@ -5997,6 +6604,9 @@
         drawLevelFourMasterCrystal(elapsed);
         drawLevelFourPantographConnections(elapsed);
         drawPantographNodes(elapsed, levelFourPantographNodes, activatedLevelFourNodes);
+      } else if (activeLevel === 5) {
+        drawLevelFivePantographConnections(elapsed);
+        drawPantographNodes(elapsed, levelFivePantographNodes, activatedLevelFiveNodes);
       }
       drawInteractionEffects(elapsed);
       drawExplorer(elapsed);
@@ -6038,6 +6648,7 @@
     nearbySecretEntrance = null;
     nearbyLevelThreeObstacle = null;
     nearbyLevelThreeExitGate = false;
+    nearbyLevelFiveExitGate = false;
     nearbyLevelTwoExitGate = false;
     lastTopbarStatus = '';
     if (showArrival) {
@@ -6075,6 +6686,7 @@
   retryLevelFourButton.addEventListener('click', restartLevelFourChallenge);
   returnFromLevelFourResultsButton.addEventListener('click', returnToLevelThree);
   resetLevelFourPuzzleButton.addEventListener('click', resetLevelFourPuzzle);
+  resetLevelFivePuzzleButton.addEventListener('click', resetLevelFivePuzzle);
   returnFromLevelTwoButton.addEventListener('click', returnToLevelOne);
   enterLevelTwoButton.addEventListener('click', openLevelTwoIntro);
   enterLevelThreeButton.addEventListener('click', openLevelThreeIntro);
@@ -6137,7 +6749,7 @@
       setScreen(false);
       return;
     }
-    if (event.code === 'KeyP' && activeLevel === 4 && gameActive && !event.repeat) {
+    if (event.code === 'KeyP' && (activeLevel === 4 || activeLevel === 5) && gameActive && !event.repeat) {
       event.preventDefault();
       toggleLevelFourPause();
       return;
@@ -6156,10 +6768,12 @@
   document.addEventListener('visibilitychange', () => {
     if (
       document.hidden
-      && activeLevel === 4
+      && (activeLevel === 4 || activeLevel === 5)
       && gameActive
-      && levelFourChallengeStarted
-      && !levelFourChallengeFinished
+      && (
+        (activeLevel === 4 && levelFourChallengeStarted && !levelFourChallengeFinished)
+        || (activeLevel === 5 && levelFiveChallengeStarted && !levelFiveChallengeFinished)
+      )
       && !gamePaused
     ) {
       levelFourPausedByVisibility = true;

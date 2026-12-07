@@ -104,7 +104,7 @@
             <span class="inventory-chip inventory-gold" aria-label="Golden crystals">GOLD <span id="inventory-gold-count">0</span></span>
           </div>
           <p class="collection-score" id="collection-score-row" hidden><span id="collection-score-label">SCORE</span><span id="collection-score">0</span></p>
-          <p class="level-four-high-score" id="level-four-high-score-row" hidden>LEVEL 4 BEST <span id="level-four-high-score">0</span></p>
+          <p class="level-four-high-score" id="level-four-high-score-row" hidden><span id="level-four-high-score-name">LEVEL 4 BEST</span><span id="level-four-high-score">0</span></p>
           <p class="level-four-score-flash" id="level-four-score-flash" hidden aria-live="polite"></p>
           <p class="rare-crystal-count" id="rare-crystal-count-row" hidden>RARE FINDS <span id="rare-crystal-count">0</span></p>
           <p class="used-crystal-count" id="used-crystal-count-row" hidden><span id="used-crystal-count-label">USED IN PANTOGRAPH</span><span id="used-crystal-count">0 / 5</span></p>
@@ -115,6 +115,13 @@
             <p class="level-four-requirements" id="level-four-requirement-status"></p>
           </div>
           <button class="panel-action" id="reset-level-four-puzzle-button" type="button" hidden>RESTART CHALLENGE · RESET PANTOGRAPH</button>
+          <div class="level-five-puzzle-details" id="level-five-puzzle-details" hidden>
+            <p class="level-five-stage-status" id="level-five-stage-status" aria-live="polite">STAGE 1 / 3 · CROWN CIRCUIT</p>
+            <p class="level-five-guide-label">SEQUENCE · ACTIVATE IN ORDER</p>
+            <p class="level-five-sequence" id="level-five-sequence">EMBER → VERDANT → TIDE → VIOLET<br>SUN → EMBERGLASS → MIRROR → ECHO<br>WEST ANCHOR → NORTH ANCHOR → EAST ANCHOR → MASTER HEART</p>
+            <p class="level-five-requirements" id="level-five-requirement-status"></p>
+          </div>
+          <button class="panel-action" id="reset-level-five-puzzle-button" type="button" hidden>RESET FINAL CHALLENGE · REFUND SHARDS</button>
           <button class="panel-action" id="enter-level-two-button" type="button" hidden>ENTER LEVEL 2</button>
           <button class="panel-action" id="enter-level-three-button" type="button" hidden>ENTER LEVEL 3</button>
           <button class="panel-action" id="enter-level-four-button" type="button" hidden>ENTER LEVEL 4</button>
@@ -321,13 +328,16 @@
           <p class="eyebrow"><span class="eyebrow-line"></span> THE LAST LIGHT BELOW <span class="eyebrow-line"></span></p>
           <h2 id="level-five-intro-title">LEVEL 5 <span class="level-five-dash">–</span><br><span>GEODE FINAL CHALLENGE</span></h2>
           <p class="level-five-copy">
-            Descend into a vast, ancient cavern wrapped around a colossal
-            living geode. Follow glowing paths through the western galleries,
-            eastern crystal halls, and the central chamber. Explore freely;
-            the final pantograph challenge awaits in a later chapter.
+            Awaken the colossal geode by activating 12 crystal nodes in three
+            ordered stages. The five-minute timer starts when you enter. Offer
+            gold and purple crystals at their marked nodes; rare shards earn
+            extra points. Wrong links do not consume crystals.
           </p>
           <p class="level-five-objective">
-            OBJECTIVE <span>Explore the branching galleries and approach the central geode.</span>
+            OBJECTIVE <span>Complete all three sequences before time runs out to open the northern crystal gate.</span>
+          </p>
+          <p class="level-five-score-rules">
+            SCORING <span>NODE +120 · LINK +50 · RARE SHARD +200 · STAGE +300 · MASTER +750 · +5 / SECOND LEFT</span>
           </p>
           <div class="level-five-actions">
             <button class="start-button" id="start-level-five-button" type="button">
@@ -338,7 +348,7 @@
               <span aria-hidden="true">←</span> RETURN TO LEVEL 4
             </button>
           </div>
-          <p class="button-caption">WASD / ARROWS TO EXPLORE · CRYSTAL INVENTORY CARRIES FORWARD</p>
+          <p class="button-caption">WASD / ARROWS MOVE · E ACTIVATE · P PAUSE · RESET TO RETRY · INVENTORY CARRIES FORWARD</p>
         </div>
       </section>
 
