@@ -346,12 +346,22 @@ h2 span {
   z-index: 1;
 }
 
+.game-shell.level-five-active .arrival-card {
+  position: absolute;
+  bottom: 18px;
+  left: clamp(24px, 6vw, 82px);
+  width: auto;
+  z-index: 1;
+}
+
 .game-shell.level-two-active .arrival-card > :not(.game-actions),
 .game-shell.level-three-active .arrival-card > :not(.game-actions),
 .game-shell.level-four-active .arrival-card > :not(.game-actions),
+.game-shell.level-five-active .arrival-card > :not(.game-actions),
 .game-shell.level-two-active .chapter-mark,
 .game-shell.level-three-active .chapter-mark,
-.game-shell.level-four-active .chapter-mark {
+.game-shell.level-four-active .chapter-mark,
+.game-shell.level-five-active .chapter-mark {
   display: none;
 }
 
@@ -370,6 +380,11 @@ h2 span {
   margin-top: 0;
 }
 
+.game-shell.level-five-active .game-actions {
+  gap: 8px 16px;
+  margin-top: 0;
+}
+
 .game-shell.level-two-active .text-button {
   margin-top: 0;
   font-size: 8px;
@@ -381,6 +396,11 @@ h2 span {
 }
 
 .game-shell.level-four-active .text-button {
+  margin-top: 0;
+  font-size: 8px;
+}
+
+.game-shell.level-five-active .text-button {
   margin-top: 0;
   font-size: 8px;
 }
@@ -474,7 +494,8 @@ h2 span {
 
 .screen-level-two-intro,
 .screen-level-three-intro,
-.screen-level-four-intro {
+.screen-level-four-intro,
+.screen-level-five-intro {
   z-index: 3;
   display: flex;
   align-items: center;
@@ -497,6 +518,13 @@ h2 span {
   background:
     radial-gradient(ellipse at 58% 48%, rgba(65, 142, 175, 0.24), transparent 60%),
     rgba(5, 7, 15, 0.72);
+}
+
+.screen-level-five-intro {
+  background:
+    radial-gradient(ellipse at 50% 46%, rgba(209, 113, 111, 0.25), transparent 58%),
+    radial-gradient(ellipse at 70% 62%, rgba(93, 116, 187, 0.18), transparent 54%),
+    rgba(5, 7, 15, 0.76);
 }
 
 .screen-level-four-pause,
@@ -763,6 +791,92 @@ h2 span {
   margin-top: 18px;
 }
 
+.level-five-intro-card {
+  width: min(800px, 100%);
+  padding: clamp(30px, 5.5vw, 66px);
+  border: 1px solid rgba(255, 190, 149, 0.42);
+  background: linear-gradient(145deg, rgba(33, 18, 30, 0.97), rgba(17, 18, 34, 0.96));
+  box-shadow: 0 0 96px rgba(255, 113, 117, 0.17), 0 24px 80px rgba(0, 0, 0, 0.5);
+}
+
+.level-five-intro-card .eyebrow {
+  margin-bottom: 22px;
+  color: #ffe0c9;
+}
+
+.level-five-intro-card .eyebrow-line {
+  background: #ff9a89;
+  box-shadow: 0 0 12px rgba(255, 137, 132, 0.76);
+}
+
+.level-five-intro-card h2 {
+  font-size: clamp(46px, 6.6vw, 82px);
+  line-height: 0.98;
+}
+
+.level-five-intro-card h2 span {
+  color: #ffc184;
+}
+
+.level-five-intro-card h2 .level-five-dash {
+  color: #a7dfff;
+  font-style: normal;
+}
+
+.level-five-copy {
+  max-width: 580px;
+  margin: 24px 0 0;
+  color: rgba(235, 226, 231, 0.8);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.level-five-objective {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin: 20px 0 0;
+  color: #ffc184;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.13em;
+}
+
+.level-five-objective span {
+  color: rgba(235, 226, 231, 0.76);
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+.level-five-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 25px;
+  margin-top: 25px;
+}
+
+.level-five-actions .start-button {
+  margin-top: 0;
+  border-color: rgba(255, 193, 132, 0.88);
+  color: #21121e;
+  background: #ffc184;
+}
+
+.level-five-actions .start-button:hover {
+  color: #fff4ea;
+  background: rgba(35, 18, 30, 0.94);
+}
+
+.level-five-actions .text-button {
+  margin-top: 0;
+}
+
+.level-five-intro-card .button-caption {
+  margin-top: 18px;
+}
+
 .level-three-intro-card {
   width: min(760px, 100%);
   padding: clamp(30px, 5.5vw, 66px);
@@ -841,6 +955,10 @@ h2 span {
 
 .game-shell.level-four-entering .cave-canvas {
   animation: level-four-reveal 1100ms ease both;
+}
+
+.game-shell.level-five-entering .cave-canvas {
+  animation: level-five-reveal 1300ms ease both;
 }
 
 .level-two-card {
@@ -989,6 +1107,12 @@ h2 span {
 }
 
 .game-shell.level-four-active .play-panel {
+  max-height: calc(100svh - 110px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.game-shell.level-five-active .play-panel {
   max-height: calc(100svh - 110px);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -1574,6 +1698,20 @@ h2 {
   }
 }
 
+@keyframes level-five-reveal {
+  0% {
+    filter: brightness(0.08) saturate(0.55) blur(4px);
+    transform: scale(1.055);
+  }
+  45% {
+    filter: brightness(0.76) saturate(1.14) blur(1px);
+  }
+  100% {
+    filter: brightness(1) saturate(1) blur(0);
+    transform: scale(1);
+  }
+}
+
 @media (max-width: 700px) {
   .game-shell {
     min-height: 580px;
@@ -1613,7 +1751,8 @@ h2 {
   .screen-victory,
   .screen-level-two-intro,
   .screen-level-three-intro,
-  .screen-level-four-intro {
+  .screen-level-four-intro,
+  .screen-level-five-intro {
     align-items: center;
     padding: 18px 30px 52px;
   }
@@ -1732,9 +1871,16 @@ h2 {
     margin-top: 0;
   }
 
+  .game-shell.level-five-active .arrival-card {
+    bottom: 12px;
+    left: 22px;
+    margin-top: 0;
+  }
+
   .game-shell.level-two-active .text-button,
   .game-shell.level-three-active .text-button,
-  .game-shell.level-four-active .text-button {
+  .game-shell.level-four-active .text-button,
+  .game-shell.level-five-active .text-button {
     font-size: 7px;
   }
 
@@ -1754,8 +1900,16 @@ h2 {
     padding: 30px 22px;
   }
 
+  .level-five-intro-card {
+    padding: 30px 22px;
+  }
+
   .level-four-intro-card h2 {
     font-size: clamp(40px, 11vw, 62px);
+  }
+
+  .level-five-intro-card h2 {
+    font-size: clamp(38px, 10.2vw, 62px);
   }
 
   .level-four-copy {
@@ -1777,6 +1931,29 @@ h2 {
   }
 
   .level-four-intro-card .button-caption {
+    margin-top: 20px;
+    font-size: 7px;
+  }
+
+  .level-five-copy {
+    margin-top: 16px;
+    font-size: 12px;
+  }
+
+  .level-five-actions {
+    gap: 14px;
+    margin-top: 20px;
+  }
+
+  .level-five-actions .start-button {
+    width: min(267px, 100%);
+  }
+
+  .level-five-actions .text-button {
+    font-size: 8px;
+  }
+
+  .level-five-intro-card .button-caption {
     margin-top: 20px;
     font-size: 7px;
   }
@@ -1970,7 +2147,8 @@ h2 {
   .screen-arrival,
   .screen-level-two-intro,
   .screen-level-three-intro,
-  .screen-level-four-intro {
+  .screen-level-four-intro,
+  .screen-level-five-intro {
     padding-right: 22px;
     padding-left: 22px;
   }

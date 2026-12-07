@@ -95,8 +95,8 @@
           <p class="mechanism-hint" id="mechanism-hint">Sequence: Sapphire → Amethyst → Jade.</p>
           <p class="level-two-control-hint" id="level-two-control-hint" hidden>WASD / ARROWS MOVE · E INTERACT</p>
           <p class="crystal-count"><span id="crystal-count-label">CRYSTALS</span> <span id="crystal-count">0 / 6</span></p>
-          <p class="attuned-crystal-count" id="attuned-crystal-count-row" hidden>ATTUNED <span id="attuned-crystal-count">0 / 11</span></p>
-          <div class="crystal-inventory" id="crystal-inventory" aria-label="Level 3 crystal inventory" hidden>
+          <p class="attuned-crystal-count" id="attuned-crystal-count-row" hidden><span id="attuned-crystal-count-label">ATTUNED</span> <span id="attuned-crystal-count">0 / 11</span></p>
+          <div class="crystal-inventory" id="crystal-inventory" aria-label="Expedition crystal inventory" hidden>
             <span class="inventory-chip inventory-pink" aria-label="Pink crystals">PINK <span id="inventory-pink-count">0</span></span>
             <span class="inventory-chip inventory-blue" aria-label="Blue crystals">BLUE <span id="inventory-blue-count">0</span></span>
             <span class="inventory-chip inventory-purple" aria-label="Purple crystals">PURPLE <span id="inventory-purple-count">0</span></span>
@@ -118,6 +118,7 @@
           <button class="panel-action" id="enter-level-two-button" type="button" hidden>ENTER LEVEL 2</button>
           <button class="panel-action" id="enter-level-three-button" type="button" hidden>ENTER LEVEL 3</button>
           <button class="panel-action" id="enter-level-four-button" type="button" hidden>ENTER LEVEL 4</button>
+          <button class="panel-action" id="enter-level-five-button" type="button" hidden>ENTER LEVEL 5</button>
           <button class="panel-action" id="return-level-one-button" type="button" hidden>RETURN TO LEVEL 1</button>
         </aside>
         <p class="chapter-mark">CHAPTER <span id="chapter-number">01</span><span class="chapter-divider"> / </span><span id="chapter-name">THE FIRST LIGHT</span></p>
@@ -303,11 +304,41 @@
           <p class="level-four-victory-score">FINAL SCORE <span id="level-four-victory-score">0</span></p>
           <p class="level-four-victory-score">TIME BONUS <span id="level-four-victory-time-bonus">+0</span></p>
           <p class="level-four-victory-score">CRYSTALS <span id="level-four-victory-crystal-summary">0 collected · 0 rare · 0 offered</span></p>
+          <button class="start-button continue-button" id="enter-level-five-from-victory-button" type="button">
+            <span>ENTER LEVEL 5 · GEODE FINAL CHALLENGE</span>
+            <span class="button-arrow" aria-hidden="true">↗</span>
+          </button>
           <button class="start-button continue-button" id="continue-after-level-four-victory-button" type="button">
             <span>CONTINUE EXPLORING LEVEL 4</span>
             <span class="button-arrow" aria-hidden="true">↗</span>
           </button>
-          <p class="victory-caption">LEVEL 5 IS UNLOCKED · ITS WORLD WILL ARRIVE IN A FUTURE PHASE</p>
+          <p class="victory-caption">LEVEL 5 UNLOCKED · DESCEND INTO THE FINAL GEODE</p>
+        </div>
+      </section>
+
+      <section class="screen screen-level-five-intro" id="level-five-intro-screen" aria-labelledby="level-five-intro-title" hidden>
+        <div class="level-five-intro-card">
+          <p class="eyebrow"><span class="eyebrow-line"></span> THE LAST LIGHT BELOW <span class="eyebrow-line"></span></p>
+          <h2 id="level-five-intro-title">LEVEL 5 <span class="level-five-dash">–</span><br><span>GEODE FINAL CHALLENGE</span></h2>
+          <p class="level-five-copy">
+            Descend into a vast, ancient cavern wrapped around a colossal
+            living geode. Follow glowing paths through the western galleries,
+            eastern crystal halls, and the central chamber. Explore freely;
+            the final pantograph challenge awaits in a later chapter.
+          </p>
+          <p class="level-five-objective">
+            OBJECTIVE <span>Explore the branching galleries and approach the central geode.</span>
+          </p>
+          <div class="level-five-actions">
+            <button class="start-button" id="start-level-five-button" type="button">
+              <span>START FINAL LEVEL</span>
+              <span class="button-arrow" aria-hidden="true">↗</span>
+            </button>
+            <button class="text-button" id="return-from-level-five-button" type="button">
+              <span aria-hidden="true">←</span> RETURN TO LEVEL 4
+            </button>
+          </div>
+          <p class="button-caption">WASD / ARROWS TO EXPLORE · CRYSTAL INVENTORY CARRIES FORWARD</p>
         </div>
       </section>
 

@@ -15,6 +15,7 @@
   const levelFourPauseScreen = document.getElementById('level-four-pause-screen');
   const levelFourResultsScreen = document.getElementById('level-four-results-screen');
   const levelFourVictoryScreen = document.getElementById('level-four-victory-screen');
+  const levelFiveIntroScreen = document.getElementById('level-five-intro-screen');
   const startButton = document.getElementById('start-button');
   const returnButton = document.getElementById('return-button');
   const restartButton = document.getElementById('restart-button');
@@ -32,6 +33,9 @@
   const retryLevelFourButton = document.getElementById('retry-level-four-button');
   const returnFromLevelFourResultsButton = document.getElementById('return-from-level-four-results-button');
   const continueAfterLevelFourVictoryButton = document.getElementById('continue-after-level-four-victory-button');
+  const enterLevelFiveFromVictoryButton = document.getElementById('enter-level-five-from-victory-button');
+  const startLevelFiveButton = document.getElementById('start-level-five-button');
+  const returnFromLevelFiveButton = document.getElementById('return-from-level-five-button');
   const levelFourPauseTitle = document.getElementById('level-four-pause-title');
   const levelFourResultsTitle = document.getElementById('level-four-results-title');
   const levelFourResultsCopy = document.getElementById('level-four-results-copy');
@@ -48,6 +52,7 @@
   const startLevelTwoButton = document.getElementById('start-level-two-button');
   const enterLevelThreeButton = document.getElementById('enter-level-three-button');
   const enterLevelFourButton = document.getElementById('enter-level-four-button');
+  const enterLevelFiveButton = document.getElementById('enter-level-five-button');
   const returnFromLevelTwoButton = document.getElementById('return-from-level-two-button');
   const returnFromLevelFourButton = document.getElementById('return-from-level-four-button');
   const enterLevelTwoButton = document.getElementById('enter-level-two-button');
@@ -92,6 +97,7 @@
   const usedCrystalCount = document.getElementById('used-crystal-count');
   const usedCrystalCountLabel = document.getElementById('used-crystal-count-label');
   const attunedCrystalCountRow = document.getElementById('attuned-crystal-count-row');
+  const attunedCrystalCountLabel = document.getElementById('attuned-crystal-count-label');
   const attunedCrystalCount = document.getElementById('attuned-crystal-count');
   const levelFourPuzzleDetails = document.getElementById('level-four-puzzle-details');
   const levelFourRequirementStatus = document.getElementById('level-four-requirement-status');
@@ -136,6 +142,13 @@
     cyan: { main: '#62e8f4', light: '#d9ffff', dark: '#236e87', shadow: '#38d6ed' },
     violet: { main: '#bd8bff', light: '#f0dfff', dark: '#62408f', shadow: '#a66cff' },
     white: { main: '#e8f2ff', light: '#ffffff', dark: '#73849f', shadow: '#b7d9ff' },
+  };
+  const levelFivePalette = {
+    red: { main: '#ff536f', light: '#ffd8de', dark: '#7e243b', shadow: '#ff315e' },
+    gold: { main: '#ffd16f', light: '#fff5cb', dark: '#8c5425', shadow: '#ffc04f' },
+    blue: { main: '#64cfff', light: '#d9f6ff', dark: '#245b8d', shadow: '#45b8ff' },
+    purple: { main: '#c18cff', light: '#f0deff', dark: '#57347f', shadow: '#a267ef' },
+    white: { main: '#f1f5ff', light: '#ffffff', dark: '#7f8ca6', shadow: '#c8e5ff' },
   };
   const crystalClusters = [
     { id: 'blue-west', name: 'Azure', x: 144, y: 785, scale: 1.24, colors: palette.blue, seed: 1 },
@@ -206,6 +219,19 @@
     { x: 1292, y: 728, scale: 1.3, colors: levelFourPalette.gold, seed: 87 },
     { x: 1002, y: 786, scale: 0.82, colors: levelFourPalette.cyan, seed: 88 },
     { x: 720, y: 564, scale: 0.64, colors: levelFourPalette.violet, seed: 89 },
+  ];
+  const levelFiveCrystalClusters = [
+    { x: 160, y: 738, scale: 1.18, colors: levelFivePalette.red, seed: 101 },
+    { x: 326, y: 532, scale: 0.78, colors: levelFivePalette.purple, seed: 102 },
+    { x: 500, y: 354, scale: 0.76, colors: levelFivePalette.blue, seed: 103 },
+    { x: 708, y: 246, scale: 0.8, colors: levelFivePalette.white, seed: 104 },
+    { x: 942, y: 354, scale: 0.8, colors: levelFivePalette.gold, seed: 105 },
+    { x: 1114, y: 532, scale: 0.72, colors: levelFivePalette.blue, seed: 106 },
+    { x: 1284, y: 734, scale: 1.08, colors: levelFivePalette.red, seed: 107 },
+    { x: 278, y: 382, scale: 0.42, colors: levelFivePalette.gold, seed: 108 },
+    { x: 1164, y: 382, scale: 0.46, colors: levelFivePalette.purple, seed: 109 },
+    { x: 548, y: 632, scale: 0.44, colors: levelFivePalette.white, seed: 110 },
+    { x: 874, y: 632, scale: 0.48, colors: levelFivePalette.red, seed: 111 },
   ];
   const levelFourAncientDoors = [
     { x: 284, y: 421, width: 112, height: 164, color: levelFourPalette.red, symbol: 'ᚱ' },
@@ -419,6 +445,8 @@
   let savedLevelOnePosition = null;
   let savedLevelTwoPosition = null;
   let savedLevelThreePosition = null;
+  let savedLevelFourPosition = null;
+  let savedLevelFivePosition = null;
   let victoryVisible = false;
   let audioContext = null;
   let interactionMessage = 'Approach a marked node or a glowing crystal.';
@@ -629,6 +657,14 @@
     0.39,
     ['#ff7b88', '#ffd77d', '#70e9f4', '#c49aff', '#e7f2ff'],
   );
+  const levelFiveEnvironment = createSceneDetails(
+    5123,
+    176,
+    128,
+    0.5,
+    0.46,
+    ['#ff6576', '#ffd47a', '#67ceff', '#bd8cff', '#eff6ff'],
+  );
 
   function getActivePantographNodes() {
     if (activeLevel === 1) return pantographNodes;
@@ -654,7 +690,7 @@
   function getActiveCrystalClusters() {
     if (activeLevel === 1) return crystalClusters;
     if (activeLevel === 2) return levelTwoCrystalClusters;
-    if (activeLevel === 4) return [];
+    if (activeLevel === 4 || activeLevel === 5) return [];
     return getAllLevelThreeCrystalClusters().filter(
       (cluster) => !cluster.secretId || discoveredLevelThreeSecrets.has(cluster.secretId),
     );
@@ -1147,6 +1183,14 @@
     return `Find the ${nextNode.name} node and press E to activate it.`;
   }
 
+  function getLevelFiveProgressMessage() {
+    return 'Explore the branching galleries, follow the glowing seams, and approach the giant geode.';
+  }
+
+  function getLevelFiveInteractionMessage() {
+    return 'The ancient arches open onto the western and eastern crystal halls.';
+  }
+
   function isLevelTwoBarrierPowered(barrier) {
     return activatedLevelTwoNodes.has(barrier.nodeId);
   }
@@ -1454,6 +1498,8 @@
       drawLevelThreeBackground(time);
     } else if (activeLevel === 4) {
       drawLevelFourBackground(time);
+    } else if (activeLevel === 5) {
+      drawLevelFiveBackground(time);
     } else {
       drawLevelOneBackground(time);
     }
@@ -1753,6 +1799,322 @@
     drawLevelFourAncientDoors(time);
     drawLevelFourWallSymbols(time);
     drawAtmosphere(time, levelFourEnvironment.particles);
+  }
+
+  function drawLevelFiveBackground(time) {
+    const stone = context.createLinearGradient(0, 0, 0, scene.height);
+    stone.addColorStop(0, '#160b19');
+    stone.addColorStop(0.38, '#21121e');
+    stone.addColorStop(0.72, '#17131f');
+    stone.addColorStop(1, '#090d16');
+    context.fillStyle = stone;
+    context.fillRect(0, 0, scene.width, scene.height);
+
+    const deepGlow = context.createRadialGradient(720, 464, 18, 720, 464, 690);
+    deepGlow.addColorStop(0, 'rgba(255, 164, 91, 0.21)');
+    deepGlow.addColorStop(0.32, 'rgba(153, 77, 132, 0.19)');
+    deepGlow.addColorStop(0.68, 'rgba(57, 91, 145, 0.1)');
+    deepGlow.addColorStop(1, 'rgba(5, 8, 17, 0)');
+    context.fillStyle = deepGlow;
+    context.fillRect(0, 0, scene.width, scene.height);
+
+    drawLevelFiveCaveWalls();
+    drawLevelFiveCavePaths(time);
+    drawLevelFiveAncientStructures(time);
+    drawLevelFiveGrandGeode(time);
+    drawCrystalClusters(time, levelFiveCrystalClusters);
+    drawLevelFiveWallSymbols(time);
+    drawAtmosphere(time, levelFiveEnvironment.particles);
+  }
+
+  function drawLevelFiveCaveWalls() {
+    polygon(
+      [[0, 0], [1440, 0], [1440, 114], [1368, 149], [1296, 116], [1220, 171],
+        [1140, 124], [1058, 181], [974, 124], [892, 179], [808, 126], [720, 190],
+        [632, 126], [548, 177], [462, 123], [378, 174], [294, 117], [210, 166],
+        [128, 119], [52, 151], [0, 117]],
+      '#241522',
+    );
+    polygon(
+      [[0, 92], [148, 139], [222, 226], [181, 309], [248, 393], [184, 476],
+        [251, 565], [190, 656], [244, 746], [170, 842], [124, 900], [0, 900]],
+      '#211522',
+    );
+    polygon(
+      [[1440, 90], [1301, 142], [1234, 229], [1296, 313], [1228, 398], [1292, 486],
+        [1222, 573], [1284, 663], [1228, 755], [1302, 846], [1357, 900], [1440, 900]],
+      '#1c1725',
+    );
+    polygon(
+      [[0, 0], [1440, 0], [1440, 76], [1350, 95], [1266, 63], [1171, 103],
+        [1083, 64], [992, 104], [900, 67], [810, 108], [720, 70], [630, 108],
+        [538, 65], [447, 101], [356, 62], [264, 100], [174, 60], [82, 98], [0, 67]],
+      '#0b0c16',
+    );
+    polygon(
+      [[0, 764], [112, 730], [218, 764], [328, 724], [440, 764], [552, 728],
+        [664, 766], [776, 727], [888, 765], [1000, 726], [1112, 765], [1224, 726],
+        [1332, 762], [1440, 728], [1440, 900], [0, 900]],
+      '#12131c',
+    );
+
+    const ridges = [
+      [[32, 222], [170, 174], [242, 260], [190, 345], [92, 370], [0, 330]],
+      [[0, 492], [162, 421], [240, 501], [180, 594], [72, 627], [0, 584]],
+      [[1440, 220], [1308, 176], [1234, 258], [1286, 346], [1384, 377], [1440, 335]],
+      [[1440, 496], [1284, 423], [1211, 509], [1276, 600], [1375, 633], [1440, 592]],
+      [[410, 82], [478, 117], [506, 226], [474, 310], [441, 224]],
+      [[1026, 82], [1092, 116], [1123, 224], [1088, 307], [1054, 220]],
+    ];
+    ridges.forEach((ridge, index) => {
+      polygon(ridge, index % 2 ? '#2b1d2b' : '#261b2b', 'rgba(231, 184, 202, 0.11)', 1);
+    });
+
+    levelFiveEnvironment.rocks.forEach((rock) => {
+      context.save();
+      context.translate(rock.x, rock.y);
+      context.rotate(rock.angle);
+      const shades = ['#2b202c', '#22202d', '#30232e'];
+      polygon(
+        [[-rock.size, 0], [-rock.size * 0.38, -rock.size * 0.76],
+          [rock.size * 0.7, -rock.size * 0.54], [rock.size, rock.size * 0.16],
+          [0, rock.size * 0.74]],
+        shades[rock.shade],
+      );
+      context.restore();
+    });
+  }
+
+  function drawLevelFiveCavePaths(time) {
+    const paths = [
+      { color: '#ffc36f', draw() {
+        context.moveTo(720, 876);
+        context.bezierCurveTo(702, 775, 746, 692, 720, 612);
+        context.bezierCurveTo(693, 550, 690, 500, 720, 438);
+        context.bezierCurveTo(738, 370, 720, 315, 720, 220);
+      } },
+      { color: '#67ccff', draw() {
+        context.moveTo(715, 628);
+        context.bezierCurveTo(623, 606, 574, 580, 496, 566);
+        context.bezierCurveTo(412, 554, 348, 534, 238, 548);
+        context.bezierCurveTo(212, 490, 247, 427, 305, 374);
+        context.bezierCurveTo(358, 331, 405, 316, 505, 328);
+      } },
+      { color: '#bd8cff', draw() {
+        context.moveTo(725, 626);
+        context.bezierCurveTo(813, 603, 870, 578, 946, 563);
+        context.bezierCurveTo(1030, 546, 1104, 533, 1200, 550);
+        context.bezierCurveTo(1236, 486, 1202, 420, 1140, 373);
+        context.bezierCurveTo(1083, 330, 1031, 314, 935, 326);
+      } },
+      { color: '#ff647d', draw() {
+        context.moveTo(720, 452);
+        context.bezierCurveTo(638, 432, 576, 405, 524, 350);
+        context.moveTo(720, 452);
+        context.bezierCurveTo(802, 432, 866, 405, 918, 350);
+      } },
+    ];
+    paths.forEach((path, index) => {
+      context.save();
+      context.lineCap = 'round';
+      context.globalCompositeOperation = 'lighter';
+      context.beginPath();
+      path.draw();
+      context.globalAlpha = 0.13;
+      context.strokeStyle = path.color;
+      context.shadowColor = path.color;
+      context.shadowBlur = 30;
+      context.lineWidth = 34;
+      context.stroke();
+      context.globalAlpha = 0.3;
+      context.shadowBlur = 13;
+      context.lineWidth = 6;
+      context.stroke();
+      context.globalAlpha = 0.66;
+      context.shadowBlur = 6;
+      context.lineWidth = 1.5;
+      context.setLineDash([8, 18]);
+      context.lineDashOffset = -time * (28 + index * 6);
+      context.stroke();
+      context.restore();
+    });
+
+    context.save();
+    context.globalAlpha = 0.32;
+    context.strokeStyle = 'rgba(245, 220, 199, 0.35)';
+    context.lineWidth = 1.3;
+    [
+      [720, 862, 720, 656],
+      [722, 613, 494, 570],
+      [718, 613, 946, 568],
+      [240, 548, 319, 383],
+      [1200, 550, 1130, 382],
+    ].forEach(([startX, startY, endX, endY]) => {
+      context.beginPath();
+      context.moveTo(startX, startY);
+      context.lineTo(endX, endY);
+      context.stroke();
+    });
+    context.restore();
+  }
+
+  function drawLevelFiveAncientStructures(time) {
+    const structures = [
+      { x: 290, y: 537, color: levelFivePalette.blue, symbol: 'ᚷ' },
+      { x: 1152, y: 538, color: levelFivePalette.red, symbol: 'ᛟ' },
+      { x: 720, y: 290, color: levelFivePalette.gold, symbol: '✧' },
+    ];
+    structures.forEach((structure, index) => {
+      const pulse = 0.72 + (Math.sin(time * 1.05 + index * 1.7) + 1) * 0.14;
+      const left = structure.x - 42;
+      const top = structure.y - 112;
+      context.save();
+      context.globalCompositeOperation = 'lighter';
+      context.globalAlpha = 0.13 * pulse;
+      context.fillStyle = structure.color.shadow;
+      context.shadowColor = structure.color.shadow;
+      context.shadowBlur = 28;
+      context.fillRect(left - 8, top + 36, 100, 82);
+      context.globalAlpha = 0.12 * pulse;
+      context.fillStyle = structure.color.main;
+      context.fillRect(left + 8, top + 45, 68, 72);
+      context.globalAlpha = 0.34 * pulse;
+      context.strokeStyle = structure.color.light;
+      context.lineWidth = 1.2;
+      context.beginPath();
+      context.moveTo(structure.x, top + 46);
+      context.lineTo(structure.x, structure.y - 8);
+      context.moveTo(left + 23, top + 69);
+      context.lineTo(left + 61, top + 69);
+      context.stroke();
+      context.globalAlpha = 0.48 * pulse;
+      context.strokeStyle = structure.color.main;
+      context.lineWidth = 5;
+      context.beginPath();
+      context.moveTo(left, structure.y);
+      context.lineTo(left, top + 32);
+      context.quadraticCurveTo(structure.x, top - 22, left + 84, top + 32);
+      context.lineTo(left + 84, structure.y);
+      context.stroke();
+      context.globalAlpha = 0.7 * pulse;
+      context.font = '26px Georgia, serif';
+      context.textAlign = 'center';
+      context.fillStyle = structure.color.light;
+      context.fillText(structure.symbol, structure.x, top + 45);
+      context.restore();
+
+      context.save();
+      context.strokeStyle = 'rgba(234, 215, 202, 0.22)';
+      context.lineWidth = 3;
+      context.beginPath();
+      context.moveTo(left - 20, structure.y);
+      context.lineTo(left - 15, top + 28);
+      context.lineTo(structure.x, top - 32);
+      context.lineTo(left + 99, top + 28);
+      context.lineTo(left + 104, structure.y);
+      context.stroke();
+      context.restore();
+    });
+  }
+
+  function drawLevelFiveGrandGeode(time) {
+    const center = { x: 720, y: 470 };
+    const pulse = (Math.sin(time * 1.1) + 1) * 0.5;
+    const halo = context.createRadialGradient(center.x, center.y, 36, center.x, center.y, 352);
+    halo.addColorStop(0, `rgba(255, 197, 123, ${0.19 + pulse * 0.09})`);
+    halo.addColorStop(0.42, `rgba(158, 95, 183, ${0.16 + pulse * 0.05})`);
+    halo.addColorStop(1, 'rgba(34, 24, 47, 0)');
+    context.fillStyle = halo;
+    context.fillRect(center.x - 370, center.y - 330, 740, 670);
+
+    context.save();
+    context.globalAlpha = 0.44 + pulse * 0.12;
+    context.strokeStyle = '#d6a8ff';
+    context.shadowColor = '#b676ff';
+    context.shadowBlur = 24;
+    context.lineWidth = 2;
+    context.setLineDash([14, 11]);
+    context.lineDashOffset = -time * 12;
+    context.beginPath();
+    context.ellipse(center.x, center.y + 42, 287, 174, 0, 0, Math.PI * 2);
+    context.stroke();
+    context.setLineDash([]);
+
+    context.globalAlpha = 0.35;
+    context.strokeStyle = '#ffe0a6';
+    context.lineWidth = 1.2;
+    for (let index = 0; index < 12; index += 1) {
+      const angle = (index / 12) * Math.PI * 2 - Math.PI / 2;
+      context.beginPath();
+      context.moveTo(center.x + Math.cos(angle) * 194, center.y + 38 + Math.sin(angle) * 116);
+      context.lineTo(center.x + Math.cos(angle) * 282, center.y + 42 + Math.sin(angle) * 170);
+      context.stroke();
+    }
+    context.restore();
+
+    context.save();
+    context.globalAlpha = 0.6;
+    polygon(
+      [[720, 232], [793, 318], [842, 418], [827, 526], [770, 606],
+        [720, 631], [664, 596], [612, 508], [599, 409], [643, 314]],
+      'rgba(33, 25, 45, 0.52)',
+      'rgba(236, 199, 245, 0.38)',
+      2,
+    );
+    context.restore();
+
+    drawCrystal(center.x, center.y + 132, 270 + pulse * 9, levelFivePalette.white, 0, time, 121);
+    drawCrystal(center.x - 116, center.y + 135, 174, levelFivePalette.blue, -0.14, time, 122);
+    drawCrystal(center.x + 123, center.y + 142, 194, levelFivePalette.gold, 0.13, time, 123);
+    drawCrystal(center.x - 48, center.y + 157, 145, levelFivePalette.purple, -0.22, time, 124);
+    drawCrystal(center.x + 60, center.y + 154, 156, levelFivePalette.red, 0.19, time, 125);
+
+    context.save();
+    context.globalCompositeOperation = 'lighter';
+    for (let index = 0; index < 20; index += 1) {
+      const angle = time * 0.24 + index * Math.PI * 2 / 20;
+      const orbit = 150 + Math.sin(time + index) * 18;
+      context.globalAlpha = 0.28 + (Math.sin(time * 1.7 + index) + 1) * 0.22;
+      context.fillStyle = [levelFivePalette.red, levelFivePalette.gold, levelFivePalette.blue, levelFivePalette.purple, levelFivePalette.white][index % 5].light;
+      context.shadowColor = context.fillStyle;
+      context.shadowBlur = 14;
+      context.beginPath();
+      context.arc(center.x + Math.cos(angle) * orbit, center.y + 54 + Math.sin(angle) * orbit * 0.58, 2 + (index % 3) * 0.6, 0, Math.PI * 2);
+      context.fill();
+    }
+    context.restore();
+  }
+
+  function drawLevelFiveWallSymbols(time) {
+    const symbols = [
+      { x: 395, y: 276, color: levelFivePalette.red, phase: 0.2 },
+      { x: 1048, y: 276, color: levelFivePalette.blue, phase: 1.4 },
+      { x: 180, y: 619, color: levelFivePalette.gold, phase: 2.2 },
+      { x: 1264, y: 617, color: levelFivePalette.purple, phase: 3.1 },
+    ];
+    symbols.forEach((symbol) => {
+      const pulse = 0.6 + (Math.sin(time * 1.3 + symbol.phase) + 1) * 0.17;
+      context.save();
+      context.translate(symbol.x, symbol.y);
+      context.globalCompositeOperation = 'lighter';
+      context.globalAlpha = pulse;
+      context.strokeStyle = symbol.color.main;
+      context.shadowColor = symbol.color.shadow;
+      context.shadowBlur = 16;
+      context.lineWidth = 1.5;
+      context.beginPath();
+      context.arc(0, 0, 30 + Math.sin(time + symbol.phase) * 2, 0, Math.PI * 2);
+      context.moveTo(-17, 0);
+      context.lineTo(17, 0);
+      context.moveTo(0, -17);
+      context.lineTo(0, 17);
+      context.moveTo(-12, -12);
+      context.lineTo(12, 12);
+      context.moveTo(12, -12);
+      context.lineTo(-12, 12);
+      context.stroke();
+      context.restore();
+    });
   }
 
   function drawLevelFourCaveWalls() {
@@ -3776,7 +4138,7 @@
           ? getLevelTwoProgressMessage()
           : activeLevel === 3
             ? getLevelThreeProgressMessage()
-            : getLevelFourProgressMessage();
+            : activeLevel === 4 ? getLevelFourProgressMessage() : getLevelFiveInteractionMessage();
     }
 
     interactionEffects = interactionEffects.filter((effect) => elapsed - effect.start < (effect.rare ? 1.7 : 1.15));
@@ -3794,7 +4156,7 @@
     const nodesComplete = isActivePantographComplete();
     const openedBarrierCount = openedLevelTwoBarriers.size;
     const foundSecretCount = discoveredLevelThreeSecrets.size;
-    const hasCollectionInventory = activeLevel === 3 || activeLevel === 4;
+    const hasCollectionInventory = activeLevel === 3 || activeLevel === 4 || activeLevel === 5;
     const crystalTotal = hasCollectionInventory
       ? levelThreeCrystalClusters.length + levelThreeHiddenCrystalClusters.length
       : activeCrystalClusters.length;
@@ -3802,6 +4164,8 @@
       ? levelFourComplete
         ? 'EXPLORER · LEVEL 4 COMPLETE'
         : `EXPLORER · LEVEL 4 · ${isMoving ? 'WALKING' : 'IDLE'}`
+      : activeLevel === 5
+      ? `EXPLORER · LEVEL 5 · ${isMoving ? 'WALKING' : 'IDLE'}`
       : activeLevel === 3
       ? levelThreeComplete
         ? 'EXPLORER · LEVEL 3 COMPLETE'
@@ -3832,6 +4196,8 @@
         : activatedLevelFourNodes.size < 4
           ? `CROWN ARC · ${activatedLevelFourNodes.size} / 4`
           : `ROOT ARC · ${activatedLevelFourNodes.size} / ${levelFourPantographNodes.length}`
+      : activeLevel === 5
+      ? 'THE FINAL GEODE · UNCHARTED'
       : activeLevel === 3
       ? levelThreeComplete
         ? 'LEVEL 3 · COMPLETE'
@@ -3849,6 +4215,8 @@
             : 'PANTOGRAPH · DORMANT';
     const hint = activeLevel === 4
       ? getLevelFourProgressMessage()
+      : activeLevel === 5
+      ? getLevelFiveProgressMessage()
       : activeLevel === 3
       ? getLevelThreeProgressMessage()
       : activeLevel === 2
@@ -3870,6 +4238,8 @@
           : levelFourPuzzleComplete
             ? 'MASTER CRYSTAL AWAKENED'
         : `MASTER NODES ${activeNodesSet.size}/${activeNodes.length}`
+      : activeLevel === 5
+      ? 'FINAL GEODE CAVE'
       : activeLevel === 3
       ? levelFourUnlocked ? 'LEVEL 4 UNLOCKED' : `HIDDEN AREAS ${foundSecretCount}/${levelThreeSecretEntrances.length}`
       : `NODES ${activeNodesSet.size}/${activeNodes.length} · CRYSTALS ${activeDiscoveries.size}/${crystalTotal}`;
@@ -3898,7 +4268,7 @@
     } else if (nearbyCrystal) {
       topbarStatus = 'CRYSTAL NEARBY';
     }
-    nodeCountRow.hidden = false;
+    nodeCountRow.hidden = activeLevel === 5;
     nodeCountLabel.textContent = activeLevel === 3
       ? 'PANTOGRAPH NODES'
       : activeLevel === 4 ? 'MASTER NODES' : 'NODES';
@@ -3911,8 +4281,10 @@
     barrierCount.textContent = `${openedBarrierCount} / ${levelTwoBarriers.length}`;
     crystalCountLabel.textContent = activeLevel === 3
       ? 'COLLECTED'
-      : activeLevel === 4 ? 'CRYSTALS FOUND' : 'CRYSTALS';
-    collectionScoreLabel.textContent = activeLevel === 4 ? 'LEVEL 4 SCORE' : 'SCORE';
+      : activeLevel === 4 || activeLevel === 5 ? 'CRYSTALS FOUND' : 'CRYSTALS';
+    collectionScoreLabel.textContent = activeLevel === 4
+      ? 'LEVEL 4 SCORE'
+      : activeLevel === 5 ? 'EXPEDITION SCORE' : 'SCORE';
     attunedCrystalCountRow.hidden = !hasCollectionInventory;
     crystalInventory.hidden = !hasCollectionInventory;
     collectionScoreRow.hidden = !hasCollectionInventory;
@@ -3935,26 +4307,34 @@
       lastLevelFourTimerText = timerText;
     }
     attunedCrystalCount.textContent = `${levelThreeDiscoveredCrystals.size} / ${crystalTotal}`;
+    attunedCrystalCountLabel.textContent = activeLevel === 5 ? 'RESONANT' : 'ATTUNED';
     levelFourPuzzleDetails.hidden = activeLevel !== 4 || !gameActive;
     resetLevelFourPuzzleButton.hidden = activeLevel !== 4 || !gameActive || levelFourComplete;
     usedCrystalCountLabel.textContent = activeLevel === 4
       ? 'LEVEL 4 CRYSTALS OFFERED'
-      : 'USED IN PANTOGRAPH';
+      : activeLevel === 5 ? 'OFFERED TO PANTOGRAPHS' : 'USED IN PANTOGRAPH';
     usedCrystalCount.textContent = activeLevel === 4
       ? `${usedLevelFourCrystals.size} / ${levelFourPantographNodes.filter((node) => node.crystalType).length}`
-      : `${usedLevelThreeCrystals.size} / ${levelThreePantographNodes.length}`;
+      : activeLevel === 5
+        ? `${usedLevelThreeCrystals.size + usedLevelFourCrystals.size} / ${levelThreePantographNodes.length + levelFourPantographNodes.filter((node) => node.crystalType).length}`
+        : `${usedLevelThreeCrystals.size} / ${levelThreePantographNodes.length}`;
     levelFourRequirementStatus.textContent = getLevelFourCrystalStatusText();
     levelTwoControlHint.hidden = activeLevel === 1;
     levelTwoControlHint.textContent = activeLevel === 3
       ? 'WASD / ARROWS MOVE · E COLLECT / ATTUNE'
-      : activeLevel === 4 ? 'WASD / ARROWS MOVE · E ATTUNE · P PAUSE' : 'WASD / ARROWS MOVE · E INTERACT';
+      : activeLevel === 4
+        ? 'WASD / ARROWS MOVE · E ATTUNE · P PAUSE'
+        : activeLevel === 5 ? 'WASD / ARROWS MOVE · EXPLORE THE CAVE' : 'WASD / ARROWS MOVE · E INTERACT';
     enterLevelTwoButton.hidden = activeLevel !== 1 || !levelTwoUnlocked;
     enterLevelThreeButton.hidden = activeLevel !== 2 || !levelThreeUnlocked;
     enterLevelFourButton.hidden = activeLevel !== 3 || !levelFourUnlocked;
+    enterLevelFiveButton.hidden = activeLevel !== 4 || !levelFiveUnlocked;
     returnLevelOneButton.hidden = activeLevel === 1;
     returnLevelOneButton.textContent = activeLevel === 4
       ? 'RETURN TO LEVEL 3'
-      : activeLevel === 3 ? 'RETURN TO LEVEL 2' : 'RETURN TO LEVEL 1';
+      : activeLevel === 5
+        ? 'RETURN TO LEVEL 4'
+        : activeLevel === 3 ? 'RETURN TO LEVEL 2' : 'RETURN TO LEVEL 1';
     const nodeStatusText = activeLevel === 4
       ? `${activeNodes.map((node) => `${node.id}:${activeNodesSet.has(node.id) ? '1' : '0'}`).join('|')}:${inventoryStatus}`
       : activeLevel === 3
@@ -4070,6 +4450,14 @@
           chapter: 'THE MASTER VAULT',
           aria: 'An advanced underground crystal vault with an eight-node pantograph, a master crystal, final crystal gate, ancient doors, and elevated cave paths',
         },
+        5: {
+          name: 'GEODE FINAL CHALLENGE',
+          eyebrow: ' THE FINAL GEODE CAVE',
+          title: ['The final', 'geode ', 'awaits.'],
+          copy: 'Explore the branching galleries around the colossal geode. Follow the glowing paths through ancient halls and hidden crystal chambers.',
+          chapter: 'THE LAST LIGHT BELOW',
+          aria: 'A vast final geode cave with branching crystal-lit paths, ancient arches, and a colossal multicolored geode',
+        },
       }[activeLevel];
       footerLevelName.textContent = levelDetails.name;
       arrivalEyebrow.lastChild.textContent = levelDetails.eyebrow;
@@ -4111,7 +4499,11 @@
       Object.keys(inventoryTypeCounts).forEach((type) => {
         inventoryTypeCounts[type].textContent = String(inventoryCounts[type]);
       });
-      collectionScore.textContent = String(activeLevel === 4 ? levelFourScore : levelThreeScore);
+      collectionScore.textContent = String(
+        activeLevel === 4
+          ? levelFourScore
+          : activeLevel === 5 ? levelThreeScore + levelFourScore : levelThreeScore,
+      );
       rareCrystalCount.textContent = String(rareCount);
       lastCollectionInventory = inventoryStatus;
     }
@@ -5140,6 +5532,139 @@
     }
   }
 
+  function openLevelFiveIntro() {
+    if (!levelFiveUnlocked || !levelFourComplete) return;
+    if (activeLevel === 4) {
+      savedLevelFourPosition = { x: player.x, y: player.y, facing: player.facing };
+    }
+    activeLevel = 5;
+    gameShell.classList.remove('level-four-active', 'level-four-entering', 'level-five-active');
+    gameShell.classList.add('level-five-entering');
+    homeScreen.hidden = true;
+    arrivalScreen.hidden = true;
+    victoryScreen.hidden = true;
+    levelTwoVictoryScreen.hidden = true;
+    levelThreeVictoryScreen.hidden = true;
+    levelFourVictoryScreen.hidden = true;
+    levelTwoIntroScreen.hidden = true;
+    levelThreeIntroScreen.hidden = true;
+    levelFourIntroScreen.hidden = true;
+    levelFourPauseScreen.hidden = true;
+    levelFourResultsScreen.hidden = true;
+    levelFiveIntroScreen.hidden = false;
+    gameActive = false;
+    gamePaused = false;
+    victoryVisible = false;
+    pressedKeys.clear();
+    nearbyCrystal = null;
+    nearbyNode = null;
+    saveProgress();
+    lastTopbarStatus = '';
+    updateHud(false);
+    statusLabel.textContent = 'LEVEL 5 UNLOCKED';
+    announcement.textContent = 'Level 5: Geode Final Challenge is unlocked. Enter the final cavern when you are ready.';
+    startLevelFiveButton.focus();
+  }
+
+  function startLevelFive() {
+    if (!levelFiveUnlocked || !levelFourComplete) return;
+    activeLevel = 5;
+    gameShell.classList.remove('level-four-active', 'level-four-entering');
+    gameShell.classList.add('level-five-active', 'level-five-entering');
+    if (savedLevelFivePosition) {
+      player.x = savedLevelFivePosition.x;
+      player.y = savedLevelFivePosition.y;
+      player.facing = savedLevelFivePosition.facing;
+    } else {
+      player.x = 720;
+      player.y = 804;
+      player.facing = 1;
+    }
+    player.vx = 0;
+    player.vy = 0;
+    pressedKeys.clear();
+    nearbyCrystal = null;
+    nearbyNode = null;
+    nearbyBarrierSwitch = null;
+    nearbySecretEntrance = null;
+    nearbyLevelThreeObstacle = null;
+    nearbyLevelThreeExitGate = false;
+    nearbyLevelTwoExitGate = false;
+    nearbyLevelFourExitGate = false;
+    interactionEffects = [];
+    interactionMessage = getLevelFiveInteractionMessage();
+    messageUntil = 0;
+    gameActive = true;
+    gamePaused = false;
+    victoryVisible = false;
+    homeScreen.hidden = true;
+    arrivalScreen.hidden = false;
+    victoryScreen.hidden = true;
+    levelTwoVictoryScreen.hidden = true;
+    levelThreeVictoryScreen.hidden = true;
+    levelFourVictoryScreen.hidden = true;
+    levelTwoIntroScreen.hidden = true;
+    levelThreeIntroScreen.hidden = true;
+    levelFourIntroScreen.hidden = true;
+    levelFourPauseScreen.hidden = true;
+    levelFourResultsScreen.hidden = true;
+    levelFiveIntroScreen.hidden = true;
+    lastPlayerStatus = '';
+    lastInteractionMessage = '';
+    lastCrystalCount = '';
+    lastTopbarStatus = '';
+    saveProgress();
+    updateHud(false);
+    announcement.textContent = 'Level 5: Geode Final Challenge. Explore the branching galleries and the colossal central geode.';
+    playCrystalMasterArrivalSound();
+    returnLevelOneButton.focus();
+  }
+
+  function returnToLevelFour() {
+    if (!levelFourComplete || !levelFiveUnlocked) return;
+    if (activeLevel === 5 && gameActive) {
+      savedLevelFivePosition = { x: player.x, y: player.y, facing: player.facing };
+    }
+    activeLevel = 4;
+    gameShell.classList.remove('level-five-active', 'level-five-entering');
+    gameShell.classList.add('level-four-active');
+    if (savedLevelFourPosition) {
+      player.x = savedLevelFourPosition.x;
+      player.y = savedLevelFourPosition.y;
+      player.facing = savedLevelFourPosition.facing;
+    } else {
+      player.x = 720;
+      player.y = 730;
+      player.facing = 1;
+    }
+    player.vx = 0;
+    player.vy = 0;
+    pressedKeys.clear();
+    nearbyCrystal = null;
+    nearbyNode = null;
+    nearbyBarrierSwitch = null;
+    nearbySecretEntrance = null;
+    nearbyLevelThreeObstacle = null;
+    nearbyLevelThreeExitGate = false;
+    nearbyLevelTwoExitGate = false;
+    nearbyLevelFourExitGate = false;
+    levelFiveIntroScreen.hidden = true;
+    arrivalScreen.hidden = false;
+    homeScreen.hidden = true;
+    levelFourVictoryScreen.hidden = true;
+    gameActive = true;
+    gamePaused = false;
+    victoryVisible = false;
+    interactionMessage = 'Level 4 is complete. Level 5 remains unlocked; return to the final geode whenever you are ready.';
+    messageUntil = elapsed + 4;
+    lastPlayerStatus = '';
+    lastInteractionMessage = '';
+    lastTopbarStatus = '';
+    updateHud(false);
+    announcement.textContent = 'Returned to the completed Crystal Master vault. Level 5 remains unlocked.';
+    returnLevelOneButton.focus();
+  }
+
   function returnToLevelThree() {
     if (!levelFourUnlocked || !levelThreeComplete) return;
     saveProgress();
@@ -5227,6 +5752,29 @@
   }
 
   function restartExpedition() {
+    if (activeLevel === 5) {
+      player.x = 720;
+      player.y = 804;
+      player.vx = 0;
+      player.vy = 0;
+      player.facing = 1;
+      savedLevelFivePosition = null;
+      pressedKeys.clear();
+      interactionEffects = [];
+      nearbyCrystal = null;
+      nearbyNode = null;
+      interactionMessage = getLevelFiveInteractionMessage();
+      messageUntil = 0;
+      lastPlayerStatus = '';
+      lastInteractionMessage = '';
+      lastTopbarStatus = '';
+      saveProgress();
+      updateHud(false);
+      announcement.textContent = 'Level 5 restarted. Your Level 4 score, crystal inventory, and unlock are preserved.';
+      returnLevelOneButton.focus();
+      return;
+    }
+
     if (activeLevel === 4) {
       player.x = 720;
       player.y = 730;
@@ -5374,6 +5922,8 @@
     savedLevelOnePosition = null;
     savedLevelTwoPosition = null;
     savedLevelThreePosition = null;
+    savedLevelFourPosition = null;
+    savedLevelFivePosition = null;
     gameShell.classList.remove('level-four-active', 'level-four-entering');
     victoryVisible = false;
     victoryScreen.hidden = true;
@@ -5455,13 +6005,15 @@
   }
 
   function setScreen(showArrival) {
-    if (activeLevel === 4) saveProgress();
+    if (activeLevel === 4 || activeLevel === 5) saveProgress();
     activeLevel = 1;
     gameShell.classList.remove(
       'level-two-active',
       'level-three-active',
       'level-four-active',
       'level-four-entering',
+      'level-five-active',
+      'level-five-entering',
     );
     homeScreen.hidden = showArrival;
     arrivalScreen.hidden = !showArrival;
@@ -5471,6 +6023,7 @@
     levelTwoIntroScreen.hidden = true;
     levelThreeVictoryScreen.hidden = true;
     levelFourIntroScreen.hidden = true;
+    levelFiveIntroScreen.hidden = true;
     levelFourVictoryScreen.hidden = true;
     levelFourPauseScreen.hidden = true;
     levelFourResultsScreen.hidden = true;
@@ -5516,6 +6069,9 @@
   resumeLevelFourButton.addEventListener('click', toggleLevelFourPause);
   continueLevelFourButton.addEventListener('click', continueLevelFourExploration);
   continueAfterLevelFourVictoryButton.addEventListener('click', continueAfterLevelFourVictory);
+  enterLevelFiveFromVictoryButton.addEventListener('click', openLevelFiveIntro);
+  startLevelFiveButton.addEventListener('click', startLevelFive);
+  returnFromLevelFiveButton.addEventListener('click', returnToLevelFour);
   retryLevelFourButton.addEventListener('click', restartLevelFourChallenge);
   returnFromLevelFourResultsButton.addEventListener('click', returnToLevelThree);
   resetLevelFourPuzzleButton.addEventListener('click', resetLevelFourPuzzle);
@@ -5523,10 +6079,13 @@
   enterLevelTwoButton.addEventListener('click', openLevelTwoIntro);
   enterLevelThreeButton.addEventListener('click', openLevelThreeIntro);
   enterLevelFourButton.addEventListener('click', openLevelFourIntro);
+  enterLevelFiveButton.addEventListener('click', openLevelFiveIntro);
   returnFromLevelFourButton.addEventListener('click', returnToLevelThree);
   returnLevelOneButton.addEventListener('click', () => {
     if (activeLevel === 4) {
       returnToLevelThree();
+    } else if (activeLevel === 5) {
+      returnToLevelFour();
     } else if (activeLevel === 3) {
       returnToLevelTwo();
     } else {
@@ -5536,6 +6095,10 @@
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && !levelFourVictoryScreen.hidden) {
       continueAfterLevelFourVictory();
+      return;
+    }
+    if (event.key === 'Escape' && !levelFiveIntroScreen.hidden) {
+      returnToLevelFour();
       return;
     }
     if (event.key === 'Escape' && !levelFourIntroScreen.hidden) {
@@ -5560,6 +6123,10 @@
     }
     if (event.key === 'Escape' && gameActive && activeLevel === 4) {
       returnToLevelThree();
+      return;
+    }
+    if (event.key === 'Escape' && gameActive && activeLevel === 5) {
+      returnToLevelFour();
       return;
     }
     if (event.key === 'Escape' && gameActive && activeLevel === 2) {
@@ -5610,6 +6177,8 @@
       gameShell.classList.remove('level-three-entering');
     } else if (event.animationName === 'level-four-reveal') {
       gameShell.classList.remove('level-four-entering');
+    } else if (event.animationName === 'level-five-reveal') {
+      gameShell.classList.remove('level-five-entering');
     }
   });
   levelFourScoreFlash.addEventListener('animationend', (event) => {

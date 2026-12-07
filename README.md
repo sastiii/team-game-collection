@@ -11,7 +11,10 @@ timed Level 4 challenge, pause and retry controls, challenge scoring, completion
 bonuses, and a saved personal best. The game runs without a build step or
 external JavaScript dependencies. Phase 16 adds the awakened Master Crystal
 gate, a final Level 4 completion screen, and a saved Level 5 unlock marker
-without adding a Level 5 environment.
+that leads into Phase 17's unlocked Level 5 introduction and final cave
+environment. Phase 17 adds the branching Geode Final Challenge cavern and its
+exploration-only opening; the final pantograph challenge is reserved for
+Phase 18.
 
 ## Run locally
 
@@ -63,9 +66,15 @@ starts a fresh attempt and returns offered crystals; the best score is retained.
 After the challenge, continue to the newly opened central Crystal Gate and
 press **E** to complete Level 4. The victory screen shows the final score,
 time bonus, and collected/rare/offered crystal totals. Completing Level 4
-unlocks Level 5 progression, but its environment is intentionally not present
-yet. The victory screen's Continue button returns to the completed Level 4
-vault.
+unlocks Level 5. The victory screen's Continue button returns to the completed
+Level 4 vault, while **Enter Level 5** opens the final-level introduction.
+
+After completing Level 4, enter **Level 5 – Geode Final Challenge** from the
+victory screen or the Level 4 HUD. Explore the branching galleries, follow
+their glowing crystal seams through the ancient halls, and approach the giant
+multicolored geode. The familiar crystal inventory and expedition score remain
+visible. This phase contains no Level 5 pantograph puzzle or completion gate;
+those are reserved for Phase 18.
 
 Progress is saved in this browser. **Restart Level 3** returns the explorer to
 the cave entrance while keeping discoveries, collected crystals, spent
