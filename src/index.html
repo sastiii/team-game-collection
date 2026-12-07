@@ -73,6 +73,7 @@
           </div>
           <div class="game-actions">
             <button class="restart-button" id="restart-button" type="button">↻ RESTART EXPEDITION</button>
+            <button class="restart-button" id="pause-level-four-button" type="button" hidden>Ⅱ PAUSE · P</button>
             <button class="text-button" id="return-button" type="button">
               <span aria-hidden="true">←</span> RETURN TO TITLE
             </button>
@@ -82,6 +83,9 @@
           <p class="panel-eyebrow" id="panel-level-label"><span id="panel-level-number">LEVEL 1</span> <span>/</span> <span id="panel-level-name">CRYSTAL BEGINNING</span></p>
           <p class="player-status" id="player-status">EXPLORER <span>·</span> IDLE</p>
           <p class="mechanism-status" id="mechanism-status">PANTOGRAPH <span>·</span> DORMANT</p>
+          <p class="level-four-timer" id="level-four-timer-row" role="timer" aria-live="off" hidden aria-label="Level 4 challenge countdown">
+            <span>CHALLENGE TIME</span><span id="level-four-timer">03:00</span>
+          </p>
           <p class="node-count"><span id="node-count-label">NODES</span><span id="node-count">0 / 3</span></p>
           <div class="node-status-list" id="node-status-list" aria-label="Pantograph node statuses" hidden></div>
           <p class="barrier-count" id="barrier-count-row" hidden>PATHS OPEN <span id="barrier-count">0 / 4</span></p>
@@ -99,7 +103,9 @@
             <span class="inventory-chip inventory-green" aria-label="Green crystals">GREEN <span id="inventory-green-count">0</span></span>
             <span class="inventory-chip inventory-gold" aria-label="Golden crystals">GOLD <span id="inventory-gold-count">0</span></span>
           </div>
-          <p class="collection-score" id="collection-score-row" hidden>SCORE <span id="collection-score">0</span></p>
+          <p class="collection-score" id="collection-score-row" hidden><span id="collection-score-label">SCORE</span><span id="collection-score">0</span></p>
+          <p class="level-four-high-score" id="level-four-high-score-row" hidden>LEVEL 4 BEST <span id="level-four-high-score">0</span></p>
+          <p class="level-four-score-flash" id="level-four-score-flash" hidden aria-live="polite"></p>
           <p class="rare-crystal-count" id="rare-crystal-count-row" hidden>RARE FINDS <span id="rare-crystal-count">0</span></p>
           <p class="used-crystal-count" id="used-crystal-count-row" hidden><span id="used-crystal-count-label">USED IN PANTOGRAPH</span><span id="used-crystal-count">0 / 5</span></p>
           <p class="interaction-message" id="interaction-message">Find a glowing crystal to begin.</p>
@@ -108,7 +114,7 @@
             <p class="level-four-sequence">WEST → MIRROR → CROWN → PRISM<br>EAST → ROOT → HEART → ECHO</p>
             <p class="level-four-requirements" id="level-four-requirement-status"></p>
           </div>
-          <button class="panel-action" id="reset-level-four-puzzle-button" type="button" hidden>RESET MASTER PANTOGRAPH · RETURN OFFERED CRYSTALS</button>
+          <button class="panel-action" id="reset-level-four-puzzle-button" type="button" hidden>RESTART CHALLENGE · RESET PANTOGRAPH</button>
           <button class="panel-action" id="enter-level-two-button" type="button" hidden>ENTER LEVEL 2</button>
           <button class="panel-action" id="enter-level-three-button" type="button" hidden>ENTER LEVEL 3</button>
           <button class="panel-action" id="enter-level-four-button" type="button" hidden>ENTER LEVEL 4</button>
@@ -244,7 +250,42 @@
               <span aria-hidden="true">←</span> RETURN TO LEVEL 3
             </button>
           </div>
-          <p class="button-caption">WASD / ARROWS MOVE · E ATTUNE NODES · CRYSTALS CARRY FORWARD</p>
+          <p class="level-four-score-rules">TIME LIMIT · 03:00 <span>NODE +100 · LINK +40 · RARE SHARD +150 · COMPLETE +500 · +5 / SECOND LEFT</span></p>
+          <p class="button-caption">WASD / ARROWS MOVE · E ATTUNE · P PAUSE · CRYSTALS CARRY FORWARD</p>
+        </div>
+      </section>
+
+      <section class="screen screen-level-four-pause" id="level-four-pause-screen" aria-labelledby="level-four-pause-title" hidden>
+        <div class="level-four-result-card">
+          <p class="eyebrow"><span class="eyebrow-line"></span> THE CRYSTAL MASTER VAULT <span class="eyebrow-line"></span></p>
+          <h2 id="level-four-pause-title">EXPEDITION<br><span>PAUSED</span></h2>
+          <p class="level-four-result-copy">The challenge timer is paused. Resume when you are ready.</p>
+          <p class="level-four-result-score">TIME REMAINING <span id="level-four-paused-time">03:00</span></p>
+          <button class="start-button continue-button" id="resume-level-four-button" type="button">
+            <span>RESUME CHALLENGE</span><span class="button-arrow" aria-hidden="true">↗</span>
+          </button>
+          <p class="button-caption">PRESS P TO RESUME</p>
+        </div>
+      </section>
+
+      <section class="screen screen-level-four-results" id="level-four-results-screen" aria-labelledby="level-four-results-title" hidden>
+        <div class="level-four-result-card">
+          <p class="eyebrow"><span class="eyebrow-line"></span> CRYSTAL MASTER CHALLENGE <span class="eyebrow-line"></span></p>
+          <h2 id="level-four-results-title">PANTOGRAPH<br><span>CHALLENGE COMPLETE</span></h2>
+          <p class="level-four-result-copy" id="level-four-results-copy">Both patterns converge. The Master Crystal is awake.</p>
+          <p class="level-four-result-score">FINAL SCORE <span id="level-four-final-score">0</span></p>
+          <p class="level-four-result-score">TIME BONUS <span id="level-four-time-bonus">+0</span></p>
+          <p class="level-four-result-score">PERSONAL BEST <span id="level-four-result-best-score">0</span></p>
+          <div class="level-four-result-actions">
+            <button class="start-button continue-button" id="continue-level-four-button" type="button">
+              <span>CONTINUE EXPLORING</span><span class="button-arrow" aria-hidden="true">↗</span>
+            </button>
+            <button class="restart-button" id="retry-level-four-button" type="button">↻ RETRY CHALLENGE</button>
+            <button class="text-button" id="return-from-level-four-results-button" type="button">
+              <span aria-hidden="true">←</span> RETURN TO LEVEL 3
+            </button>
+          </div>
+          <p class="button-caption">LEVEL 4 REMAINS OPEN · NO NEW LEVEL UNLOCKED</p>
         </div>
       </section>
 

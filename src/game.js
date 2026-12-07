@@ -12,6 +12,8 @@
   const levelTwoIntroScreen = document.getElementById('level-two-intro-screen');
   const levelThreeIntroScreen = document.getElementById('level-three-intro-screen');
   const levelFourIntroScreen = document.getElementById('level-four-intro-screen');
+  const levelFourPauseScreen = document.getElementById('level-four-pause-screen');
+  const levelFourResultsScreen = document.getElementById('level-four-results-screen');
   const startButton = document.getElementById('start-button');
   const returnButton = document.getElementById('return-button');
   const restartButton = document.getElementById('restart-button');
@@ -23,6 +25,18 @@
   const returnFromLevelThreeButton = document.getElementById('return-from-level-three-button');
   const startLevelThreeButton = document.getElementById('start-level-three-button');
   const startLevelFourButton = document.getElementById('start-level-four-button');
+  const pauseLevelFourButton = document.getElementById('pause-level-four-button');
+  const resumeLevelFourButton = document.getElementById('resume-level-four-button');
+  const continueLevelFourButton = document.getElementById('continue-level-four-button');
+  const retryLevelFourButton = document.getElementById('retry-level-four-button');
+  const returnFromLevelFourResultsButton = document.getElementById('return-from-level-four-results-button');
+  const levelFourPauseTitle = document.getElementById('level-four-pause-title');
+  const levelFourResultsTitle = document.getElementById('level-four-results-title');
+  const levelFourResultsCopy = document.getElementById('level-four-results-copy');
+  const levelFourFinalScore = document.getElementById('level-four-final-score');
+  const levelFourTimeBonusLabel = document.getElementById('level-four-time-bonus');
+  const levelFourResultBestScore = document.getElementById('level-four-result-best-score');
+  const levelFourPausedTime = document.getElementById('level-four-paused-time');
   const exploreLevelOneButton = document.getElementById('explore-level-one-button');
   const startLevelTwoButton = document.getElementById('start-level-two-button');
   const enterLevelThreeButton = document.getElementById('enter-level-three-button');
@@ -58,7 +72,13 @@
   const crystalCountLabel = document.getElementById('crystal-count-label');
   const crystalInventory = document.getElementById('crystal-inventory');
   const collectionScoreRow = document.getElementById('collection-score-row');
+  const collectionScoreLabel = document.getElementById('collection-score-label');
   const collectionScore = document.getElementById('collection-score');
+  const levelFourTimerRow = document.getElementById('level-four-timer-row');
+  const levelFourTimer = document.getElementById('level-four-timer');
+  const levelFourHighScoreRow = document.getElementById('level-four-high-score-row');
+  const levelFourHighScoreLabel = document.getElementById('level-four-high-score');
+  const levelFourScoreFlash = document.getElementById('level-four-score-flash');
   const rareCrystalCountRow = document.getElementById('rare-crystal-count-row');
   const rareCrystalCount = document.getElementById('rare-crystal-count');
   const usedCrystalCountRow = document.getElementById('used-crystal-count-row');
@@ -328,6 +348,12 @@
     },
   ];
   const progressStorageKey = 'g1123-geode-pantograph-progress-v1';
+  const levelFourTimeLimitSeconds = 180;
+  const levelFourNodePoints = 100;
+  const levelFourConnectionPoints = 40;
+  const levelFourRareCrystalPoints = 150;
+  const levelFourCompletionPoints = 500;
+  const levelFourTimeBonusPerSecond = 5;
   const movementCodes = new Set([
     'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown',
     'KeyA', 'KeyD', 'KeyW', 'KeyS',
@@ -340,6 +366,8 @@
   const levelThreeCollectedCrystals = new Set();
   const usedLevelThreeCrystals = new Set();
   const usedLevelFourCrystals = new Set();
+  const rewardedLevelFourNodes = new Set();
+  const rewardedLevelFourRareCrystals = new Set();
   const levelThreePuzzleCrystalUsage = new Map();
   const levelFourPuzzleCrystalUsage = new Map();
   const activatedLevelThreeNodes = new Set();
@@ -366,6 +394,15 @@
   let levelThreeComplete = false;
   let levelFourUnlocked = false;
   let levelFourPuzzleComplete = false;
+  let levelFourChallengeStarted = false;
+  let levelFourChallengeFinished = false;
+  let levelFourChallengeFailed = false;
+  let levelFourTimeRemaining = levelFourTimeLimitSeconds;
+  let levelFourScore = 0;
+  let levelFourHighScore = 0;
+  let levelFourTimeBonus = 0;
+  let gamePaused = false;
+  let levelFourPausedByVisibility = false;
   let levelThreeScore = 0;
   let activeLevel = 1;
   let savedLevelOnePosition = null;
@@ -378,6 +415,10 @@
   let lastPlayerStatus = '';
   let lastInteractionMessage = '';
   let lastCrystalCount = '';
+  let lastLevelFourTimerText = '';
+  let lastLevelFourScore = -1;
+  let lastLevelFourHighScore = -1;
+  let lastLevelFourScoreFlash = '';
   let lastCollectionInventory = '';
   let lastNodeCount = '';
   let lastMechanismStatus = '';
@@ -390,6 +431,8 @@
   let lastFrame = 0;
   let elapsed = 0;
   let lastObstacleSound = 0;
+  let lastLevelFourWarningSecond = 31;
+  let levelFourTimerSaveElapsed = 0;
   let lastObstacleMessage = -Infinity;
   let running = true;
   let pixelRatio = 1;
@@ -678,6 +721,7 @@
   }
 
   function getLevelFourProgressMessage() {
+    if (levelFourChallengeFailed) return 'The timer expired. Retry the timed challenge to activate the Master Pantograph.';
     if (levelFourPuzzleComplete) return 'Master crystal awakened. All eight nodes and both patterns are aligned.';
     const nextNode = levelFourPantographNodes[activatedLevelFourNodes.size];
     if (!nextNode) return 'The master pattern is ready to awaken.';
@@ -725,6 +769,205 @@
     }
     if (activeLevel === 4) return getLevelFourNodeMessage(node);
     return `Press E - Activate Crystal: ${node.name}.`;
+  }
+
+  function formatLevelFourTime(seconds) {
+    const remaining = Math.max(0, Math.ceil(seconds));
+    const minutes = Math.floor(remaining / 60);
+    const secondsPart = remaining % 60;
+    return `${String(minutes).padStart(2, '0')}:${String(secondsPart).padStart(2, '0')}`;
+  }
+
+  function awardLevelFourPoints(points, reason) {
+    levelFourScore += points;
+    levelFourHighScore = Math.max(levelFourHighScore, levelFourScore);
+    levelFourScoreFlash.textContent = `+${points} · ${reason}`;
+    levelFourScoreFlash.hidden = false;
+    levelFourScoreFlash.classList.remove('is-awarding');
+    void levelFourScoreFlash.offsetWidth;
+    levelFourScoreFlash.classList.add('is-awarding');
+    playEnergyFlowSound();
+    saveProgress();
+    updateHud(false);
+  }
+
+  function showLevelFourResults() {
+    const legacyCompletion = levelFourPuzzleComplete && !levelFourChallengeStarted;
+    levelFourResultsTitle.textContent = levelFourChallengeFailed
+      ? 'TIME IS UP'
+      : legacyCompletion ? 'MASTER PATTERN ALREADY ALIGNED' : 'PANTOGRAPH CHALLENGE COMPLETE';
+    levelFourResultsCopy.textContent = levelFourChallengeFailed
+      ? 'The timer expired. Your score is saved; retry to attempt the pattern again.'
+      : legacyCompletion
+        ? 'Your previous puzzle progress is preserved. Retry to begin the timed scoring challenge.'
+        : 'Both patterns converge. The Master Crystal is awake; Level 4 remains open for exploration.';
+    levelFourFinalScore.textContent = String(levelFourScore);
+    levelFourTimeBonusLabel.textContent = `+${levelFourTimeBonus}`;
+    levelFourResultBestScore.textContent = String(levelFourHighScore);
+    levelFourResultsScreen.classList.toggle('is-time-up', levelFourChallengeFailed);
+    levelFourResultsScreen.hidden = false;
+    levelFourPauseScreen.hidden = true;
+    gamePaused = false;
+    gameActive = false;
+    pressedKeys.clear();
+    updateHud(false);
+    retryLevelFourButton.focus();
+  }
+
+  function completeLevelFourChallenge() {
+    if (levelFourChallengeFinished) return;
+    levelFourPuzzleComplete = true;
+    levelFourChallengeFinished = true;
+    levelFourChallengeFailed = false;
+    levelFourTimeBonus = Math.floor(levelFourTimeRemaining) * levelFourTimeBonusPerSecond;
+    const completionReward = levelFourCompletionPoints + levelFourTimeBonus;
+    const bonusText = levelFourTimeBonus
+      ? `MASTER +${levelFourCompletionPoints} · TIME +${levelFourTimeBonus}`
+      : `MASTER +${levelFourCompletionPoints}`;
+    awardLevelFourPoints(completionReward, bonusText);
+    interactionMessage = `Master Crystal awakened! Final score ${levelFourScore}; time bonus +${levelFourTimeBonus}.`;
+    announcement.textContent = interactionMessage;
+    messageUntil = elapsed + 5;
+    playCentralCrystalSound();
+    saveProgress();
+    showLevelFourResults();
+  }
+
+  function expireLevelFourChallenge() {
+    if (levelFourChallengeFinished) return;
+    levelFourTimeRemaining = 0;
+    levelFourChallengeFinished = true;
+    levelFourChallengeFailed = true;
+    levelFourTimeBonus = 0;
+    levelFourPuzzleComplete = false;
+    activatedLevelFourNodes.clear();
+    usedLevelFourCrystals.clear();
+    levelFourPuzzleCrystalUsage.clear();
+    interactionEffects.push({
+      x: levelFourMasterCrystal.x,
+      y: levelFourMasterCrystal.y,
+      start: elapsed,
+      color: '#ff718d',
+    });
+    interactionMessage = 'Time is up. Offered crystals are returned; retry the challenge to try again.';
+    announcement.textContent = interactionMessage;
+    messageUntil = elapsed + 5;
+    playErrorSound();
+    saveProgress();
+    showLevelFourResults();
+  }
+
+  function updateLevelFourTimer(delta) {
+    if (
+      activeLevel !== 4
+      || !gameActive
+      || gamePaused
+      || !levelFourChallengeStarted
+      || levelFourChallengeFinished
+      || levelFourPuzzleComplete
+    ) return;
+    const previousSecond = Math.ceil(levelFourTimeRemaining);
+    levelFourTimeRemaining = Math.max(0, levelFourTimeRemaining - delta);
+    levelFourTimerSaveElapsed += delta;
+    if (levelFourTimerSaveElapsed >= 1) {
+      levelFourTimerSaveElapsed = 0;
+      saveProgress();
+    }
+    const remainingSecond = Math.ceil(levelFourTimeRemaining);
+    if (previousSecond > 30 && remainingSecond <= 30) {
+      playErrorSound();
+      lastLevelFourWarningSecond = remainingSecond;
+    } else if (
+      remainingSecond <= 10
+      && remainingSecond > 0
+      && remainingSecond !== lastLevelFourWarningSecond
+      && remainingSecond % 5 === 0
+    ) {
+      playErrorSound();
+      lastLevelFourWarningSecond = remainingSecond;
+    }
+    if (levelFourTimeRemaining <= 0) expireLevelFourChallenge();
+  }
+
+  function toggleLevelFourPause() {
+    if (
+      activeLevel !== 4
+      || !gameActive
+      || !levelFourChallengeStarted
+      || levelFourChallengeFinished
+    ) return;
+    gamePaused = !gamePaused;
+    pressedKeys.clear();
+    levelFourPauseScreen.hidden = !gamePaused;
+    if (gamePaused) {
+      levelFourPausedTime.textContent = formatLevelFourTime(levelFourTimeRemaining);
+      saveProgress();
+      resumeLevelFourButton.focus();
+    } else {
+      pauseLevelFourButton.focus();
+    }
+    updateHud(false);
+  }
+
+  function restartLevelFourChallenge() {
+    if (activeLevel !== 4 || !levelFourUnlocked) return;
+    activatedLevelFourNodes.clear();
+    usedLevelFourCrystals.clear();
+    levelFourPuzzleCrystalUsage.clear();
+    rewardedLevelFourNodes.clear();
+    rewardedLevelFourRareCrystals.clear();
+    levelFourPuzzleComplete = false;
+    levelFourChallengeStarted = true;
+    levelFourChallengeFinished = false;
+    levelFourChallengeFailed = false;
+    levelFourTimeRemaining = levelFourTimeLimitSeconds;
+    levelFourScore = 0;
+    levelFourTimeBonus = 0;
+    lastLevelFourWarningSecond = 31;
+    levelFourTimerSaveElapsed = 0;
+    levelFourPausedByVisibility = false;
+    gamePaused = false;
+    gameActive = true;
+    pressedKeys.clear();
+    player.x = 720;
+    player.y = 730;
+    player.vx = 0;
+    player.vy = 0;
+    player.facing = 1;
+    nearbyCrystal = null;
+    nearbyNode = null;
+    nearbyBarrierSwitch = null;
+    nearbySecretEntrance = null;
+    nearbyLevelThreeObstacle = null;
+    nearbyLevelThreeExitGate = false;
+    nearbyLevelTwoExitGate = false;
+    levelFourPauseScreen.hidden = true;
+    levelFourResultsScreen.hidden = true;
+    interactionEffects = [];
+    interactionMessage = 'Challenge restarted: 03:00. Offered crystals have been returned.';
+    announcement.textContent = 'The timed Crystal Master challenge has restarted. Your Level 4 best score is preserved.';
+    messageUntil = elapsed + 4;
+    lastLevelFourTimerText = '';
+    lastLevelFourScore = -1;
+    lastLevelFourScoreFlash = '';
+    saveProgress();
+    updateHud(false);
+    pauseLevelFourButton.focus();
+  }
+
+  function continueLevelFourExploration() {
+    if (activeLevel !== 4 || !levelFourChallengeFinished) return;
+    levelFourResultsScreen.hidden = true;
+    gameActive = true;
+    gamePaused = false;
+    pressedKeys.clear();
+    interactionMessage = levelFourChallengeFailed
+      ? 'The timed challenge is over. Explore the vault or retry the Master Pantograph.'
+      : 'Challenge complete. Explore the vault or retry to improve your best score.';
+    announcement.textContent = interactionMessage;
+    messageUntil = elapsed + 5;
+    updateHud(false);
+    returnLevelOneButton.focus();
   }
 
   function hasLevelThreePuzzleRequirements() {
@@ -971,6 +1214,39 @@
       }
     }
     levelFourPuzzleComplete = activatedLevelFourNodes.size === levelFourPantographNodes.length;
+    levelFourChallengeStarted = progress.levelFourChallengeStarted === true;
+    levelFourChallengeFailed = progress.levelFourChallengeFailed === true;
+    levelFourChallengeFinished = progress.levelFourChallengeFinished === true
+      || levelFourChallengeFailed
+      || levelFourPuzzleComplete;
+    levelFourTimeRemaining = Number.isFinite(progress.levelFourTimeRemaining)
+      && progress.levelFourTimeRemaining >= 0
+      && progress.levelFourTimeRemaining <= levelFourTimeLimitSeconds
+      ? progress.levelFourTimeRemaining
+      : levelFourTimeLimitSeconds;
+    if (levelFourChallengeFailed) levelFourTimeRemaining = 0;
+    levelFourScore = Number.isSafeInteger(progress.levelFourScore) && progress.levelFourScore >= 0
+      ? progress.levelFourScore
+      : 0;
+    levelFourHighScore = Number.isSafeInteger(progress.levelFourHighScore) && progress.levelFourHighScore >= 0
+      ? Math.max(progress.levelFourHighScore, levelFourScore)
+      : levelFourScore;
+    levelFourTimeBonus = Number.isSafeInteger(progress.levelFourTimeBonus) && progress.levelFourTimeBonus >= 0
+      ? progress.levelFourTimeBonus
+      : 0;
+    if (Array.isArray(progress.levelFourRewardedNodes)) {
+      progress.levelFourRewardedNodes.forEach((id) => {
+        if (activatedLevelFourNodes.has(id)) rewardedLevelFourNodes.add(id);
+      });
+    }
+    if (Array.isArray(progress.levelFourRewardedRareCrystals)) {
+      progress.levelFourRewardedRareCrystals.forEach((id) => {
+        const crystal = getLevelThreeCrystalById(id);
+        if (crystal && crystal.rare && usedLevelFourCrystals.has(id)) {
+          rewardedLevelFourRareCrystals.add(id);
+        }
+      });
+    }
     const restoredScore = getLevelThreeScoreFromCollections();
     levelThreeScore = Number.isSafeInteger(progress.levelThreeScore)
       && progress.levelThreeScore === restoredScore
@@ -994,6 +1270,15 @@
       levelThreeSecrets: Array.from(discoveredLevelThreeSecrets),
       levelFourNodes: Array.from(activatedLevelFourNodes),
       levelFourPuzzleCrystalUsage: Array.from(levelFourPuzzleCrystalUsage),
+      levelFourChallengeStarted,
+      levelFourChallengeFinished,
+      levelFourChallengeFailed,
+      levelFourTimeRemaining,
+      levelFourScore,
+      levelFourHighScore,
+      levelFourTimeBonus,
+      levelFourRewardedNodes: Array.from(rewardedLevelFourNodes),
+      levelFourRewardedRareCrystals: Array.from(rewardedLevelFourRareCrystals),
       openedBarriers: Array.from(openedLevelTwoBarriers),
       levelTwoComplete,
       levelThreeUnlocked,
@@ -3373,7 +3658,7 @@
       : { pink: 0, blue: 0, purple: 0, green: 0, gold: 0 };
     const rareCount = hasCollectionInventory ? getLevelThreeRareCount() : 0;
     const inventoryStatus = hasCollectionInventory
-      ? `${inventoryCounts.pink}:${inventoryCounts.blue}:${inventoryCounts.purple}:${inventoryCounts.green}:${inventoryCounts.gold}:${rareCount}:${usedLevelThreeCrystals.size}:${levelThreeScore}:${levelThreeDiscoveredCrystals.size}:${activatedLevelThreeNodes.size}`
+      ? `${inventoryCounts.pink}:${inventoryCounts.blue}:${inventoryCounts.purple}:${inventoryCounts.green}:${inventoryCounts.gold}:${rareCount}:${usedLevelThreeCrystals.size}:${levelThreeScore}:${levelFourScore}:${levelThreeDiscoveredCrystals.size}:${activatedLevelThreeNodes.size}`
       : '';
     const mechanism = activeLevel === 4
       ? levelFourPuzzleComplete
@@ -3455,11 +3740,28 @@
     crystalCountLabel.textContent = activeLevel === 3
       ? 'COLLECTED'
       : activeLevel === 4 ? 'CRYSTALS FOUND' : 'CRYSTALS';
+    collectionScoreLabel.textContent = activeLevel === 4 ? 'LEVEL 4 SCORE' : 'SCORE';
     attunedCrystalCountRow.hidden = !hasCollectionInventory;
     crystalInventory.hidden = !hasCollectionInventory;
     collectionScoreRow.hidden = !hasCollectionInventory;
     rareCrystalCountRow.hidden = !hasCollectionInventory;
     usedCrystalCountRow.hidden = !hasCollectionInventory;
+    levelFourTimerRow.hidden = activeLevel !== 4 || !levelFourChallengeStarted;
+    levelFourHighScoreRow.hidden = activeLevel !== 4;
+    pauseLevelFourButton.hidden = activeLevel !== 4
+      || !levelFourChallengeStarted
+      || levelFourChallengeFinished;
+    levelFourTimerRow.classList.toggle(
+      'is-low-time',
+      activeLevel === 4 && levelFourTimeRemaining <= 30 && levelFourTimeRemaining > 0 && !levelFourChallengeFinished,
+    );
+    pauseLevelFourButton.textContent = gamePaused ? '▶ RESUME · P' : 'Ⅱ PAUSE · P';
+    const timerText = formatLevelFourTime(levelFourTimeRemaining);
+    if (timerText !== lastLevelFourTimerText) {
+      levelFourTimer.textContent = timerText;
+      levelFourTimerRow.setAttribute('aria-valuetext', `${timerText} remaining`);
+      lastLevelFourTimerText = timerText;
+    }
     attunedCrystalCount.textContent = `${levelThreeDiscoveredCrystals.size} / ${crystalTotal}`;
     levelFourPuzzleDetails.hidden = activeLevel !== 4 || !gameActive;
     resetLevelFourPuzzleButton.hidden = activeLevel !== 4 || !gameActive;
@@ -3473,7 +3775,7 @@
     levelTwoControlHint.hidden = activeLevel === 1;
     levelTwoControlHint.textContent = activeLevel === 3
       ? 'WASD / ARROWS MOVE · E COLLECT / ATTUNE'
-      : activeLevel === 4 ? 'WASD / ARROWS MOVE · E ATTUNE NODES' : 'WASD / ARROWS MOVE · E INTERACT';
+      : activeLevel === 4 ? 'WASD / ARROWS MOVE · E ATTUNE · P PAUSE' : 'WASD / ARROWS MOVE · E INTERACT';
     enterLevelTwoButton.hidden = activeLevel !== 1 || !levelTwoUnlocked;
     enterLevelThreeButton.hidden = activeLevel !== 2 || !levelThreeUnlocked;
     enterLevelFourButton.hidden = activeLevel !== 3 || !levelFourUnlocked;
@@ -3637,9 +3939,13 @@
       Object.keys(inventoryTypeCounts).forEach((type) => {
         inventoryTypeCounts[type].textContent = String(inventoryCounts[type]);
       });
-      collectionScore.textContent = String(levelThreeScore);
+      collectionScore.textContent = String(activeLevel === 4 ? levelFourScore : levelThreeScore);
       rareCrystalCount.textContent = String(rareCount);
       lastCollectionInventory = inventoryStatus;
+    }
+    if (levelFourHighScore !== lastLevelFourHighScore) {
+      levelFourHighScoreLabel.textContent = String(levelFourHighScore);
+      lastLevelFourHighScore = levelFourHighScore;
     }
     if (interactionMessage !== lastInteractionMessage) {
       interactionMessageLabel.textContent = interactionMessage;
@@ -4009,7 +4315,9 @@
   }
 
   function interactWithLevelFourNode(node) {
-    if (levelFourPuzzleComplete) {
+    if (levelFourChallengeFailed) {
+      interactionMessage = 'The timer expired. Retry the challenge to activate the Master Pantograph.';
+    } else if (levelFourChallengeFinished || levelFourPuzzleComplete) {
       interactionMessage = 'Master crystal awakened. The Crystal Master pattern is complete.';
     } else if (activatedLevelFourNodes.has(node.id)) {
       interactionMessage = `${node.name} is already resonating. ${getLevelFourProgressMessage()}`;
@@ -4040,6 +4348,22 @@
             usedLevelFourCrystals.add(crystal.id);
             levelFourPuzzleCrystalUsage.set(node.id, crystal.id);
           }
+          const rewards = [];
+          let points = 0;
+          if (!rewardedLevelFourNodes.has(node.id)) {
+            rewardedLevelFourNodes.add(node.id);
+            points += levelFourNodePoints;
+            rewards.push(`NODE +${levelFourNodePoints}`);
+            if (activatedLevelFourNodes.size > 0) {
+              points += levelFourConnectionPoints;
+              rewards.push(`LINK +${levelFourConnectionPoints}`);
+            }
+          }
+          if (crystal && crystal.rare && !rewardedLevelFourRareCrystals.has(crystal.id)) {
+            rewardedLevelFourRareCrystals.add(crystal.id);
+            points += levelFourRareCrystalPoints;
+            rewards.push(`RARE +${levelFourRareCrystalPoints}`);
+          }
           activatedLevelFourNodes.add(node.id);
           interactionEffects.push({
             x: node.x,
@@ -4047,8 +4371,8 @@
             start: elapsed,
             color: node.colors.light,
           });
+          awardLevelFourPoints(points, rewards.join(' · '));
           if (activatedLevelFourNodes.size === levelFourPantographNodes.length) {
-            levelFourPuzzleComplete = true;
             interactionEffects.push({
               x: levelFourMasterCrystal.x,
               y: levelFourMasterCrystal.y,
@@ -4056,8 +4380,8 @@
               color: levelFourPalette.white.light,
               rare: true,
             });
-            interactionMessage = 'Both patterns converge! The Master Crystal awakens.';
-            playCentralCrystalSound();
+            completeLevelFourChallenge();
+            return;
           } else if (activatedLevelFourNodes.size === 4) {
             interactionMessage = 'Crown Arc aligned. The Root Arc is unlocked; continue the sequence.';
             playActivationSound();
@@ -4079,22 +4403,13 @@
 
   function resetLevelFourPuzzle() {
     if (activeLevel !== 4 || !gameActive) return;
-    if (!activatedLevelFourNodes.size) {
+    if (!levelFourChallengeStarted) {
       interactionMessage = 'The Master Pantograph is already clear.';
       messageUntil = elapsed + 3;
       updateHud(false);
       return;
     }
-    activatedLevelFourNodes.clear();
-    usedLevelFourCrystals.clear();
-    levelFourPuzzleCrystalUsage.clear();
-    levelFourPuzzleComplete = false;
-    interactionMessage = 'Pantograph reset. Offered crystals have been returned to your inventory.';
-    messageUntil = elapsed + 4;
-    announcement.textContent = interactionMessage;
-    playActivationSound();
-    saveProgress();
-    updateHud(false);
+    restartLevelFourChallenge();
   }
 
   function interactWithLevelThreeExitGate() {
@@ -4348,6 +4663,9 @@
     levelThreeVictoryScreen.hidden = true;
     levelThreeIntroScreen.hidden = true;
     levelFourIntroScreen.hidden = true;
+    levelFourPauseScreen.hidden = true;
+    levelFourResultsScreen.hidden = true;
+    gamePaused = false;
     levelTwoIntroScreen.hidden = false;
     lastTopbarStatus = '';
     updateHud(false);
@@ -4547,6 +4865,10 @@
     levelTwoIntroScreen.hidden = true;
     levelThreeIntroScreen.hidden = true;
     levelFourIntroScreen.hidden = false;
+    levelFourPauseScreen.hidden = true;
+    levelFourResultsScreen.hidden = true;
+    gamePaused = false;
+    levelFourPausedByVisibility = false;
     victoryVisible = false;
     gameActive = false;
     pressedKeys.clear();
@@ -4568,6 +4890,16 @@
 
   function startLevelFour() {
     if (!levelFourUnlocked || !levelThreeComplete) return;
+    const showSavedResults = levelFourChallengeFinished || levelFourPuzzleComplete;
+    if (!levelFourChallengeStarted && !showSavedResults) {
+      levelFourChallengeStarted = true;
+      levelFourTimeRemaining = levelFourTimeLimitSeconds;
+      levelFourScore = 0;
+      levelFourTimeBonus = 0;
+      lastLevelFourWarningSecond = 31;
+      levelFourTimerSaveElapsed = 0;
+    }
+    if (levelFourPuzzleComplete) levelFourChallengeFinished = true;
     activeLevel = 4;
     gameShell.classList.remove('level-three-active', 'level-three-entering');
     gameShell.classList.add('level-four-active', 'level-four-entering');
@@ -4587,7 +4919,9 @@
     interactionEffects = [];
     interactionMessage = getLevelFourProgressMessage();
     messageUntil = 0;
-    gameActive = true;
+    gamePaused = false;
+    levelFourPausedByVisibility = false;
+    gameActive = !showSavedResults;
     victoryVisible = false;
     homeScreen.hidden = true;
     arrivalScreen.hidden = false;
@@ -4597,6 +4931,8 @@
     levelTwoIntroScreen.hidden = true;
     levelThreeIntroScreen.hidden = true;
     levelFourIntroScreen.hidden = true;
+    levelFourPauseScreen.hidden = true;
+    levelFourResultsScreen.hidden = true;
     lastPlayerStatus = '';
     lastInteractionMessage = '';
     lastCrystalCount = '';
@@ -4607,12 +4943,17 @@
     saveProgress();
     updateHud(false);
     announcement.textContent = `Level 4: Crystal Master. ${getLevelFourProgressMessage()}`;
-    playCrystalMasterArrivalSound();
-    returnLevelOneButton.focus();
+    if (showSavedResults) {
+      showLevelFourResults();
+    } else {
+      playCrystalMasterArrivalSound();
+      returnLevelOneButton.focus();
+    }
   }
 
   function returnToLevelThree() {
     if (!levelFourUnlocked || !levelThreeComplete) return;
+    saveProgress();
     activeLevel = 3;
     gameShell.classList.remove('level-four-active', 'level-four-entering');
     gameShell.classList.add('level-three-active');
@@ -4632,11 +4973,15 @@
     nearbyLevelThreeExitGate = false;
     nearbyLevelTwoExitGate = false;
     levelFourIntroScreen.hidden = true;
+    levelFourPauseScreen.hidden = true;
+    levelFourResultsScreen.hidden = true;
     levelThreeIntroScreen.hidden = true;
     levelThreeVictoryScreen.hidden = true;
     arrivalScreen.hidden = false;
     homeScreen.hidden = true;
     gameActive = true;
+    gamePaused = false;
+    levelFourPausedByVisibility = false;
     victoryVisible = false;
     interactionMessage = 'Level 3 is complete. Level 4 is unlocked; continue exploring the Hidden Geode.';
     messageUntil = elapsed + 4;
@@ -4819,6 +5164,21 @@
     levelThreePuzzleComplete = false;
     levelThreeComplete = false;
     levelFourUnlocked = false;
+    levelFourPuzzleComplete = false;
+    levelFourChallengeStarted = false;
+    levelFourChallengeFinished = false;
+    levelFourChallengeFailed = false;
+    levelFourTimeRemaining = levelFourTimeLimitSeconds;
+    levelFourScore = 0;
+    levelFourTimeBonus = 0;
+    levelFourTimerSaveElapsed = 0;
+    gamePaused = false;
+    levelFourPausedByVisibility = false;
+    activatedLevelFourNodes.clear();
+    usedLevelFourCrystals.clear();
+    levelFourPuzzleCrystalUsage.clear();
+    rewardedLevelFourNodes.clear();
+    rewardedLevelFourRareCrystals.clear();
     savedLevelOnePosition = null;
     savedLevelTwoPosition = null;
     savedLevelThreePosition = null;
@@ -4858,7 +5218,8 @@
     const delta = lastFrame ? Math.min((timestamp - lastFrame) / 1000, 0.05) : 0;
     lastFrame = timestamp;
     elapsed += delta;
-    if (gameActive) updateGame(delta);
+    if (gameActive && !gamePaused) updateGame(delta);
+    updateLevelFourTimer(delta);
     updateSceneCamera();
     context.setTransform(
       scene.scale * pixelRatio,
@@ -4900,6 +5261,7 @@
   }
 
   function setScreen(showArrival) {
+    if (activeLevel === 4) saveProgress();
     activeLevel = 1;
     gameShell.classList.remove(
       'level-two-active',
@@ -4915,7 +5277,11 @@
     levelTwoIntroScreen.hidden = true;
     levelThreeVictoryScreen.hidden = true;
     levelFourIntroScreen.hidden = true;
+    levelFourPauseScreen.hidden = true;
+    levelFourResultsScreen.hidden = true;
     victoryVisible = false;
+    gamePaused = false;
+    levelFourPausedByVisibility = false;
     gameActive = showArrival;
     pressedKeys.clear();
     nearbyCrystal = null;
@@ -4951,6 +5317,11 @@
   startLevelTwoButton.addEventListener('click', startLevelTwo);
   startLevelThreeButton.addEventListener('click', startLevelThree);
   startLevelFourButton.addEventListener('click', startLevelFour);
+  pauseLevelFourButton.addEventListener('click', toggleLevelFourPause);
+  resumeLevelFourButton.addEventListener('click', toggleLevelFourPause);
+  continueLevelFourButton.addEventListener('click', continueLevelFourExploration);
+  retryLevelFourButton.addEventListener('click', restartLevelFourChallenge);
+  returnFromLevelFourResultsButton.addEventListener('click', returnToLevelThree);
   resetLevelFourPuzzleButton.addEventListener('click', resetLevelFourPuzzle);
   returnFromLevelTwoButton.addEventListener('click', returnToLevelOne);
   enterLevelTwoButton.addEventListener('click', openLevelTwoIntro);
@@ -4999,7 +5370,13 @@
       setScreen(false);
       return;
     }
+    if (event.code === 'KeyP' && activeLevel === 4 && gameActive && !event.repeat) {
+      event.preventDefault();
+      toggleLevelFourPause();
+      return;
+    }
     if (!gameActive || victoryVisible) return;
+    if (gamePaused) return;
     if (movementCodes.has(event.code)) {
       event.preventDefault();
       pressedKeys.add(event.code);
@@ -5009,6 +5386,22 @@
   });
   window.addEventListener('keyup', (event) => pressedKeys.delete(event.code));
   window.addEventListener('blur', () => pressedKeys.clear());
+  document.addEventListener('visibilitychange', () => {
+    if (
+      document.hidden
+      && activeLevel === 4
+      && gameActive
+      && levelFourChallengeStarted
+      && !levelFourChallengeFinished
+      && !gamePaused
+    ) {
+      levelFourPausedByVisibility = true;
+      toggleLevelFourPause();
+    } else if (!document.hidden && levelFourPausedByVisibility) {
+      levelFourPausedByVisibility = false;
+      toggleLevelFourPause();
+    }
+  });
   window.addEventListener('resize', resizeCanvas, { passive: true });
   canvas.addEventListener('animationend', (event) => {
     if (event.animationName === 'level-two-reveal') {
@@ -5018,6 +5411,11 @@
     } else if (event.animationName === 'level-four-reveal') {
       gameShell.classList.remove('level-four-entering');
     }
+  });
+  levelFourScoreFlash.addEventListener('animationend', (event) => {
+    if (event.animationName !== 'level-four-score-award') return;
+    levelFourScoreFlash.classList.remove('is-awarding');
+    levelFourScoreFlash.hidden = true;
   });
 
   document.addEventListener('visibilitychange', () => {
