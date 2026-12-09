@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#080b13">
+    <meta
+      name="description"
+      content="Explore the crystal caves of G1123: Geode Pantograph."
+    >
+    <title>G1123: Geode Pantograph</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="game.js" defer></script>
+  </head>
+  <body>
+    <main class="game-shell">
+      <canvas
+        class="cave-canvas"
+        id="cave-canvas"
+        aria-label="An animated underground crystal cavern with glowing crystals"
+      ></canvas>
+      <div class="scene-vignette" aria-hidden="true"></div>
+      <div class="scene-grain" aria-hidden="true"></div>
+
+      <header class="topbar">
+        <a class="wordmark" href="#home" aria-label="G1123: Geode Pantograph home">
+          <span class="wordmark-mark" aria-hidden="true">G</span>
+          <span>G1123 <span class="wordmark-divider">/</span> FIELD JOURNAL</span>
+        </a>
+        <div class="topbar-status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="status-label">EXPEDITION READY</span>
+        </div>
+      </header>
+
+      <section class="screen screen-home" id="home-screen" aria-labelledby="game-title">
+        <div class="intro-card">
+          <p class="eyebrow"><span class="eyebrow-line"></span> AN UNDERGROUND ODYSSEY</p>
+          <h1 id="game-title">G1123:<br><span>Geode</span> Pantograph</h1>
+          <div class="level-label">
+            <span class="level-index">01</span>
+            <span class="level-rule" aria-hidden="true"></span>
+            <span>LEVEL 1 <span class="level-dash">—</span> CRYSTAL BEGINNING</span>
+          </div>
+          <p class="welcome-copy">
+            Beneath the quiet earth, a forgotten world is waking.
+            Step into the glow and discover where your story begins.
+          </p>
+          <button class="start-button" id="start-button" type="button">
+            <span class="button-icon" aria-hidden="true">✦</span>
+            <span>ENTER THE CAVERN</span>
+            <span class="button-arrow" aria-hidden="true">↗</span>
+          </button>
+          <p class="button-caption">YOUR JOURNEY BEGINS BELOW</p>
+        </div>
+        <div class="scroll-hint" aria-hidden="true">
+          <span class="scroll-line"></span>
+          <span>THE DEEP IS CALLING</span>
+        </div>
+      </section>
+
+      <section class="screen screen-arrival" id="arrival-screen" aria-labelledby="arrival-title" hidden>
+        <div class="arrival-card">
+          <p class="eyebrow" id="arrival-eyebrow"><span class="eyebrow-line"></span> THE CAVERN AWAKENS</p>
+          <h2 id="arrival-title"><span id="arrival-title-lead">A new world</span><br><span id="arrival-title-prefix">takes </span><span id="arrival-title-tail">shape.</span></h2>
+          <p class="welcome-copy" id="arrival-copy">
+            Activate the nodes in order: Sapphire, Amethyst, then Jade.
+            Approach each crystal and press <kbd>E</kbd>.
+          </p>
+          <div class="control-guide" aria-label="Player controls">
+            <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> MOVE</span>
+            <span><kbd>E</kbd> INTERACT</span>
+          </div>
+          <div class="game-actions">
+            <button class="restart-button" id="restart-button" type="button">↻ RESTART EXPEDITION</button>
+            <button class="restart-button" id="pause-level-four-button" type="button" hidden>Ⅱ PAUSE · P</button>
+            <button class="text-button" id="return-button" type="button">
+              <span aria-hidden="true">←</span> RETURN TO TITLE
+            </button>
+          </div>
+        </div>
+        <aside class="play-panel" aria-label="Explorer status">
+          <p class="panel-eyebrow" id="panel-level-label"><span id="panel-level-number">LEVEL 1</span> <span>/</span> <span id="panel-level-name">CRYSTAL BEGINNING</span></p>
+          <p class="player-status" id="player-status">EXPLORER <span>·</span> IDLE</p>
+          <p class="mechanism-status" id="mechanism-status">PANTOGRAPH <span>·</span> DORMANT</p>
+          <p class="level-four-timer" id="level-four-timer-row" role="timer" aria-live="off" hidden aria-label="Level 4 challenge countdown">
+            <span>CHALLENGE TIME</span><span id="level-four-timer">03:00</span>
+          </p>
+          <p class="node-count"><span id="node-count-label">NODES</span><span id="node-count">0 / 3</span></p>
+          <div class="node-status-list" id="node-status-list" aria-label="Pantograph node statuses" hidden></div>
+          <p class="barrier-count" id="barrier-count-row" hidden>PATHS OPEN <span id="barrier-count">0 / 4</span></p>
+          <div class="barrier-status-list" id="barrier-status-list" aria-label="Level 2 color barrier statuses" hidden></div>
+          <p class="secret-count" id="secret-count-row" hidden>CHAMBERS FOUND <span id="secret-count">0 / 3</span></p>
+          <div class="secret-status-list" id="secret-status-list" aria-label="Level 3 hidden chamber statuses" hidden></div>
+          <p class="mechanism-hint" id="mechanism-hint">Sequence: Sapphire → Amethyst → Jade.</p>
+          <p class="level-two-control-hint" id="level-two-control-hint" hidden>WASD / ARROWS MOVE · E INTERACT</p>
+          <p class="crystal-count"><span id="crystal-count-label">CRYSTALS</span> <span id="crystal-count">0 / 6</span></p>
+          <p class="attuned-crystal-count" id="attuned-crystal-count-row" hidden><span id="attuned-crystal-count-label">ATTUNED</span> <span id="attuned-crystal-count">0 / 11</span></p>
+          <div class="crystal-inventory" id="crystal-inventory" aria-label="Expedition crystal inventory" hidden>
+            <span class="inventory-chip inventory-pink" aria-label="Pink crystals">PINK <span id="inventory-pink-count">0</span></span>
+            <span class="inventory-chip inventory-blue" aria-label="Blue crystals">BLUE <span id="inventory-blue-count">0</span></span>
+            <span class="inventory-chip inventory-purple" aria-label="Purple crystals">PURPLE <span id="inventory-purple-count">0</span></span>
+            <span class="inventory-chip inventory-green" aria-label="Green crystals">GREEN <span id="inventory-green-count">0</span></span>
+            <span class="inventory-chip inventory-gold" aria-label="Golden crystals">GOLD <span id="inventory-gold-count">0</span></span>
+          </div>
+          <p class="collection-score" id="collection-score-row" hidden><span id="collection-score-label">SCORE</span><span id="collection-score">0</span></p>
+          <p class="level-four-high-score" id="level-four-high-score-row" hidden><span id="level-four-high-score-name">LEVEL 4 BEST</span><span id="level-four-high-score">0</span></p>
+          <p class="level-four-score-flash" id="level-four-score-flash" hidden aria-live="polite"></p>
+          <p class="rare-crystal-count" id="rare-crystal-count-row" hidden>RARE FINDS <span id="rare-crystal-count">0</span></p>
+          <p class="used-crystal-count" id="used-crystal-count-row" hidden><span id="used-crystal-count-label">USED IN PANTOGRAPH</span><span id="used-crystal-count">0 / 5</span></p>
+          <p class="interaction-message" id="interaction-message">Find a glowing crystal to begin.</p>
+          <div class="level-four-puzzle-details" id="level-four-puzzle-details" hidden>
+            <p class="level-four-guide-label">SEQUENCE · CROWN ARC, THEN ROOT ARC</p>
+            <p class="level-four-sequence">WEST → MIRROR → CROWN → PRISM<br>EAST → ROOT → HEART → ECHO</p>
+            <p class="level-four-requirements" id="level-four-requirement-status"></p>
+          </div>
+          <button class="panel-action" id="reset-level-four-puzzle-button" type="button" hidden>RESTART CHALLENGE · RESET PANTOGRAPH</button>
+          <div class="level-five-puzzle-details" id="level-five-puzzle-details" hidden>
+            <p class="level-five-stage-status" id="level-five-stage-status" aria-live="polite">STAGE 1 / 3 · CROWN CIRCUIT</p>
+            <p class="level-five-guide-label">SEQUENCE · ACTIVATE IN ORDER</p>
+            <p class="level-five-sequence" id="level-five-sequence">EMBER → VERDANT → TIDE → VIOLET<br>SUN → EMBERGLASS → MIRROR → ECHO<br>WEST ANCHOR → NORTH ANCHOR → EAST ANCHOR → MASTER HEART</p>
+            <p class="level-five-requirements" id="level-five-requirement-status"></p>
+          </div>
+          <button class="panel-action" id="reset-level-five-puzzle-button" type="button" hidden>RESET FINAL CHALLENGE · REFUND SHARDS</button>
+          <button class="panel-action" id="enter-level-two-button" type="button" hidden>ENTER LEVEL 2</button>
+          <button class="panel-action" id="enter-level-three-button" type="button" hidden>ENTER LEVEL 3</button>
+          <button class="panel-action" id="enter-level-four-button" type="button" hidden>ENTER LEVEL 4</button>
+          <button class="panel-action" id="enter-level-five-button" type="button" hidden>ENTER LEVEL 5</button>
+          <button class="panel-action" id="return-level-one-button" type="button" hidden>RETURN TO LEVEL 1</button>
+        </aside>
+        <p class="chapter-mark">CHAPTER <span id="chapter-number">01</span><span class="chapter-divider"> / </span><span id="chapter-name">THE FIRST LIGHT</span></p>
+      </section>
+
+      <section class="screen screen-victory" id="victory-screen" aria-labelledby="victory-title" hidden>
+        <div class="victory-card">
+          <p class="eyebrow"><span class="eyebrow-line"></span> THE CRYSTAL GATE IS OPEN <span class="eyebrow-line"></span></p>
+          <h2 id="victory-title">LEVEL 1<br><span>COMPLETE</span></h2>
+          <p class="victory-copy">
+            Sapphire, Amethyst, and Jade now sing as one. The pantograph
+            unlocked the crystal exit.
+          </p>
+          <p class="victory-status" id="completion-status">EXPLORER STATUS <span>·</span> LEVEL 1 COMPLETE</p>
+          <button class="start-button continue-button" id="continue-button" type="button">
+            <span>CONTINUE TO LEVEL 2</span>
+            <span class="button-arrow" aria-hidden="true">↗</span>
+          </button>
+          <button class="restart-button explore-level-one-button" id="explore-level-one-button" type="button">
+            KEEP EXPLORING LEVEL 1
+          </button>
+          <p class="victory-caption">YOUR NEXT STEP · THE CRYSTAL CHALLENGE</p>
+        </div>
+      </section>
+
+      <section class="screen screen-victory" id="level-two-victory-screen" aria-labelledby="level-two-victory-title" hidden>
+        <div class="victory-card level-two-victory-card">
+          <p class="eyebrow"><span class="eyebrow-line"></span> THE FINAL CRYSTAL GATE IS OPEN <span class="eyebrow-line"></span></p>
+          <h2 id="level-two-victory-title">LEVEL 2<br><span>COMPLETED!</span></h2>
+          <p class="victory-copy">
+            The five-node pantograph and four color paths now resonate as one.
+            The Crystal Challenge is complete.
+          </p>
+          <p class="victory-status" id="level-two-completion-status">EXPLORER STATUS <span>·</span> LEVEL 2 COMPLETE · LEVEL 3 UNLOCKED</p>
+          <button class="start-button continue-button" id="continue-to-level-three-button" type="button">
+            <span>CONTINUE</span>
+            <span class="button-arrow" aria-hidden="true">↗</span>
+          </button>
+          <button class="restart-button explore-level-one-button" id="return-from-level-two-victory-button" type="button">
+            KEEP EXPLORING LEVEL 2
+          </button>
+          <p class="victory-caption">NEXT EXPEDITION · LEVEL 3 UNLOCKED</p>
+        </div>
+      </section>
+
+      <section class="screen screen-victory screen-level-three-victory" id="level-three-victory-screen" aria-labelledby="level-three-victory-title" hidden>
+        <div class="victory-card level-three-victory-card">
+          <p class="eyebrow"><span class="eyebrow-line"></span> THE HIDDEN GEODE AWAKENS <span class="eyebrow-line"></span></p>
+          <h2 id="level-three-victory-title">LEVEL 3<br><span>COMPLETED!</span></h2>
+          <p class="victory-copy">
+            Five crystals converged through the pantograph and restored the
+            giant geode. The final gate is open.
+          </p>
+          <p class="victory-status" id="level-three-completion-status">FINAL SCORE 0 · CRYSTALS 0 / 11 · RARE 0</p>
+          <button class="start-button continue-button" id="continue-after-level-three-button" type="button">
+            <span>CONTINUE</span>
+            <span class="button-arrow" aria-hidden="true">↗</span>
+          </button>
+          <button class="restart-button" id="start-level-four-from-victory-button" type="button">
+            ENTER LEVEL 4 · CRYSTAL MASTER
+          </button>
+          <p class="victory-caption">LEVEL 4 UNLOCKED · CONTINUE EXPLORING THE HIDDEN GEODE</p>
+        </div>
+      </section>
+
+      <section class="screen screen-level-two-intro" id="level-two-intro-screen" aria-labelledby="level-two-intro-title" hidden>
+        <div class="level-two-card">
+          <p class="eyebrow"><span class="eyebrow-line"></span> A NEW CAVERN AWAITS <span class="eyebrow-line"></span></p>
+          <h2 id="level-two-intro-title">LEVEL 2 <span class="level-two-dash">–</span><br><span>CRYSTAL CHALLENGE</span></h2>
+          <p class="level-two-copy">
+            Attune the five marked nodes in order: Ruby, Tideglass, Duskstone,
+            Sunshard, then Viridian. Their energy powers matching red, blue,
+            green, and purple switches. Avoid solid and drifting crystal
+            formations, open all four paths, then reach the final gate and press E.
+          </p>
+          <div class="level-two-actions">
+            <button class="start-button" id="start-level-two-button" type="button">
+              <span>START LEVEL 2</span>
+              <span class="button-arrow" aria-hidden="true">↗</span>
+            </button>
+            <button class="text-button" id="return-from-level-two-button" type="button">
+              <span aria-hidden="true">←</span> RETURN TO LEVEL 1
+            </button>
+          </div>
+          <p class="button-caption">WASD / ARROWS TO MOVE · E TO ACTIVATE / ATTUNE</p>
+        </div>
+      </section>
+
+      <section class="screen screen-level-three-intro" id="level-three-intro-screen" aria-labelledby="level-three-intro-title" hidden>
+        <div class="level-three-intro-card">
+          <p class="eyebrow"><span class="eyebrow-line"></span> A HIDDEN WORLD AWAKENS <span class="eyebrow-line"></span></p>
+          <h2 id="level-three-intro-title">LEVEL 3 <span class="level-three-dash">–</span><br><span>HIDDEN GEODE</span></h2>
+          <p class="level-three-copy">
+            Follow branching tunnels through drifting platforms, swinging
+            shards, rotating geodes and moving energy barriers. Collect five
+            crystal colors, discover all three hidden chambers, then attune the
+            final pantograph in sequence to awaken the giant geode.
+          </p>
+          <div class="level-three-actions">
+            <button class="start-button" id="start-level-three-button" type="button">
+              <span>START LEVEL 3</span>
+              <span class="button-arrow" aria-hidden="true">↗</span>
+            </button>
+            <button class="text-button" id="return-from-level-three-button" type="button">
+              <span aria-hidden="true">←</span> RETURN TO LEVEL 2
+            </button>
+          </div>
+          <p class="button-caption">WASD / ARROWS MOVE · E COLLECT · ATTUNE · OPEN</p>
+        </div>
+      </section>
+
+      <section class="screen screen-level-four-intro" id="level-four-intro-screen" aria-labelledby="level-four-intro-title" hidden>
+        <div class="level-four-intro-card">
+          <p class="eyebrow"><span class="eyebrow-line"></span> THE CRYSTAL MASTER VAULT <span class="eyebrow-line"></span></p>
+          <h2 id="level-four-intro-title">LEVEL 4 <span class="level-four-dash">–</span><br><span>CRYSTAL MASTER</span></h2>
+          <p class="level-four-copy">
+            Attune the eight-node pantograph in the Crown Arc, then the Root
+            Arc. Four nodes consume carried pink, blue, purple, and gold
+            crystals; return to the Hidden Geode to collect any that are missing.
+            Finish before time runs out, then reach the awakened Crystal Gate
+            and press E to complete Level 4.
+          </p>
+          <p class="level-four-objective">
+            OBJECTIVE <span>Complete both patterns, awaken the Master Crystal, and enter the final gate.</span>
+          </p>
+          <div class="level-four-actions">
+            <button class="start-button" id="start-level-four-button" type="button">
+              <span>START LEVEL 4</span>
+              <span class="button-arrow" aria-hidden="true">↗</span>
+            </button>
+            <button class="text-button" id="return-from-level-four-button" type="button">
+              <span aria-hidden="true">←</span> RETURN TO LEVEL 3
+            </button>
+          </div>
+          <p class="level-four-score-rules">TIME LIMIT · 03:00 <span>NODE +100 · LINK +40 · RARE SHARD +150 · COMPLETE +500 · +5 / SECOND LEFT</span></p>
+          <p class="button-caption">WASD / ARROWS MOVE · E ATTUNE · P PAUSE · CRYSTALS CARRY FORWARD</p>
+        </div>
+      </section>
+
+      <section class="screen screen-level-four-pause" id="level-four-pause-screen" aria-labelledby="level-four-pause-title" hidden>
+        <div class="level-four-result-card">
+          <p class="eyebrow"><span class="eyebrow-line"></span> THE CRYSTAL MASTER VAULT <span class="eyebrow-line"></span></p>
+          <h2 id="level-four-pause-title">EXPEDITION<br><span>PAUSED</span></h2>
+          <p class="level-four-result-copy">The challenge timer is paused. Resume when you are ready.</p>
+          <p class="level-four-result-score">TIME REMAINING <span id="level-four-paused-time">03:00</span></p>
+          <button class="start-button continue-button" id="resume-level-four-button" type="button">
+            <span>RESUME CHALLENGE</span><span class="button-arrow" aria-hidden="true">↗</span>
+          </button>
+          <p class="button-caption">PRESS P TO RESUME</p>
+        </div>
+      </section>
+
+      <section class="screen screen-level-four-results" id="level-four-results-screen" aria-labelledby="level-four-results-title" hidden>
+        <div class="level-four-result-card">
+          <p class="eyebrow"><span class="eyebrow-line"></span> CRYSTAL MASTER CHALLENGE <span class="eyebrow-line"></span></p>
+          <h2 id="level-four-results-title">PANTOGRAPH<br><span>CHALLENGE COMPLETE</span></h2>
+          <p class="level-four-result-copy" id="level-four-results-copy">Both patterns converge. The Master Crystal is awake.</p>
+          <p class="level-four-result-score">FINAL SCORE <span id="level-four-final-score">0</span></p>
+          <p class="level-four-result-score">TIME BONUS <span id="level-four-time-bonus">+0</span></p>
+          <p class="level-four-result-score">PERSONAL BEST <span id="level-four-result-best-score">0</span></p>
+          <div class="level-four-result-actions">
+            <button class="start-button continue-button" id="continue-level-four-button" type="button">
+              <span>CONTINUE EXPLORING</span><span class="button-arrow" aria-hidden="true">↗</span>
+            </button>
+            <button class="restart-button" id="retry-level-four-button" type="button">↻ RETRY CHALLENGE</button>
+            <button class="text-button" id="return-from-level-four-results-button" type="button">
+              <span aria-hidden="true">←</span> RETURN TO LEVEL 3
+            </button>
+          </div>
+          <p class="button-caption" id="level-four-results-caption">MASTER CRYSTAL AWAKENED · FIND THE FINAL GATE</p>
+        </div>
+      </section>
+
+      <section class="screen screen-victory screen-level-four-victory" id="level-four-victory-screen" aria-labelledby="level-four-victory-title" hidden>
+        <div class="victory-card level-four-victory-card">
+          <p class="eyebrow"><span class="eyebrow-line"></span> THE CRYSTAL MASTER GATE OPENS <span class="eyebrow-line"></span></p>
+          <h2 id="level-four-victory-title">LEVEL 4<br><span>COMPLETED!</span></h2>
+          <p class="victory-copy">
+            The Master Crystal's final resonance opens the vault. Your Crystal
+            Master expedition is complete.
+          </p>
+          <p class="victory-status" id="level-four-victory-status">LEVEL 5 UNLOCKED · FUTURE EXPEDITION</p>
+          <p class="level-four-victory-score">FINAL SCORE <span id="level-four-victory-score">0</span></p>
+          <p class="level-four-victory-score">TIME BONUS <span id="level-four-victory-time-bonus">+0</span></p>
+          <p class="level-four-victory-score">CRYSTALS <span id="level-four-victory-crystal-summary">0 collected · 0 rare · 0 offered</span></p>
+          <button class="start-button continue-button" id="enter-level-five-from-victory-button" type="button">
+            <span>ENTER LEVEL 5 · GEODE FINAL CHALLENGE</span>
+            <span class="button-arrow" aria-hidden="true">↗</span>
+          </button>
+          <button class="start-button continue-button" id="continue-after-level-four-victory-button" type="button">
+            <span>CONTINUE EXPLORING LEVEL 4</span>
+            <span class="button-arrow" aria-hidden="true">↗</span>
+          </button>
+          <p class="victory-caption">LEVEL 5 UNLOCKED · DESCEND INTO THE FINAL GEODE</p>
+        </div>
+      </section>
+
+      <section class="screen screen-level-five-intro" id="level-five-intro-screen" aria-labelledby="level-five-intro-title" hidden>
+        <div class="level-five-intro-card">
+          <p class="eyebrow"><span class="eyebrow-line"></span> THE LAST LIGHT BELOW <span class="eyebrow-line"></span></p>
+          <h2 id="level-five-intro-title">LEVEL 5 <span class="level-five-dash">–</span><br><span>GEODE FINAL CHALLENGE</span></h2>
+          <p class="level-five-copy">
+            Awaken the colossal geode by activating 12 crystal nodes in three
+            ordered stages. The five-minute timer starts when you enter. Offer
+            gold and purple crystals at their marked nodes; rare shards earn
+            extra points. Wrong links do not consume crystals.
+          </p>
+          <p class="level-five-objective">
+            OBJECTIVE <span>Complete all three sequences before time runs out to open the northern crystal gate.</span>
+          </p>
+          <p class="level-five-score-rules">
+            SCORING <span>NODE +120 · LINK +50 · RARE SHARD +200 · STAGE +300 · MASTER +750 · +5 / SECOND LEFT</span>
+          </p>
+          <div class="level-five-actions">
+            <button class="start-button" id="start-level-five-button" type="button">
+              <span>START FINAL LEVEL</span>
+              <span class="button-arrow" aria-hidden="true">↗</span>
+            </button>
+            <button class="text-button" id="return-from-level-five-button" type="button">
+              <span aria-hidden="true">←</span> RETURN TO LEVEL 4
+            </button>
+          </div>
+          <p class="button-caption">WASD / ARROWS MOVE · E ACTIVATE · P PAUSE · RESET TO RETRY · INVENTORY CARRIES FORWARD</p>
+        </div>
+      </section>
+
+      <section class="screen screen-final-result screen-final-win" id="final-win-screen" aria-labelledby="final-win-title" hidden>
+        <div class="final-result-particles" aria-hidden="true"></div>
+        <div class="final-geode-art" aria-hidden="true">
+          <span class="final-geode-halo"></span>
+          <span class="final-geode-crystal"></span>
+          <span class="final-geode-shard final-geode-shard-left"></span>
+          <span class="final-geode-shard final-geode-shard-right"></span>
+        </div>
+        <div class="final-result-card">
+          <p class="eyebrow"><span class="eyebrow-line"></span> THE MASTER GEODE IS AWAKENED <span class="eyebrow-line"></span></p>
+          <h2 id="final-win-title">CONGRATULATIONS!<br><span>YOU COMPLETED G1123: GEODE PANTOGRAPH!</span></h2>
+          <p class="final-result-copy">Every cavern resonates. Your expedition has reached its final light.</p>
+          <ol class="final-level-list" aria-label="Completed levels">
+            <li><span>LEVEL 1 · CRYSTAL BEGINNING</span><strong>COMPLETE</strong></li>
+            <li><span>LEVEL 2 · CRYSTAL CHALLENGE</span><strong>COMPLETE</strong></li>
+            <li><span>LEVEL 3 · HIDDEN GEODE</span><strong>COMPLETE</strong></li>
+            <li><span>LEVEL 4 · CRYSTAL MASTER</span><strong>COMPLETE</strong></li>
+            <li><span>LEVEL 5 · GEODE FINAL CHALLENGE</span><strong>COMPLETE</strong></li>
+          </ol>
+          <div class="final-score-grid" aria-label="Final expedition results">
+            <p><span>FINAL SCORE</span><strong id="final-win-score">0</strong></p>
+            <p><span>LEVEL 5 SCORE</span><strong id="final-win-level-five-score">0</strong></p>
+            <p><span>CRYSTALS COLLECTED</span><strong id="final-win-crystal-total">0 / 11</strong></p>
+            <p><span>HIGHEST SCORE</span><strong id="final-win-high-score">0</strong></p>
+          </div>
+          <div class="final-result-actions">
+            <button class="start-button" id="play-again-button" type="button">
+              <span>PLAY AGAIN</span><span class="button-arrow" aria-hidden="true">↗</span>
+            </button>
+            <button class="restart-button" id="final-win-main-menu-button" type="button">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen screen-final-result screen-final-lose" id="final-lose-screen" aria-labelledby="final-lose-title" hidden>
+        <div class="final-result-particles" aria-hidden="true"></div>
+        <div class="final-geode-art final-geode-art-dim" aria-hidden="true">
+          <span class="final-geode-halo"></span>
+          <span class="final-geode-crystal"></span>
+          <span class="final-geode-shard final-geode-shard-left"></span>
+          <span class="final-geode-shard final-geode-shard-right"></span>
+        </div>
+        <div class="final-result-card">
+          <p class="eyebrow"><span class="eyebrow-line"></span> THE FINAL RESONANCE FADES <span class="eyebrow-line"></span></p>
+          <h2 id="final-lose-title">CHALLENGE FAILED!<br><span>THE CAVERN STILL AWAITS.</span></h2>
+          <p class="final-result-copy">The countdown expired before the master geode could awaken.</p>
+          <div class="final-failure-status">
+            <span>FAILED AT</span><strong id="final-lose-level">LEVEL 5 · GEODE FINAL CHALLENGE</strong>
+            <span>CHALLENGE RESULT</span><strong id="final-lose-challenge-result">TIME EXPIRED · 0 / 12 NODES</strong>
+          </div>
+          <div class="final-score-grid" aria-label="Final challenge results">
+            <p><span>FINAL SCORE</span><strong id="final-lose-score">0</strong></p>
+            <p><span>LEVEL 5 SCORE</span><strong id="final-lose-level-five-score">0</strong></p>
+            <p><span>CRYSTALS COLLECTED</span><strong id="final-lose-crystal-total">0 / 11</strong></p>
+            <p><span>HIGHEST SCORE</span><strong id="final-lose-high-score">0</strong></p>
+          </div>
+          <div class="final-result-actions">
+            <button class="start-button" id="retry-final-challenge-button" type="button">
+              <span>RETRY LEVEL 5</span><span class="button-arrow" aria-hidden="true">↻</span>
+            </button>
+            <button class="restart-button" id="final-lose-main-menu-button" type="button">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>G1123 <span class="footer-dot">·</span> <span id="footer-level-name">CRYSTAL BEGINNING</span></span>
+        <span class="footer-coordinates">BENEATH THE SURFACE <span>✦</span></span>
+      </footer>
+      <p class="sr-only" id="screen-announcement" aria-live="polite"></p>
+    </main>
+  </body>
+</html>
